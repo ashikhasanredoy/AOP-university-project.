@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +21,9 @@ public class ShelterController {
 
     @Autowired
     private ShelterRepository shelterRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @GetMapping({"", "/"})
     public ResponseEntity<?> getShelters(
@@ -47,6 +51,19 @@ public class ShelterController {
         return shelterRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping({"/{id}/services", "/{id}/services/"})
+    public ResponseEntity<?> getShelterServices(@PathVariable Long id) {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT id, name, service_type, description, price, price_unit, is_available, discount_percentage, capacity, shelter_id " +
+                "FROM shelters_service WHERE shelter_id = ? ORDER BY id ASC", id);
+        for (Map<String, Object> row : rows) {
+            double price = row.get("price") != null ? ((Number) row.get("price")).doubleValue() : 0.0;
+            int discount = row.get("discount_percentage") != null ? ((Number) row.get("discount_percentage")).intValue() : 0;
+            row.put("discounted_price", discount > 0 ? Math.round(price * (1.0 - discount / 100.0)) : price);
+        }
+        return ResponseEntity.ok(rows);
     }
 
     @PostMapping({"", "/"})

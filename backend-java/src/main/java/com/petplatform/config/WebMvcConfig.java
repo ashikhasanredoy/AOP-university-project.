@@ -17,5 +17,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
         registry.addResourceHandler("/media/**")
                 .addResourceLocations("file:uploads/", "file:../uploads/", "classpath:/static/media/");
+
+        registry.addResourceHandler("/uploads/**")
+                .addResourceLocations("file:uploads/", "file:../uploads/");
     }
 }

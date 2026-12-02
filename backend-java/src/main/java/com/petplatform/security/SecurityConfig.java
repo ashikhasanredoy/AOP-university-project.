@@ -36,7 +36,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Admin portal and login
                         .requestMatchers("/admin/login", "/admin/login/", "/admin/logout", "/admin/logout/").permitAll()
-                        .requestMatchers("/static/**", "/admin/static/**", "/admin/css/**", "/admin/js/**", "/media/**").permitAll()
+                        .requestMatchers("/static/**", "/admin/static/**", "/admin/css/**", "/admin/js/**", "/media/**", "/uploads/**").permitAll()
                         .requestMatchers("/admin/**").permitAll() // Handled via cookie token checks in AdminWebViewController
                         
                         // Auth APIs
