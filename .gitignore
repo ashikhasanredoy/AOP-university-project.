@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+package-lock.json
+frontend/node_modules/
+auth_service_node/node_modules/
+
+# Python virtual environment
+backend/.venv/
+backend/venv/
+backend/fresh_venv/
+__pycache__/
+*.pyc
+
+# Local databases and logs
+backend/db.sqlite3
+backend/security.log
+*.log
+backups/
+*.dump
+
+# Environment variables and secrets
+.env
+*.env
+backend/.env
+auth_service_node/.env
+frontend/.env
+
+
+# Build outputs
+dist/
+build/
+backend_java/target/
+
+# Java Media storage (persisted uploads)
+backend_java/media/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary/Tooling files
+.gemini/
+*.tmp

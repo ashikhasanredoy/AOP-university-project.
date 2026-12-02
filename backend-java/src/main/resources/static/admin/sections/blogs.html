@@ -1,0 +1,3396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Health &amp; Care Guides Management | PawHub Admin Command Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/admin/css/custom_admin.css?v=16.0">
+    <style>
+        :root {
+            --slate-50: #F8FAFC;
+            --slate-100: #F1F5F9;
+            --slate-200: #E2E8F0;
+            --slate-300: #CBD5E1;
+            --slate-400: #94A3B8;
+            --slate-500: #64748B;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1E293B;
+            --slate-900: #0F172A;
+            
+            --primary: #f97316;
+            --primary-hover: #ea580c;
+            --primary-light: #fff7ed;
+            
+            --blue: #3b82f6;
+            --blue-light: #eff6ff;
+            
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            
+            --success: #10b981;
+            --success-light: #ecfdf5;
+
+            --purple: #8b5cf6;
+            --purple-light: #f5f3ff;
+
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 14px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 12px 28px -4px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--slate-50);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.04) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.04) 0px, transparent 50%);
+            background-attachment: fixed;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--slate-800);
+            padding: 32px 40px;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1700px;
+            margin: 0 auto;
+        }
+
+        /* ── Header ── */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title-area h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: var(--slate-900);
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-subtitle {
+            color: var(--slate-500);
+            font-size: 0.95rem;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-add-guide {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: #ffffff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(249, 115, 22, 0.3);
+            transition: all 0.2s ease;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-add-guide:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(249, 115, 22, 0.4);
+        }
+
+        /* MODERN ULTRA-PREMIUM EXPORT DATA DROPDOWN  */
+        .export-dropdown-wrapper {
+            position: relative !important;
+            display: inline-block !important;
+            z-index: 90 !important;
+        }
+
+        .btn-export-dropdown {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 9px !important;
+            padding: 0 20px !important;
+            height: 46px !important;
+            background: #ffffff !important;
+            border: 1.5px solid #e2e8f0 !important;
+            border-radius: 9999px !important;
+            color: #1e293b !important;
+            font-family: 'Outfit', sans-serif !important;
+            font-size: 0.9rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.01em !important;
+            cursor: pointer !important;
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+            user-select: none !important;
+            white-space: nowrap !important;
+        }
+
+        .btn-export-dropdown i.fa-file-export {
+            color: #f97316 !important;
+            font-size: 1rem !important;
+            transition: transform 0.2s ease !important;
+        }
+
+        .btn-export-dropdown i.fa-chevron-down {
+            color: #94a3b8 !important;
+            font-size: 0.75rem !important;
+            margin-left: 2px !important;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        }
+
+        .btn-export-dropdown:hover {
+            background: #ffffff !important;
+            border-color: #f97316 !important;
+            color: #0f172a !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 8px 24px -4px rgba(249, 115, 22, 0.22), 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+        }
+
+        .btn-export-dropdown:hover i.fa-file-export {
+            transform: scale(1.15) !important;
+        }
+
+        .export-dropdown-wrapper.open .btn-export-dropdown {
+            border-color: #f97316 !important;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15) !important;
+        }
+
+        .export-dropdown-wrapper.open .btn-export-dropdown i.fa-chevron-down {
+            transform: rotate(180deg) !important;
+            color: #f97316 !important;
+        }
+
+        .export-menu {
+            position: absolute !important;
+            top: calc(100% + 8px) !important;
+            left: 0 !important;
+            right: auto !important;
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 18px !important;
+            box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
+            padding: 10px !important;
+            min-width: 285px !important;
+            z-index: 100 !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transform: translateY(-10px) scale(0.96) !important;
+            transform-origin: top left !important;
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 4px !important;
+            pointer-events: none !important;
+        }
+
+        .export-dropdown-wrapper.open .export-menu {
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: translateY(0) scale(1) !important;
+            pointer-events: auto !important;
+        }
+
+        .export-menu-header {
+            padding: 8px 14px 6px 14px !important;
+            font-family: 'Outfit', sans-serif !important;
+            font-size: 0.72rem !important;
+            font-weight: 800 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.08em !important;
+            color: #94a3b8 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 7px !important;
+        }
+
+        .export-menu-header i {
+            font-size: 0.78rem !important;
+            color: #64748b !important;
+        }
+
+        .export-menu-item {
+            display: flex !important;
+            align-items: center !important;
+            gap: 14px !important;
+            width: 100% !important;
+            padding: 10px 14px !important;
+            background: transparent !important;
+            border: none !important;
+            border-radius: 12px !important;
+            cursor: pointer !important;
+            text-align: left !important;
+            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            text-decoration: none !important;
+            box-sizing: border-box !important;
+        }
+
+        .export-menu-item:hover {
+            background: #f8fafc !important;
+            transform: translateX(4px) !important;
+        }
+
+        .export-item-icon {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 10px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 1.1rem !important;
+            flex-shrink: 0 !important;
+        }
+
+        .export-item-icon.pdf {
+            background: #fef2f2 !important;
+            color: #ef4444 !important;
+            border: 1px solid #fee2e2 !important;
+        }
+
+        .export-item-icon.excel {
+            background: #ecfdf5 !important;
+            color: #10b981 !important;
+            border: 1px solid #d1fae5 !important;
+        }
+
+        .export-item-icon.csv {
+            background: #eff6ff !important;
+            color: #3b82f6 !important;
+            border: 1px solid #dbeafe !important;
+        }
+
+        .export-item-icon.print {
+            background: #f8fafc !important;
+            color: #64748b !important;
+            border: 1px solid #e2e8f0 !important;
+        }
+
+        .export-item-info {
+            display: flex !important;
+            flex-direction: column !important;
+            line-height: 1.25 !important;
+        }
+
+        .export-item-info strong {
+            font-family: 'Outfit', sans-serif !important;
+            font-size: 0.88rem !important;
+            font-weight: 700 !important;
+            color: #0f172a !important;
+        }
+
+        .export-item-info small {
+            font-family: 'Inter', sans-serif !important;
+            font-size: 0.74rem !important;
+            color: #64748b !important;
+            margin-top: 2px !important;
+        }
+
+        /* ── Frosted Glassmorphic Search Bar ── */
+        .search-wrapper {
+            position: relative;
+            display: inline-flex;
+            width: 380px;
+            max-width: 100%;
+            z-index: 80;
+        }
+
+        .search-container {
+            display: inline-flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            height: 48px !important;
+            background: rgba(255, 255, 255, 0.85) !important;
+            backdrop-filter: blur(20px) saturate(190%) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+            border-radius: 9999px !important;
+            box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.02), inset 0 1.5px 1.5px rgba(255, 255, 255, 1) !important;
+            padding: 0 16px 0 18px !important;
+            gap: 12px !important;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-sizing: border-box !important;
+            margin: 0 !important;
+            position: relative !important;
+        }
+
+        .search-container:hover {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-color: #ffffff !important;
+            box-shadow: 0 14px 34px -4px rgba(0, 0, 0, 0.09), 0 3px 8px rgba(0, 0, 0, 0.03), inset 0 1.5px 1.5px rgba(255, 255, 255, 1) !important;
+        }
+
+        .search-container:focus-within {
+            background: #ffffff !important;
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.16), 0 16px 36px -4px rgba(249, 115, 22, 0.12) !important;
+        }
+
+        .search-icon-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: var(--slate-400) !important;
+            font-size: 1.05rem !important;
+            flex-shrink: 0 !important;
+            line-height: 1 !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .search-container:focus-within .search-icon-wrap {
+            color: var(--primary) !important;
+            transform: scale(1.1) !important;
+        }
+
+        .search-input {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            outline: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            font-size: 0.94rem !important;
+            font-weight: 450 !important;
+            color: var(--slate-800) !important;
+            font-family: inherit !important;
+            box-shadow: none !important;
+            -webkit-appearance: none !important;
+            appearance: none !important;
+        }
+
+        .search-clear-btn {
+            display: none;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 22px !important;
+            height: 22px !important;
+            border-radius: 50% !important;
+            background: var(--slate-100) !important;
+            border: none !important;
+            color: var(--slate-500) !important;
+            font-size: 0.72rem !important;
+            cursor: pointer !important;
+            transition: all 0.18s ease !important;
+            padding: 0 !important;
+            flex-shrink: 0 !important;
+        }
+
+        .search-clear-btn:hover {
+            background: var(--slate-200) !important;
+            color: var(--slate-800) !important;
+            transform: scale(1.08) !important;
+        }
+
+        .search-kbd-hint kbd {
+            display: inline-block !important;
+            padding: 2px 6px !important;
+            font-size: 0.72rem !important;
+            font-weight: 600 !important;
+            color: var(--slate-400) !important;
+            background: var(--slate-50) !important;
+            border: 1px solid var(--slate-200) !important;
+            border-radius: 6px !important;
+            font-family: inherit !important;
+            line-height: 1.2 !important;
+        }
+
+        /* ── KPI Stats Cards ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            padding: 20px 22px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .stat-info .stat-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--slate-900);
+            line-height: 1.1;
+        }
+
+        .stat-info .stat-label {
+            font-size: 0.82rem;
+            color: var(--slate-500);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-top: 4px;
+        }
+
+        /* ── Filter Pills Bar ── */
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+        }
+
+        .filter-pill {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            color: var(--slate-600);
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .filter-pill:hover {
+            border-color: var(--slate-300);
+            background: var(--slate-50);
+            color: var(--slate-900);
+        }
+
+        .filter-pill.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+        }
+
+        /* ── Table Card ── */
+        .table-card {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            background: var(--slate-50);
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        th {
+            padding: 14px 18px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--slate-500);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--slate-100);
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        /* Article & Author cells */
+        .article-cell {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .article-thumb {
+            width: 64px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--slate-200);
+            background: #f1f5f9;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .article-thumb:hover {
+            transform: scale(1.08);
+        }
+
+        .article-title-wrap {
+            cursor: pointer;
+        }
+
+        .article-title-wrap strong {
+            display: block;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--slate-900);
+            line-height: 1.35;
+            transition: color 0.18s;
+        }
+
+        .article-title-wrap:hover strong {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        .article-title-wrap small {
+            color: var(--slate-500);
+            font-size: 0.78rem;
+        }
+
+        .comment-badge-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.18s ease;
+        }
+
+        .comment-badge-active {
+            background: #eff6ff;
+            color: #2563eb;
+            border-color: #bfdbfe;
+        }
+
+        .comment-badge-active:hover {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .comment-badge-empty {
+            background: var(--slate-100);
+            color: var(--slate-500);
+            border-color: var(--slate-200);
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid var(--slate-200);
+            background: #ffffff;
+            color: var(--slate-600);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+            text-decoration: none;
+        }
+
+        .btn-action:hover {
+            background: var(--slate-100);
+            color: var(--slate-900);
+        }
+
+        .btn-action.btn-read {
+            background: #fff7ed;
+            color: #ea580c;
+            border-color: #fed7aa;
+        }
+
+        .btn-action.btn-read:hover {
+            background: #ea580c;
+            color: #ffffff;
+        }
+
+        .btn-action.btn-view {
+            background: #eff6ff;
+            color: #2563eb;
+            border-color: #bfdbfe;
+        }
+
+        .btn-action.btn-view:hover {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .btn-action.btn-delete {
+            background: #fef2f2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+
+        .btn-action.btn-delete:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        /* ── Modals General ── */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 680px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--slate-200);
+        }
+
+        .modal-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--slate-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--slate-50);
+        }
+
+        .modal-header h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--slate-900);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-close-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--slate-400);
+            cursor: pointer;
+            transition: color 0.15s;
+        }
+
+        .modal-close-btn:hover {
+            color: var(--slate-700);
+        }
+
+        .modal-body {
+            padding: 22px;
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            flex: 1;
+        }
+
+        .modal-body::-webkit-scrollbar,
+        .modal-card::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+
+        .comment-card-item {
+            padding: 14px 16px;
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .comment-user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .comment-user-avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .btn-delete-comment {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fee2e2;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.18s;
+            flex-shrink: 0;
+        }
+
+        .btn-delete-comment:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        /* ── In-Admin Blog Reader Content Typography ── */
+        .reader-hero-img-wrap {
+            position: relative;
+            height: 260px;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            background: var(--slate-900);
+        }
+
+        .reader-hero-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .reader-excerpt-callout {
+            background: #fff7ed;
+            border-left: 4px solid var(--primary);
+            padding: 14px 18px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 22px;
+            font-size: 0.96rem;
+            color: #9a3412;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .reader-rendered-content {
+            font-size: 1.02rem;
+            line-height: 1.75;
+            color: var(--slate-700);
+        }
+
+        .reader-rendered-content h1, 
+        .reader-rendered-content h2, 
+        .reader-rendered-content h3 {
+            font-family: 'Outfit', sans-serif;
+            color: var(--slate-900);
+            margin: 20px 0 10px 0;
+            font-weight: 800;
+        }
+
+        .reader-rendered-content h3 {
+            font-size: 1.22rem;
+            color: #ea580c;
+        }
+
+        .reader-rendered-content p {
+            margin-bottom: 14px;
+        }
+
+        .reader-rendered-content ul, 
+        .reader-rendered-content ol {
+            margin: 12px 0 18px 24px;
+        }
+
+        .reader-rendered-content li {
+            margin-bottom: 8px;
+        }
+
+        .reader-rendered-content hr {
+            border: 0;
+            height: 1px;
+            background: var(--slate-200);
+            margin: 24px 0;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px; right: 30px;
+            background: var(--slate-900);
+            color: #ffffff;
+            padding: 14px 22px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            z-index: 100000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body data-export-module="blogs">
+
+<div class="dashboard-container">
+    <!--  TOP HEADER  -->
+    <header class="page-header">
+        <div class="header-title-area">
+            <h1>
+                <i class="fa-solid fa-newspaper" style="color: #f97316;"></i> 
+                Pet Health &amp; Care Guides Management
+            </h1>
+            <p class="header-subtitle">
+                <span>Manage all veterinary blogs, read educational care guides, and moderate community discussion comments</span>
+            </p>
+        </div>
+
+        <div class="header-actions">
+            <!-- Add New Guide Button -->
+            <button type="button" class="btn-add-guide" onclick="openCreateBlogModal()">
+                <i class="fa-solid fa-plus"></i> Publish New Guide
+            </button>
+
+            <!-- Universal Export System -->
+            <div class="export-dropdown-wrapper" data-module="blogs">
+                <button type="button" class="btn-export-dropdown" id="blogExportBtn">
+                    <i class="fa-solid fa-file-export"></i> <span>Export Articles</span> <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="export-menu">
+                    <div class="export-menu-header"><i class="fa-solid fa-download"></i> Format Options</div>
+                    <button type="button" class="export-menu-item" data-format="pdf">
+                        <div class="export-item-icon pdf"><i class="fa-solid fa-file-pdf"></i></div>
+                        <div class="export-item-info"><strong>PDF Report (.pdf)</strong><small>Print-ready document</small></div>
+                    </button>
+                    <button type="button" class="export-menu-item" data-format="excel">
+                        <div class="export-item-icon excel"><i class="fa-solid fa-file-excel"></i></div>
+                        <div class="export-item-info"><strong>Excel Sheet (.xls)</strong><small>Microsoft Excel table</small></div>
+                    </button>
+                    <button type="button" class="export-menu-item" data-format="csv">
+                        <div class="export-item-icon csv"><i class="fa-solid fa-file-csv"></i></div>
+                        <div class="export-item-info"><strong>CSV File (.csv)</strong><small>Raw exported data</small></div>
+                    </button>
+                    <div class="export-menu-divider"></div>
+                    <button type="button" class="export-menu-item" data-format="print">
+                        <div class="export-item-icon print"><i class="fa-solid fa-print"></i></div>
+                        <div class="export-item-info"><strong>Print Preview</strong><small>Open system print dialog</small></div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <form method="GET" class="search-wrapper" style="margin: 0;">
+                
+                <div class="search-container">
+                    <span class="search-icon-wrap"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input type="text" name="q" id="blogSearchInput" value="" class="search-input" placeholder="Search guides, authors, comments..." autocomplete="off">
+                    
+                    <span class="search-kbd-hint"><kbd>Enter</kbd></span>
+                </div>
+            </form>
+        </div>
+    </header>
+
+    <!--  KPI STATS CARDS  -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(249, 115, 22, 0.12); color: #f97316;">
+                <i class="fa-solid fa-book-medical"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value" style="color: #ea580c;">224</div>
+                <div class="stat-label">Published Guides</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(59, 130, 246, 0.12); color: #2563eb;">
+                <i class="fa-solid fa-comments"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value" style="color: #2563eb;" id="kpiTotalComments">656</div>
+                <div class="stat-label">Reader Comments</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">
+                <i class="fa-solid fa-user-doctor"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value" style="color: #059669;">32</div>
+                <div class="stat-label">Contributing Doctors</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(139, 92, 246, 0.12); color: #7c3aed;">
+                <i class="fa-solid fa-fire"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value" style="color: #7c3aed;">224</div>
+                <div class="stat-label">Active Discussions</div>
+            </div>
+        </div>
+    </div>
+
+    <!--  FILTER PILLS  -->
+    <div class="filter-bar" id="blogFilterBar">
+        <a href="/admin/premium-blogs/" class="filter-pill active" style="text-decoration: none;">
+            All Health Guides (224)
+        </a>
+        <a href="/admin/premium-blogs/?tab=with_comments" class="filter-pill " style="text-decoration: none;">
+            With Reader Comments (224)
+        </a>
+        <a href="/admin/premium-blogs/?tab=no_comments" class="filter-pill " style="text-decoration: none;">
+            No Comments Yet (0)
+        </a>
+    </div>
+
+    <!--  BLOGS TABLE  -->
+    <div class="table-card">
+        
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 36%;">Health Guide &amp; Topic</th>
+                    <th style="width: 22%;">Doctor &amp; Credentials</th>
+                    <th style="width: 13%;">Published Date</th>
+                    <th style="width: 14%;">Community Discussion</th>
+                    <th style="width: 15%; text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="blogsTableBody">
+                
+                <tr id="blog-row-354" class="blog-row-item" 
+                    data-comments-count="3"
+                    data-search-text="umbilical and inguinal hernias in puppies: strangulated intestine warnings and spay repair incomplete linea alba closure: reducible vs non-reducible omental bulges and concurrent surgical correction. dr. kazi fahim dr_kazi_fahim">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="/media/health_blogs/blog_photo_9.jpg" alt="Umbilical and Inguinal Hernias in Puppies: Strangulated Intestine Warnings and Spay Repair" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(354)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(354)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(354)">
+                                <strong>Umbilical and Inguinal Hernias in Puppies: Strangulated Intestine Warnings and Spay Repair</strong>
+                                <small style="display: block; margin-top: 2px;">Incomplete linea alba closure: Reducible vs non-reducible omental bul…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Dr. Kazi Fahim" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Dr. Kazi Fahim</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-90004-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Sep 01, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">2 months, 2 weeks ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(354, 'Umbilical and Inguinal Hernias in Puppies: Strangulated Intestine Warnings and Spay Repair')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-354">3 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(354, 'Umbilical and Inguinal Hernias in Puppies: Strangulated Intestine Warnings and Spay Repair')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-353" class="blog-row-item" 
+                    data-comments-count="3"
+                    data-search-text="cleft palate in newborn puppies: aspiration risks, tube feeding and surgical closure congenital secondary palate defect: milk bubbling from nares, orogastric tube feeding, and 16-week palatoplasty. dr. sultana parveen dr_sultana_parveen">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="/media/health_blogs/blog_photo_8.jpg" alt="Cleft Palate in Newborn Puppies: Aspiration Risks, Tube Feeding and Surgical Closure" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(353)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(353)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(353)">
+                                <strong>Cleft Palate in Newborn Puppies: Aspiration Risks, Tube Feeding and Surgical Closure</strong>
+                                <small style="display: block; margin-top: 2px;">Congenital secondary palate defect: Milk bubbling from nares, orogast…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Dr. Sultana Parveen" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Dr. Sultana Parveen</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-90005-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 31, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">2 months, 2 weeks ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(353, 'Cleft Palate in Newborn Puppies: Aspiration Risks, Tube Feeding and Surgical Closure')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-353">3 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(353, 'Cleft Palate in Newborn Puppies: Aspiration Risks, Tube Feeding and Surgical Closure')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-352" class="blog-row-item" 
+                    data-comments-count="4"
+                    data-search-text="neonatal isoerythrolysis in cats: type a kittens nursing from type b mothers fatal colostral antibody transfer: erythrocyte lysis, tail tip necrosis, hemoglobinuria, and foster nursing. dr. ehtesham kabir dr_ehtesham_kabir">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="/media/health_blogs/blog_photo_7.jpg" alt="Neonatal Isoerythrolysis in Cats: Type A Kittens Nursing from Type B Mothers" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(352)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(352)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(352)">
+                                <strong>Neonatal Isoerythrolysis in Cats: Type A Kittens Nursing from Type B Mothers</strong>
+                                <small style="display: block; margin-top: 2px;">Fatal colostral antibody transfer: Erythrocyte lysis, tail tip necros…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1622902046580-2b47f47f5471?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Dr. Ehtesham Kabir" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Dr. Ehtesham Kabir</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-90006-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 29, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">2 months, 2 weeks ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(352, 'Neonatal Isoerythrolysis in Cats: Type A Kittens Nursing from Type B Mothers')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-352">4 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(352, 'Neonatal Isoerythrolysis in Cats: Type A Kittens Nursing from Type B Mothers')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-2" class="blog-row-item" 
+                    data-comments-count="1"
+                    data-search-text="cat and dog keeping for the cat and dog dr. sarah jenkins doctor1">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="/media/health_blogs/651882d32f2dce1b08cc55584b85ca8f.jpg" alt="CAT and DOG keeping" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(2)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(2)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(2)">
+                                <strong>CAT and DOG keeping</strong>
+                                <small style="display: block; margin-top: 2px;">For the cat and dog</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="/media/avatars/istockphoto-1303362255-612x612.jpg" alt="Dr. Sarah Jenkins" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Dr. Sarah Jenkins</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-07882-21
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 27, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">2 months, 3 weeks ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(2, 'CAT and DOG keeping')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-2">1 Comment</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(2, 'CAT and DOG keeping')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-350" class="blog-row-item" 
+                    data-comments-count="4"
+                    data-search-text="fading kitten syndrome: hypothermia, dehydration, hypoglycemia and emergency resuscitation the neonatal triad: incubator warming protocols, warm 5% dextrose, and avoiding bottle feeding when hypothermic. rahim uddin dr.rahim">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="/media/health_blogs/blog_photo_5.jpg" alt="Fading Kitten Syndrome: Hypothermia, Dehydration, Hypoglycemia and Emergency Resuscitation" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(350)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(350)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(350)">
+                                <strong>Fading Kitten Syndrome: Hypothermia, Dehydration, Hypoglycemia and Emergency Resuscitation</strong>
+                                <small style="display: block; margin-top: 2px;">The neonatal triad: Incubator warming protocols, warm 5% dextrose, an…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Rahim Uddin" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Rahim Uddin</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-07892-23
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 26, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">2 months, 3 weeks ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(350, 'Fading Kitten Syndrome: Hypothermia, Dehydration, Hypoglycemia and Emergency Resuscitation')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-350">4 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(350, 'Fading Kitten Syndrome: Hypothermia, Dehydration, Hypoglycemia and Emergency Resuscitation')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-349" class="blog-row-item" 
+                    data-comments-count="4"
+                    data-search-text="discospondylitis in large breeds: spinal infection, lumbar pain and long-term antibiotics bacterial hematogenous spread to intervertebral discs: brucella canis, severe spinal pain, and 6-month therapy. samiul paul dr_samiul_20">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="/media/health_blogs/blog_photo_4.jpg" alt="Discospondylitis in Large Breeds: Spinal Infection, Lumbar Pain and Long-Term Antibiotics" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(349)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(349)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(349)">
+                                <strong>Discospondylitis in Large Breeds: Spinal Infection, Lumbar Pain and Long-Term Antibiotics</strong>
+                                <small style="display: block; margin-top: 2px;">Bacterial hematogenous spread to intervertebral discs: Brucella canis…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Samiul Paul" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Samiul Paul</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08005-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 25, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">2 months, 3 weeks ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(349, 'Discospondylitis in Large Breeds: Spinal Infection, Lumbar Pain and Long\u002DTerm Antibiotics')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-349">4 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(349, 'Discospondylitis in Large Breeds: Spinal Infection, Lumbar Pain and Long\u002DTerm Antibiotics')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-348" class="blog-row-item" 
+                    data-comments-count="3"
+                    data-search-text="degenerative myelopathy (dm) in german shepherds: sod1 mutation and mobility carts canine als equivalent: progressive non-painful proprioceptive knuckling, genetic testing, and wheelchair adaptation. ayman hossain dr_ayman_04">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="/media/health_blogs/blog_photo_3.jpg" alt="Degenerative Myelopathy (DM) in German Shepherds: SOD1 Mutation and Mobility Carts" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(348)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(348)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(348)">
+                                <strong>Degenerative Myelopathy (DM) in German Shepherds: SOD1 Mutation and Mobility Carts</strong>
+                                <small style="display: block; margin-top: 2px;">Canine ALS equivalent: Progressive non-painful proprioceptive knuckli…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Ayman Hossain" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Ayman Hossain</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08021-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 23, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">2 months, 3 weeks ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(348, 'Degenerative Myelopathy (DM) in German Shepherds: SOD1 Mutation and Mobility Carts')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-348">3 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(348, 'Degenerative Myelopathy (DM) in German Shepherds: SOD1 Mutation and Mobility Carts')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-347" class="blog-row-item" 
+                    data-comments-count="3"
+                    data-search-text="canine cluster seizures: emergency rectal diazepam and anticonvulsant management multiple seizures within 24 hours: kindling phenomenon, status epilepticus risks, and phenobarbital titration. nafis sikder dr_nafis_12">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="/media/health_blogs/blog_photo_2.jpg" alt="Canine Cluster Seizures: Emergency Rectal Diazepam and Anticonvulsant Management" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(347)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(347)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(347)">
+                                <strong>Canine Cluster Seizures: Emergency Rectal Diazepam and Anticonvulsant Management</strong>
+                                <small style="display: block; margin-top: 2px;">Multiple seizures within 24 hours: Kindling phenomenon, status epilep…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1664575602554-2087b04935a5?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Nafis Sikder" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Nafis Sikder</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08013-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 22, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">2 months, 3 weeks ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(347, 'Canine Cluster Seizures: Emergency Rectal Diazepam and Anticonvulsant Management')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-347">3 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(347, 'Canine Cluster Seizures: Emergency Rectal Diazepam and Anticonvulsant Management')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-346" class="blog-row-item" 
+                    data-comments-count="2"
+                    data-search-text="feline idiopathic cystitis (fic): neuro-endocrine bladder spasms and multi-cat stress psychoneuroendocrine axis dysregulation: defective gag layer, stress hormones, wet food, and environmental enrichment. samiul paul dr_samiul_20">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="/media/health_blogs/blog_photo_1.jpg" alt="Feline Idiopathic Cystitis (FIC): Neuro-Endocrine Bladder Spasms and Multi-Cat Stress" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(346)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(346)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(346)">
+                                <strong>Feline Idiopathic Cystitis (FIC): Neuro-Endocrine Bladder Spasms and Multi-Cat Stress</strong>
+                                <small style="display: block; margin-top: 2px;">Psychoneuroendocrine axis dysregulation: Defective GAG layer, stress …</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Samiul Paul" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Samiul Paul</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08005-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 20, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">2 months, 4 weeks ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(346, 'Feline Idiopathic Cystitis (FIC): Neuro\u002DEndocrine Bladder Spasms and Multi\u002DCat Stress')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-346">2 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(346, 'Feline Idiopathic Cystitis (FIC): Neuro\u002DEndocrine Bladder Spasms and Multi\u002DCat Stress')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-345" class="blog-row-item" 
+                    data-comments-count="2"
+                    data-search-text="idiopathic vestibular disease (old dog vestibular syndrome): head tilt and nystagmus peripheral vestibular crisis: sudden horizontal nystagmus, rolling ataxia, nausea, and spontaneous 72-hour recovery. ayman hossain dr_ayman_04">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=800&amp;auto=format&amp;fit=crop&amp;q=80" alt="Idiopathic Vestibular Disease (Old Dog Vestibular Syndrome): Head Tilt and Nystagmus" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(345)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(345)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(345)">
+                                <strong>Idiopathic Vestibular Disease (Old Dog Vestibular Syndrome): Head Tilt and Nystagmus</strong>
+                                <small style="display: block; margin-top: 2px;">Peripheral vestibular crisis: Sudden horizontal nystagmus, rolling at…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Ayman Hossain" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Ayman Hossain</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08021-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 19, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">2 months, 4 weeks ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(345, 'Idiopathic Vestibular Disease (Old Dog Vestibular Syndrome): Head Tilt and Nystagmus')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-345">2 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(345, 'Idiopathic Vestibular Disease (Old Dog Vestibular Syndrome): Head Tilt and Nystagmus')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-344" class="blog-row-item" 
+                    data-comments-count="3"
+                    data-search-text="intervertebral disc disease (ivdd) in dachshunds: hansen type i vs strict crate rest chondrodystrophic disc herniation, spinal cord compression, deep pain perception loss, and hemilaminectomy. nafis sikder dr_nafis_12">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=800&amp;auto=format&amp;fit=crop&amp;q=80" alt="Intervertebral Disc Disease (IVDD) in Dachshunds: Hansen Type I vs Strict Crate Rest" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(344)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(344)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(344)">
+                                <strong>Intervertebral Disc Disease (IVDD) in Dachshunds: Hansen Type I vs Strict Crate Rest</strong>
+                                <small style="display: block; margin-top: 2px;">Chondrodystrophic disc herniation, spinal cord compression, deep pain…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1664575602554-2087b04935a5?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Nafis Sikder" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Nafis Sikder</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08013-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 17, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">2 months, 4 weeks ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(344, 'Intervertebral Disc Disease (IVDD) in Dachshunds: Hansen Type I vs Strict Crate Rest')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-344">3 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(344, 'Intervertebral Disc Disease (IVDD) in Dachshunds: Hansen Type I vs Strict Crate Rest')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-343" class="blog-row-item" 
+                    data-comments-count="2"
+                    data-search-text="dry eye (keratoconjunctivitis sicca): schirmer tear tests and lifelong cyclosporine ointment autoimmune lacrimal adenitis: mucopurulent ocular crusting, corneal vascularization, and topical immunomodulators. hasan kabir dr_hasan_06">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="https://images.unsplash.com/photo-1530281700549-e82e7bf110d6?w=800&amp;auto=format&amp;fit=crop&amp;q=80" alt="Dry Eye (Keratoconjunctivitis Sicca): Schirmer Tear Tests and Lifelong Cyclosporine Ointment" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(343)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(343)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(343)">
+                                <strong>Dry Eye (Keratoconjunctivitis Sicca): Schirmer Tear Tests and Lifelong Cyclosporine Ointment</strong>
+                                <small style="display: block; margin-top: 2px;">Autoimmune lacrimal adenitis: Mucopurulent ocular crusting, corneal v…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Hasan Kabir" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Hasan Kabir</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08019-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 15, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">3 months ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(343, 'Dry Eye (Keratoconjunctivitis Sicca): Schirmer Tear Tests and Lifelong Cyclosporine Ointment')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-343">2 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(343, 'Dry Eye (Keratoconjunctivitis Sicca): Schirmer Tear Tests and Lifelong Cyclosporine Ointment')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-342" class="blog-row-item" 
+                    data-comments-count="4"
+                    data-search-text="feline herpesvirus-1 (fhv-1) ocular flares: dendritic ulcers, l-lysine and famciclovir trigeminal nerve latency, recrudescence during stress, corneal symblepharon, and oral famciclovir therapy. ishrat khan dr_ishrat_07">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="https://images.unsplash.com/photo-1517849845537-4d257902454a?w=800&amp;auto=format&amp;fit=crop&amp;q=80" alt="Feline Herpesvirus-1 (FHV-1) Ocular Flares: Dendritic Ulcers, L-Lysine and Famciclovir" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(342)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(342)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(342)">
+                                <strong>Feline Herpesvirus-1 (FHV-1) Ocular Flares: Dendritic Ulcers, L-Lysine and Famciclovir</strong>
+                                <small style="display: block; margin-top: 2px;">Trigeminal nerve latency, recrudescence during stress, corneal symble…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Ishrat Khan" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Ishrat Khan</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08018-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 15, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">3 months ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(342, 'Feline Herpesvirus\u002D1 (FHV\u002D1) Ocular Flares: Dendritic Ulcers, L\u002DLysine and Famciclovir')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-342">4 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(342, 'Feline Herpesvirus\u002D1 (FHV\u002D1) Ocular Flares: Dendritic Ulcers, L\u002DLysine and Famciclovir')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-341" class="blog-row-item" 
+                    data-comments-count="3"
+                    data-search-text="cherry eye (prolapse of the nictitans gland): why you must never expose or amputate it third eyelid gland displacement: morgan pocket technique vs dry eye (kcs) disaster from surgical excision. jannat mahmud dr_jannat_08">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="https://images.unsplash.com/photo-1561037404-61cd46aa615b?w=800&amp;auto=format&amp;fit=crop&amp;q=80" alt="Cherry Eye (Prolapse of the Nictitans Gland): Why You Must Never Expose or Amputate It" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(341)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(341)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(341)">
+                                <strong>Cherry Eye (Prolapse of the Nictitans Gland): Why You Must Never Expose or Amputate It</strong>
+                                <small style="display: block; margin-top: 2px;">Third eyelid gland displacement: Morgan pocket technique vs dry eye (…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Jannat Mahmud" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Jannat Mahmud</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08017-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 13, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">3 months ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(341, 'Cherry Eye (Prolapse of the Nictitans Gland): Why You Must Never Expose or Amputate It')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-341">3 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(341, 'Cherry Eye (Prolapse of the Nictitans Gland): Why You Must Never Expose or Amputate It')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-340" class="blog-row-item" 
+                    data-comments-count="3"
+                    data-search-text="canine cataracts vs nuclear sclerosis: how to distinguish aging lenses from blindness lenticular fiber compaction vs crystalline opacification: pupillary light reflexes, fundic visibility, and phacoemulsification. kazi miah dr_kazi_09">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="https://images.unsplash.com/photo-1583512603805-3cc6b41f3edb?w=800&amp;auto=format&amp;fit=crop&amp;q=80" alt="Canine Cataracts vs Nuclear Sclerosis: How to Distinguish Aging Lenses from Blindness" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(340)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(340)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(340)">
+                                <strong>Canine Cataracts vs Nuclear Sclerosis: How to Distinguish Aging Lenses from Blindness</strong>
+                                <small style="display: block; margin-top: 2px;">Lenticular fiber compaction vs crystalline opacification: Pupillary l…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Kazi Miah" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Kazi Miah</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08016-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 12, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">3 months ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(340, 'Canine Cataracts vs Nuclear Sclerosis: How to Distinguish Aging Lenses from Blindness')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-340">3 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(340, 'Canine Cataracts vs Nuclear Sclerosis: How to Distinguish Aging Lenses from Blindness')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-339" class="blog-row-item" 
+                    data-comments-count="3"
+                    data-search-text="acute primary glaucoma: intraocular pressure emergencies, tonometry and vision loss drainage angle dysgenesis: intraocular pressure spikes above 40 mmhg, optic nerve death, and emergency mannitol. mahir rahman dr_mahir_10">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?w=800&amp;auto=format&amp;fit=crop&amp;q=80" alt="Acute Primary Glaucoma: Intraocular Pressure Emergencies, Tonometry and Vision Loss" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(339)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(339)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(339)">
+                                <strong>Acute Primary Glaucoma: Intraocular Pressure Emergencies, Tonometry and Vision Loss</strong>
+                                <small style="display: block; margin-top: 2px;">Drainage angle dysgenesis: Intraocular pressure spikes above 40 mmHg,…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Mahir Rahman" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Mahir Rahman</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08015-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 10, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">3 months, 1 week ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(339, 'Acute Primary Glaucoma: Intraocular Pressure Emergencies, Tonometry and Vision Loss')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-339">3 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(339, 'Acute Primary Glaucoma: Intraocular Pressure Emergencies, Tonometry and Vision Loss')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-338" class="blog-row-item" 
+                    data-comments-count="3"
+                    data-search-text="deep melting corneal ulcers: descemetocele, collagenase enzymes and autologous serum bacterial keratomalacia: pseudomonas elastase destroying stroma, hourly antibiotic drops, and conjunctival graft surgery. nabil sarker dr_nabil_11">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="https://images.unsplash.com/photo-1518717758536-85ae29035b6d?w=800&amp;auto=format&amp;fit=crop&amp;q=80" alt="Deep Melting Corneal Ulcers: Descemetocele, Collagenase Enzymes and Autologous Serum" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(338)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(338)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(338)">
+                                <strong>Deep Melting Corneal Ulcers: Descemetocele, Collagenase Enzymes and Autologous Serum</strong>
+                                <small style="display: block; margin-top: 2px;">Bacterial keratomalacia: Pseudomonas elastase destroying stroma, hour…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Nabil Sarker" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Nabil Sarker</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08014-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 09, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">3 months, 1 week ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(338, 'Deep Melting Corneal Ulcers: Descemetocele, Collagenase Enzymes and Autologous Serum')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-338">3 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(338, 'Deep Melting Corneal Ulcers: Descemetocele, Collagenase Enzymes and Autologous Serum')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-337" class="blog-row-item" 
+                    data-comments-count="3"
+                    data-search-text="heartworm disease (dirofilaria immitis): life cycle, melarsomine injections and microfilaria mosquito vector transmission, pulmonary arterial inflammation, caval syndrome, and strict cage rest during treatment. hasan kabir dr_hasan_06">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=800&amp;auto=format&amp;fit=crop&amp;q=80" alt="Heartworm Disease (Dirofilaria Immitis): Life Cycle, Melarsomine Injections and Microfilaria" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(337)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(337)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(337)">
+                                <strong>Heartworm Disease (Dirofilaria Immitis): Life Cycle, Melarsomine Injections and Microfilaria</strong>
+                                <small style="display: block; margin-top: 2px;">Mosquito vector transmission, pulmonary arterial inflammation, Caval …</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Hasan Kabir" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Hasan Kabir</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08019-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 07, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">3 months, 1 week ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(337, 'Heartworm Disease (Dirofilaria Immitis): Life Cycle, Melarsomine Injections and Microfilaria')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-337">3 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(337, 'Heartworm Disease (Dirofilaria Immitis): Life Cycle, Melarsomine Injections and Microfilaria')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-336" class="blog-row-item" 
+                    data-comments-count="2"
+                    data-search-text="dilated cardiomyopathy (dcm) in doberman pinschers: holter monitoring and sudden death thinning ventricular walls, ventricular premature contractions (vpcs), echocardiography, and genetic screening. nusrat uddin dr_nusrat_14">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="https://images.unsplash.com/photo-1574158622682-e40e69881006?w=800&amp;auto=format&amp;fit=crop&amp;q=80" alt="Dilated Cardiomyopathy (DCM) in Doberman Pinschers: Holter Monitoring and Sudden Death" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(336)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(336)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(336)">
+                                <strong>Dilated Cardiomyopathy (DCM) in Doberman Pinschers: Holter Monitoring and Sudden Death</strong>
+                                <small style="display: block; margin-top: 2px;">Thinning ventricular walls, ventricular premature contractions (VPCs)…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1638202993928-7267aad84c31?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Nusrat Uddin" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Nusrat Uddin</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08011-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 06, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">3 months, 1 week ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(336, 'Dilated Cardiomyopathy (DCM) in Doberman Pinschers: Holter Monitoring and Sudden Death')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-336">2 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(336, 'Dilated Cardiomyopathy (DCM) in Doberman Pinschers: Holter Monitoring and Sudden Death')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-335" class="blog-row-item" 
+                    data-comments-count="3"
+                    data-search-text="tracheal collapse in toy breeds: &#x27;goose honk&#x27; coughs, bronchodilators and tracheal stents chondromalacia of hyaline cartilage rings: dorsoventral flattening, weight management, and intraluminal nitinol stents. sumaiya roy dr_sumaiya_22">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=800&amp;auto=format&amp;fit=crop&amp;q=80" alt="Tracheal Collapse in Toy Breeds: &#x27;Goose Honk&#x27; Coughs, Bronchodilators and Tracheal Stents" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(335)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(335)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(335)">
+                                <strong>Tracheal Collapse in Toy Breeds: &#x27;Goose Honk&#x27; Coughs, Bronchodilators and Tracheal Stents</strong>
+                                <small style="display: block; margin-top: 2px;">Chondromalacia of hyaline cartilage rings: Dorsoventral flattening, w…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Sumaiya Roy" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Sumaiya Roy</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08003-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 05, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">3 months, 1 week ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(335, 'Tracheal Collapse in Toy Breeds: \u0027Goose Honk\u0027 Coughs, Bronchodilators and Tracheal Stents')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-335">3 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(335, 'Tracheal Collapse in Toy Breeds: \u0027Goose Honk\u0027 Coughs, Bronchodilators and Tracheal Stents')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-334" class="blog-row-item" 
+                    data-comments-count="3"
+                    data-search-text="feline asthma: wheezing, bronchial inflammation and aerokat inhaler therapy allergic airway disease: &#x27;doughnut&#x27; bronchial patterns on radiographs, fluticasone puffers, and avoiding oral steroids. dr. kazi fahim dr_kazi_fahim">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=800&amp;auto=format&amp;fit=crop&amp;q=80" alt="Feline Asthma: Wheezing, Bronchial Inflammation and AeroKat Inhaler Therapy" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(334)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(334)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(334)">
+                                <strong>Feline Asthma: Wheezing, Bronchial Inflammation and AeroKat Inhaler Therapy</strong>
+                                <small style="display: block; margin-top: 2px;">Allergic airway disease: &#x27;Doughnut&#x27; bronchial patterns on radiographs…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Dr. Kazi Fahim" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Dr. Kazi Fahim</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-90004-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 03, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">3 months, 2 weeks ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(334, 'Feline Asthma: Wheezing, Bronchial Inflammation and AeroKat Inhaler Therapy')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-334">3 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(334, 'Feline Asthma: Wheezing, Bronchial Inflammation and AeroKat Inhaler Therapy')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-333" class="blog-row-item" 
+                    data-comments-count="3"
+                    data-search-text="feline hypertrophic cardiomyopathy (hcm) and aortic thromboembolism (saddle thrombus) concentric left ventricular hypertrophy: silent heart murmurs, sudden rear limb paralysis, and clopidogrel prophylaxis. hasan kabir dr_hasan_06">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="https://images.unsplash.com/photo-1560807707-8cc77767d783?w=800&amp;auto=format&amp;fit=crop&amp;q=80" alt="Feline Hypertrophic Cardiomyopathy (HCM) and Aortic Thromboembolism (Saddle Thrombus)" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(333)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(333)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(333)">
+                                <strong>Feline Hypertrophic Cardiomyopathy (HCM) and Aortic Thromboembolism (Saddle Thrombus)</strong>
+                                <small style="display: block; margin-top: 2px;">Concentric left ventricular hypertrophy: Silent heart murmurs, sudden…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Hasan Kabir" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Hasan Kabir</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08019-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Aug 01, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">3 months, 2 weeks ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(333, 'Feline Hypertrophic Cardiomyopathy (HCM) and Aortic Thromboembolism (Saddle Thrombus)')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-333">3 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(333, 'Feline Hypertrophic Cardiomyopathy (HCM) and Aortic Thromboembolism (Saddle Thrombus)')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-332" class="blog-row-item" 
+                    data-comments-count="3"
+                    data-search-text="myxomatous mitral valve disease (mmvd) in small dogs: murmurs, pimobendan and stage b2 degenerative leaflet thickening, left atrial enlargement, vhs cardiac measurements, and inodilator timing. nusrat uddin dr_nusrat_14">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="https://images.unsplash.com/photo-1535930891776-0c2dfb7fda1a?w=800&amp;auto=format&amp;fit=crop&amp;q=80" alt="Myxomatous Mitral Valve Disease (MMVD) in Small Dogs: Murmurs, Pimobendan and Stage B2" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(332)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(332)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(332)">
+                                <strong>Myxomatous Mitral Valve Disease (MMVD) in Small Dogs: Murmurs, Pimobendan and Stage B2</strong>
+                                <small style="display: block; margin-top: 2px;">Degenerative leaflet thickening, left atrial enlargement, VHS cardiac…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1638202993928-7267aad84c31?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Nusrat Uddin" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Nusrat Uddin</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08011-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Jul 31, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">3 months, 2 weeks ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(332, 'Myxomatous Mitral Valve Disease (MMVD) in Small Dogs: Murmurs, Pimobendan and Stage B2')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-332">3 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(332, 'Myxomatous Mitral Valve Disease (MMVD) in Small Dogs: Murmurs, Pimobendan and Stage B2')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="blog-row-331" class="blog-row-item" 
+                    data-comments-count="4"
+                    data-search-text="canine osteosarcoma: bone cancer symptoms, limb amputation and stereotactic radiation metaphyseal &#x27;sunburst&#x27; cortical lysis: deep bone pain, pathological fractures, and limb-sparing protocols. sabrina khatun dr_sabrina_18">
+                    
+                    <!-- Guide Title & Photo (Clickable to Read) -->
+                    <td>
+                        <div class="article-cell">
+                            
+                            <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=800&amp;auto=format&amp;fit=crop&amp;q=80" alt="Canine Osteosarcoma: Bone Cancer Symptoms, Limb Amputation and Stereotactic Radiation" class="article-thumb" title="Click to Read Guide" onclick="openReadBlogModal(331)" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="article-thumb" style="display: none; align-items: center; justify-content: center; font-size: 1.4rem;" title="Click to Read Guide" onclick="openReadBlogModal(331)">
+                                📰
+                            </div>
+                            
+                            <div class="article-title-wrap" title="Click to Read Guide" onclick="openReadBlogModal(331)">
+                                <strong>Canine Osteosarcoma: Bone Cancer Symptoms, Limb Amputation and Stereotactic Radiation</strong>
+                                <small style="display: block; margin-top: 2px;">Metaphyseal &#x27;sunburst&#x27; cortical lysis: Deep bone pain, pathological f…</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Author Doctor -->
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            
+                            <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="Sabrina Khatun" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary);" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none; width: 28px; height: 28px; border-radius: 50%; background: #fff7ed; color: #ea580c; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">
+                                Dr
+                            </div>
+                            
+                            <div>
+                                <strong style="color: var(--slate-900); font-size: 0.88rem;">Sabrina Khatun</strong>
+                                <div style="font-size: 0.74rem; color: var(--slate-500);">
+                                    BVC-REG-DHK-08007-24
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Published Date -->
+                    <td>
+                        <div style="font-weight: 600; color: var(--slate-700); font-size: 0.86rem;">
+                            Jul 29, 2026
+                        </div>
+                        <small style="color: var(--slate-400);">3 months, 2 weeks ago</small>
+                    </td>
+
+                    <!-- Comments Count & Trigger -->
+                    <td>
+                        
+                        <button type="button" class="comment-badge-btn comment-badge-active" onclick="openBlogCommentsModal(331, 'Canine Osteosarcoma: Bone Cancer Symptoms, Limb Amputation and Stereotactic Radiation')">
+                            <i class="fa-solid fa-comments"></i> 
+                            <span id="comment-badge-count-331">4 Comments</span>
+                        </button>
+                        
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+
+                            <!-- Delete -->
+                            <button type="button" class="btn-action btn-delete" title="Delete Guide" onclick="openDeleteBlogModal(331, 'Canine Osteosarcoma: Bone Cancer Symptoms, Limb Amputation and Stereotactic Radiation')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+            </tbody>
+        </table>
+        
+<div class="pagination-bar" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid rgba(148, 163, 184, 0.2); background: rgba(15, 23, 42, 0.03); border-radius: 0 0 16px 16px; margin-top: 4px; flex-wrap: wrap; gap: 12px;">
+    <div style="font-size: 0.88rem; color: #64748b; font-weight: 500;">
+        Showing <strong style="color: #0f172a;">1</strong> to <strong style="color: #0f172a;">24</strong> of <strong style="color: #3b82f6;">224</strong> entries
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px;">
+        
+            <span style="padding: 6px 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #94a3b8; font-size: 0.85rem; font-weight: 600; cursor: not-allowed; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fa-solid fa-chevron-left"></i> Prev
+            </span>
+        
+
+        <span style="padding: 6px 14px; border-radius: 8px; background: #3b82f6; color: #ffffff; font-size: 0.85rem; font-weight: 700; box-shadow: 0 2px 6px rgba(59,130,246,0.3);">
+            1 / 10
+        </span>
+
+        
+            <a href="/admin/premium-blogs/?page=2" class="page-nav-btn" style="padding: 6px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;">
+                Next <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            <a href="/admin/premium-blogs/?page=10" class="page-nav-btn" style="padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.82rem; font-weight: 600; transition: all 0.2s;" title="Last Page">
+                <i class="fa-solid fa-angles-right"></i>
+            </a>
+        
+    </div>
+</div>
+
+
+        
+
+        <div id="noBlogsMatchState" style="display: none; padding: 60px 20px; text-align: center; color: var(--slate-500);">
+            <i class="fa-solid fa-magnifying-glass" style="font-size: 3rem; color: var(--slate-300); margin-bottom: 16px;"></i>
+            <h3>No matching guides found</h3>
+            <p>Try clearing your search query or switching to All Health Guides.</p>
+            <button type="button" class="filter-pill active" style="margin: 14px auto 0;" onclick="clearBlogSearch()">Show All Guides</button>
+        </div>
+    </div>
+</div>
+
+<!--  READ HEALTH GUIDE IN-ADMIN MODAL  -->
+<div class="modal-overlay" id="readBlogModal">
+    <div class="modal-card" style="max-width: 820px; max-height: 90vh;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #ffffff; padding: 18px 24px;">
+            <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(249, 115, 22, 0.2); border: 1px solid rgba(249, 115, 22, 0.4); display: flex; align-items: center; justify-content: center; color: #f97316; font-size: 1.2rem; flex-shrink: 0;">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <div style="min-width: 0;">
+                    <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.08em; color: #f97316; margin-bottom: 2px;">
+                        Pet Health &amp; Care Guide Reader
+                    </div>
+                    <h3 id="readModalTitle" style="font-family: 'Outfit', sans-serif; font-size: 1.22rem; font-weight: 800; color: #ffffff; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;">
+                        Loading guide...
+                    </h3>
+                </div>
+            </div>
+            <button type="button" class="modal-close-btn" style="color: #94a3b8;" onclick="closeReadBlogModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="modal-body" id="readBlogModalBody" style="padding: 26px 30px; overflow-y: auto;">
+            <div style="display: flex; justify-content: center; padding: 60px 0;">
+                <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 2.2rem; color: #f97316;"></i>
+            </div>
+        </div>
+
+        <div class="modal-footer" style="padding: 16px 24px; border-top: 1px solid var(--slate-200); background: var(--slate-50); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div id="readModalMetaInfo" style="font-size: 0.84rem; color: var(--slate-500); display: flex; align-items: center; gap: 10px;">
+                <!-- Author and date metadata injected dynamically -->
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" class="filter-pill" id="readModalCommentsBtn" onclick="switchToCommentsFromReader()" style="padding: 6px 14px; font-size: 0.82rem;">
+                    <i class="fa-solid fa-comments"></i> <span id="readModalCommentsCount">0 Comments</span>
+                </button>
+                <a href="#" id="readModalLiveLink" target="_blank" class="filter-pill" style="padding: 6px 14px; font-size: 0.82rem; text-decoration: none; color: #2563eb; border-color: #bfdbfe; background: #eff6ff;">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Live Site
+                </a>
+                <button type="button" class="filter-pill active" style="padding: 6px 16px; font-size: 0.84rem;" onclick="closeReadBlogModal()">
+                    Close Reader
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--  COMMENTS MODERATION MODAL  -->
+<div class="modal-overlay" id="commentsModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-comments" style="color: #3b82f6;"></i> <span id="commentsModalTitle">Comments Moderation</span></h3>
+            <button type="button" class="modal-close-btn" onclick="closeCommentsModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" id="commentsModalBody">
+            <div style="display: flex; justify-content: center; padding: 40px 0;">
+                <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 2rem; color: #f97316;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--  CREATE HEALTH GUIDE MODAL  -->
+<div class="modal-overlay" id="createBlogModal">
+    <div class="modal-card" style="max-width: 650px;">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-pen-nib" style="color: #f97316;"></i> Publish New Health Guide</h3>
+            <button type="button" class="modal-close-btn" onclick="closeCreateBlogModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="createBlogForm" onsubmit="submitCreateBlog(event)">
+                <div style="margin-bottom: 14px;">
+                    <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; color: var(--slate-700);">Guide Title *</label>
+                    <input type="text" name="title" required placeholder="e.g. Essential Monsoon Ear Care for Dogs" style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--slate-200); border-radius: 8px; font-family: inherit; font-size: 0.95rem;">
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; color: var(--slate-700);">Authoring Doctor *</label>
+                    <select name="author_id" required style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--slate-200); border-radius: 8px; font-family: inherit; font-size: 0.95rem;">
+                        
+                        <option value="40">Amina Ali (BVC-REG-DHK-08024-24)</option>
+                        
+                        <option value="41">Anika Chowdhury (BVC-REG-DHK-08023-24)</option>
+                        
+                        <option value="42">Arif Hasan (BVC-REG-DHK-08022-24)</option>
+                        
+                        <option value="43">Ayman Hossain (BVC-REG-DHK-08021-24)</option>
+                        
+                        <option value="11230">Dr. Ehtesham Kabir (BVC-REG-DHK-90006-24)</option>
+                        
+                        <option value="11228">Dr. Kazi Fahim (BVC-REG-DHK-90004-24)</option>
+                        
+                        <option value="11227">Dr. Munira Nasreen (BVC-REG-DHK-90003-24)</option>
+                        
+                        <option value="11224">Dr. Naveed Zaman (BVC-REG-DHK-90000-24)</option>
+                        
+                        <option value="30">Dr. Sarah Jenkins (BVC-REG-DHK-07882-21)</option>
+                        
+                        <option value="11229">Dr. Sultana Parveen (BVC-REG-DHK-90005-24)</option>
+                        
+                        <option value="11226">Dr. Tanweer Hasan (BVC-REG-DHK-90002-24)</option>
+                        
+                        <option value="44">Farhana Islam (BVC-REG-DHK-08020-24)</option>
+                        
+                        <option value="45">Hasan Kabir (BVC-REG-DHK-08019-24)</option>
+                        
+                        <option value="46">Ishrat Khan (BVC-REG-DHK-08018-24)</option>
+                        
+                        <option value="47">Jannat Mahmud (BVC-REG-DHK-08017-24)</option>
+                        
+                        <option value="48">Kazi Miah (BVC-REG-DHK-08016-24)</option>
+                        
+                        <option value="49">Mahir Rahman (BVC-REG-DHK-08015-24)</option>
+                        
+                        <option value="50">Nabil Sarker (BVC-REG-DHK-08014-24)</option>
+                        
+                        <option value="51">Nafis Sikder (BVC-REG-DHK-08013-24)</option>
+                        
+                        <option value="52">Nasrin Talukder (BVC-REG-DHK-08012-24)</option>
+                        
+                        <option value="53">Nusrat Uddin (BVC-REG-DHK-08011-24)</option>
+                        
+                        <option value="29">Rahim Uddin (BVC-REG-DHK-07892-23)</option>
+                        
+                        <option value="54">Rahim Bhuiyan (BVC-REG-DHK-08010-24)</option>
+                        
+                        <option value="55">Rashed Akter (BVC-REG-DHK-08009-24)</option>
+                        
+                        <option value="56">Rifat Begum (BVC-REG-DHK-08008-24)</option>
+                        
+                        <option value="57">Sabrina Khatun (BVC-REG-DHK-08007-24)</option>
+                        
+                        <option value="58">Sadia Molla (BVC-REG-DHK-08006-24)</option>
+                        
+                        <option value="59">Samiul Paul (BVC-REG-DHK-08005-24)</option>
+                        
+                        <option value="60">Shakib Das (BVC-REG-DHK-08004-24)</option>
+                        
+                        <option value="61">Sumaiya Roy (BVC-REG-DHK-08003-24)</option>
+                        
+                        <option value="62">Tahmid Gazi (BVC-REG-DHK-08002-24)</option>
+                        
+                        <option value="64">Tasnim Ali (BVC-REG-DHK-08000-24)</option>
+                        
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; color: var(--slate-700);">Excerpt / Summary</label>
+                    <input type="text" name="excerpt" placeholder="Short description shown in article previews..." style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--slate-200); border-radius: 8px; font-family: inherit; font-size: 0.95rem;">
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; color: var(--slate-700);">Featured Photo (Optional)</label>
+                    <input type="file" name="featured_image" accept="image/*" style="width: 100%; padding: 8px 12px; border: 1.5px dashed var(--slate-300); border-radius: 8px;">
+                </div>
+
+                <div style="margin-bottom: 18px;">
+                    <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; color: var(--slate-700);">Article Content (Markdown Supported) *</label>
+                    <textarea name="content" rows="6" required placeholder="Write comprehensive medical care advice, symptoms, and treatment instructions..." style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--slate-200); border-radius: 8px; font-family: inherit; font-size: 0.95rem; resize: vertical;"></textarea>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="filter-pill" onclick="closeCreateBlogModal()">Cancel</button>
+                    <button type="submit" id="btnSubmitBlog" class="btn-add-guide">Publish Guide</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!--  DELETE BLOG MODAL  -->
+<div class="modal-overlay" id="deleteBlogModal">
+    <div class="modal-card" style="max-width: 480px;">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> Delete Health Guide</h3>
+            <button type="button" class="modal-close-btn" onclick="closeDeleteBlogModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="padding: 24px; text-align: center;">
+            <p style="color: var(--slate-600); font-size: 1rem; line-height: 1.6;">
+                Are you sure you want to permanently delete <strong id="deleteBlogTitle" style="color: var(--slate-900);"></strong>?
+            </p>
+            <p style="color: #ef4444; font-size: 0.84rem; margin-top: 8px;">
+                This action will delete the guide article and all associated comments.
+            </p>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px;">
+                <button type="button" class="filter-pill" onclick="closeDeleteBlogModal()">Cancel</button>
+                <button type="button" id="btnConfirmDeleteBlog" class="filter-pill active" style="background: #dc2626; border-color: #dc2626;" onclick="confirmDeleteBlogAction()">
+                    Yes, Delete Article
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--  TOAST  -->
+<div class="toast" id="blogToast">
+    <i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 1.2rem;"></i>
+    <span id="blogToastMessage">Action completed successfully.</span>
+</div>
+
+<script src="/static/admin/js/universal_export.js?v=10.0"></script>
+<script>
+    let currentBlogTab = 'all';
+    let activeBlogIdToDelete = null;
+    let activeBlogIdForComments = null;
+    let activeBlogTitleForComments = '';
+
+    function getCsrfToken() {
+        const cookieVal = document.cookie.match('(^|;) ?csrftoken=([^;]*)(;|$)');
+        return cookieVal ? cookieVal[2] : 'BCZcjXtk92nonRHEH1qhmUwJVqpzrCq9pNPJjqmC0SJcrC6XgMkIYY56iZv5ae1M';
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('blogToast');
+        const msgEl = document.getElementById('blogToastMessage');
+        if (!toast || !msgEl) return;
+        msgEl.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    function applyBlogTab(tabName, btnEl) {
+        currentBlogTab = tabName;
+        document.querySelectorAll('#blogFilterBar .filter-pill').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        filterBlogTable();
+    }
+
+    function clearBlogSearch() {
+        const input = document.getElementById('blogSearchInput');
+        if (input) {
+            input.value = '';
+            filterBlogTable();
+            input.focus();
+        }
+    }
+
+    function filterBlogTable(qOverride) {
+        const input = document.getElementById('blogSearchInput');
+        const query = (typeof qOverride === 'string' ? qOverride : (input ? input.value : '')).toLowerCase().trim();
+        const rows = document.querySelectorAll('.blog-row-item');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const commentsCount = parseInt(row.getAttribute('data-comments-count') || '0', 10);
+            const searchText = (row.getAttribute('data-search-text') || '').toLowerCase();
+
+            let matchesTab = false;
+            if (currentBlogTab === 'all') matchesTab = true;
+            else if (currentBlogTab === 'with_comments') matchesTab = (commentsCount > 0);
+            else if (currentBlogTab === 'no_comments') matchesTab = (commentsCount === 0);
+
+            let matchesSearch = true;
+            if (query) {
+                matchesSearch = window.AdminAutoSuggest ? window.AdminAutoSuggest.matchesElement(row, query) : (searchText.includes(query) || (row.textContent || '').toLowerCase().includes(query));
+            }
+
+            if (matchesTab && matchesSearch) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        const emptyEl = document.getElementById('noBlogsMatchState');
+        if (emptyEl) {
+            emptyEl.style.display = (visibleCount === 0) ? '' : 'none';
+        }
+    }
+    window.filterBlogTable = filterBlogTable;
+
+    // ── Helper to format Markdown into HTML ──
+    function renderMarkdownToHtml(markdown) {
+        if (!markdown) return '';
+        let html = markdown
+            // Headings
+            .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+            .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+            .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+            // Bold & Italic
+            .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/gim, '<em>$1</em>')
+            // Horizontal rule
+            .replace(/^---$/gim, '<hr>')
+            // Unordered list items
+            .replace(/^\s*[\-\*]\s+(.*)$/gim, '<li>$1</li>')
+            // Ordered list items
+            .replace(/^\s*\d+\.\s+(.*)$/gim, '<li>$1</li>')
+            // Paragraph breaks
+            .replace(/\n\n+/g, '</p><p>');
+
+        // Wrap loose <li> in <ul>
+        html = html.replace(/(<li>.*?<\/li>)/gs, '<ul>$1</ul>');
+        // Clean multiple adjacent <ul>
+        html = html.replace(/<\/ul>\s*<ul>/g, '');
+
+        return `<p>${html}</p>`;
+    }
+
+    // ── IN-ADMIN BLOG READER MODAL ──
+    function openReadBlogModal(blogId) {
+        const modal = document.getElementById('readBlogModal');
+        const body = document.getElementById('readBlogModalBody');
+        const titleEl = document.getElementById('readModalTitle');
+        const metaEl = document.getElementById('readModalMetaInfo');
+        const liveLink = document.getElementById('readModalLiveLink');
+        const commentsBtnCount = document.getElementById('readModalCommentsCount');
+
+        if (modal) modal.classList.add('show');
+        if (titleEl) titleEl.textContent = 'Loading guide...';
+        if (body) {
+            body.innerHTML = `
+                <div style="display: flex; justify-content: center; padding: 60px 0;">
+                    <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 2.2rem; color: #f97316;"></i>
+                </div>`;
+        }
+
+        fetch(`/admin/premium-blogs/${blogId}/detail/`)
+            .then(r => r.json())
+            .then(res => {
+                if (res.ok) {
+                    activeBlogIdForComments = res.id;
+                    activeBlogTitleForComments = res.title;
+
+                    if (titleEl) titleEl.textContent = res.title;
+                    const frontendBase = "http://localhost:5173".replace(/\/$/, '');
+                    if (liveLink) liveLink.href = `${frontendBase}/health-blogs/${res.slug}`;
+                    if (commentsBtnCount) commentsBtnCount.textContent = `${res.comments_count} Comment${res.comments_count !== 1 ? 's' : ''}`;
+
+                    if (metaEl) {
+                        const avatarSrc = res.author_avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(res.author_name)}&background=f97316&color=fff`;
+                        metaEl.innerHTML = `
+                            <img src="${avatarSrc}" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">
+                            <span><strong>${res.author_name}</strong> • ${res.author_bvc} • ${res.created_at}</span>
+                        `;
+                    }
+
+                    // Build Reader Body Content
+                    let readerHtml = '';
+
+                    // Featured Photo Banner
+                    if (res.featured_image) {
+                        readerHtml += `
+                            <div class="reader-hero-img-wrap">
+                                <img src="${res.featured_image}" class="reader-hero-img" alt="${res.title}">
+                            </div>
+                        `;
+                    }
+
+                    // Author Credentials Badge Bar
+                    readerHtml += `
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background: var(--slate-100); border-radius: 12px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 38px; height: 38px; border-radius: 50%; background: #fff7ed; color: #ea580c; display: flex; align-items: center; justify-content: center; font-weight: 800; border: 1.5px solid var(--primary);">
+                                    <i class="fa-solid fa-user-doctor"></i>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 800; color: var(--slate-900); font-size: 0.95rem;">${res.author_name}</div>
+                                    <div style="font-size: 0.78rem; color: var(--slate-500);">${res.author_specialization} • Reg: <strong style="color: var(--slate-700);">${res.author_bvc}</strong></div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="background: #ecfdf5; color: #059669; padding: 4px 10px; border-radius: 8px; font-weight: 700; font-size: 0.76rem; border: 1px solid #a7f3d0;">
+                                    <i class="fa-solid fa-shield-halved"></i> BVC Verified
+                                </span>
+                                <span style="color: var(--slate-400); font-size: 0.8rem; font-weight: 600;">
+                                    <i class="fa-regular fa-clock"></i> 4 min read
+                                </span>
+                            </div>
+                        </div>
+                    `;
+
+                    // Excerpt Summary Box
+                    if (res.excerpt) {
+                        readerHtml += `
+                            <div class="reader-excerpt-callout">
+                                <strong><i class="fa-solid fa-lightbulb"></i> Clinical Summary:</strong> ${res.excerpt}
+                            </div>
+                        `;
+                    }
+
+                    // Full Formatted Body Content
+                    readerHtml += `
+                        <div class="reader-rendered-content">
+                            ${renderMarkdownToHtml(res.content)}
+                        </div>
+                    `;
+
+                    // Attached Comments Section Preview
+                    readerHtml += `
+                        <div style="margin-top: 36px; padding-top: 24px; border-top: 2px solid var(--slate-200);">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                                <h4 style="font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--slate-900);">
+                                    <i class="fa-solid fa-comments" style="color: #3b82f6;"></i> Community Discussion (${res.comments_count})
+                                </h4>
+                                <button type="button" class="filter-pill" style="padding: 4px 12px; font-size: 0.78rem;" onclick="switchToCommentsFromReader()">
+                                    Moderate Comments
+                                </button>
+                            </div>
+                    `;
+
+                    if (res.comments && res.comments.length > 0) {
+                        res.comments.forEach(c => {
+                            const cAvatar = c.user_avatar ? 
+                                `<img src="${c.user_avatar}" class="comment-user-avatar">` : 
+                                `<div class="comment-user-avatar" style="background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;">${c.user_name.charAt(0)}</div>`;
+
+                            readerHtml += `
+                                <div class="comment-card-item" id="reader-comment-${c.id}">
+                                    <div style="flex: 1;">
+                                        <div class="comment-user-info">
+                                            ${cAvatar}
+                                            <strong style="color: var(--slate-900); font-size: 0.88rem;">${c.user_name}</strong>
+                                            <small style="color: var(--slate-400); font-size: 0.74rem;">${c.created_at}</small>
+                                        </div>
+                                        <p style="color: var(--slate-700); font-size: 0.88rem; line-height: 1.5; margin-top: 4px;">
+                                            ${c.content}
+                                        </p>
+                                    </div>
+                                    <button type="button" class="btn-delete-comment" onclick="deleteCommentAction(${c.id}, ${res.id})">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        readerHtml += `
+                            <p style="color: var(--slate-400); font-size: 0.9rem; font-style: italic;">
+                                No comments posted on this article yet.
+                            </p>
+                        `;
+                    }
+
+                    readerHtml += `</div>`;
+
+                    body.innerHTML = readerHtml;
+                } else {
+                    body.innerHTML = `<p style="color: #ef4444; padding: 40px; text-align: center;">Failed to load article details.</p>`;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                body.innerHTML = `<p style="color: #ef4444; padding: 40px; text-align: center;">Network error loading article.</p>`;
+            });
+    }
+
+    function closeReadBlogModal() {
+        const modal = document.getElementById('readBlogModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function switchToCommentsFromReader() {
+        if (activeBlogIdForComments) {
+            closeReadBlogModal();
+            openBlogCommentsModal(activeBlogIdForComments, activeBlogTitleForComments);
+        }
+    }
+
+    // ── Comments Moderation Modal ──
+    function openBlogCommentsModal(blogId, blogTitle) {
+        activeBlogIdForComments = blogId;
+        activeBlogTitleForComments = blogTitle;
+        const modal = document.getElementById('commentsModal');
+        const body = document.getElementById('commentsModalBody');
+        const title = document.getElementById('commentsModalTitle');
+        if (modal) modal.classList.add('show');
+
+        if (title) title.textContent = `Comments on "${blogTitle}"`;
+        if (body) {
+            body.innerHTML = `
+                <div style="display: flex; justify-content: center; padding: 40px 0;">
+                    <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 2rem; color: #f97316;"></i>
+                </div>`;
+        }
+
+        fetch(`/admin/premium-blogs/${blogId}/comments/`)
+            .then(r => r.json())
+            .then(res => {
+                if (res.ok) {
+                    if (!res.comments || res.comments.length === 0) {
+                        body.innerHTML = `
+                            <div style="padding: 40px 20px; text-align: center; color: var(--slate-500);">
+                                <i class="fa-regular fa-comment-dots" style="font-size: 2.5rem; color: var(--slate-300); margin-bottom: 12px;"></i>
+                                <p>No comments posted on this health guide yet.</p>
+                            </div>`;
+                        return;
+                    }
+
+                    let html = `<div style="margin-bottom: 14px; font-size: 0.88rem; color: var(--slate-600); font-weight: 700;">
+                        ${res.comments.length} Community Comment${res.comments.length > 1 ? 's' : ''}
+                    </div>`;
+
+                    res.comments.forEach(c => {
+                        const avatarHtml = c.user_avatar ? 
+                            `<img src="${c.user_avatar}" class="comment-user-avatar">` : 
+                            `<div class="comment-user-avatar" style="background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;">${c.user_name.charAt(0)}</div>`;
+
+                        html += `
+                            <div class="comment-card-item" id="comment-item-${c.id}">
+                                <div style="flex: 1;">
+                                    <div class="comment-user-info">
+                                        ${avatarHtml}
+                                        <strong style="color: var(--slate-900); font-size: 0.88rem;">${c.user_name}</strong>
+                                        <small style="color: var(--slate-400); font-size: 0.74rem;">${c.created_at}</small>
+                                    </div>
+                                    <p style="color: var(--slate-700); font-size: 0.88rem; line-height: 1.5; margin-top: 4px;">
+                                        ${c.content}
+                                    </p>
+                                </div>
+                                <button type="button" class="btn-delete-comment" onclick="deleteCommentAction(${c.id}, ${blogId})">
+                                    <i class="fa-solid fa-trash-can"></i> Delete
+                                </button>
+                            </div>
+                        `;
+                    });
+
+                    body.innerHTML = html;
+                } else {
+                    body.innerHTML = `<p style="color: #ef4444;">Failed to load comments.</p>`;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                body.innerHTML = `<p style="color: #ef4444;">Network error retrieving comments.</p>`;
+            });
+    }
+
+    function closeCommentsModal() {
+        const modal = document.getElementById('commentsModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function deleteCommentAction(commentId, blogId) {
+        if (!confirm('Are you sure you want to permanently delete this comment?')) return;
+
+        fetch(`/admin/premium-blogs/comments/${commentId}/delete/`, {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() }
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                // Remove from both comments modal and reader modal if present
+                const el1 = document.getElementById(`comment-item-${commentId}`);
+                if (el1) {
+                    el1.style.transition = 'all 0.3s';
+                    el1.style.opacity = '0';
+                    setTimeout(() => el1.remove(), 300);
+                }
+                const el2 = document.getElementById(`reader-comment-${commentId}`);
+                if (el2) {
+                    el2.style.transition = 'all 0.3s';
+                    el2.style.opacity = '0';
+                    setTimeout(() => el2.remove(), 300);
+                }
+
+                showToast(res.message || 'Comment deleted.');
+                
+                // Update badge count
+                const badge = document.getElementById(`comment-badge-count-${blogId}`);
+                if (badge) {
+                    const row = document.getElementById(`blog-row-${blogId}`);
+                    let currentCount = parseInt(row.getAttribute('data-comments-count') || '1', 10) - 1;
+                    row.setAttribute('data-comments-count', Math.max(0, currentCount));
+                    badge.textContent = `${currentCount} Comment${currentCount !== 1 ? 's' : ''}`;
+                }
+            } else {
+                alert(res.error || 'Failed to delete comment.');
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('An unexpected error occurred.');
+        });
+    }
+
+    // ── Create Blog Modal ──
+    function openCreateBlogModal() {
+        const modal = document.getElementById('createBlogModal');
+        if (modal) modal.classList.add('show');
+    }
+
+    function closeCreateBlogModal() {
+        const modal = document.getElementById('createBlogModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function submitCreateBlog(e) {
+        e.preventDefault();
+        const form = document.getElementById('createBlogForm');
+        const btn = document.getElementById('btnSubmitBlog');
+        if (btn) btn.disabled = true;
+
+        const formData = new FormData(form);
+
+        fetch('/admin/premium-blogs/create/', {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() },
+            body: formData
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                showToast(res.message || 'Guide published successfully!');
+                setTimeout(() => window.location.reload(), 600);
+            } else {
+                alert(res.error || 'Failed to publish guide.');
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('An unexpected error occurred.');
+        })
+        .finally(() => {
+            if (btn) btn.disabled = false;
+        });
+    }
+
+    // ── Delete Blog ──
+    function openDeleteBlogModal(blogId, blogTitle) {
+        activeBlogIdToDelete = blogId;
+        const nameEl = document.getElementById('deleteBlogTitle');
+        if (nameEl) nameEl.textContent = `"${blogTitle}"`;
+        const modal = document.getElementById('deleteBlogModal');
+        if (modal) modal.classList.add('show');
+    }
+
+    function closeDeleteBlogModal() {
+        activeBlogIdToDelete = null;
+        const modal = document.getElementById('deleteBlogModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function confirmDeleteBlogAction() {
+        if (!activeBlogIdToDelete) return;
+        const btn = document.getElementById('btnConfirmDeleteBlog');
+        if (btn) btn.disabled = true;
+
+        fetch(`/admin/premium-blogs/${activeBlogIdToDelete}/delete/`, {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() }
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                const row = document.getElementById(`blog-row-${activeBlogIdToDelete}`);
+                if (row) {
+                    row.style.transition = 'all 0.3s';
+                    row.style.opacity = '0';
+                    setTimeout(() => {
+                        row.remove();
+                        filterBlogTable();
+                    }, 300);
+                }
+                closeDeleteBlogModal();
+                showToast(res.message || 'Article deleted successfully.');
+            } else {
+                alert(res.error || 'Failed to delete article.');
+            }
+        })
+        .catch(err => {
+            console.error('Delete error:', err);
+            alert('An unexpected error occurred.');
+        })
+        .finally(() => {
+            if (btn) btn.disabled = false;
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Handled via server-side pagination and filtering
+    });
+</script>
+<script src="/static/admin/js/search_auto_suggest.js?v=5.0"></script>
+</body>
+</html>

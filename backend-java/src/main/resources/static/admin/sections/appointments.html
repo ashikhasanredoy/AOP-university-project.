@@ -1,0 +1,3480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Appointments Management | PawHub Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/admin/css/custom_admin.css?v=16.0">
+    <style>
+        :root {
+            --slate-50: #F8FAFC;
+            --slate-100: #F1F5F9;
+            --slate-200: #E2E8F0;
+            --slate-300: #CBD5E1;
+            --slate-400: #94A3B8;
+            --slate-500: #64748B;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1E293B;
+            --slate-900: #0F172A;
+            
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --primary-light: #e0f2fe;
+            
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            
+            --warning: #f59e0b;
+            --warning-light: #fffbeb;
+            
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 14px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 12px 28px -4px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--slate-50);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(2, 132, 199, 0.03) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.03) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--slate-800);
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 24px 28px 60px 28px;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .page-wrap {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* ── Header Area ── */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .page-title h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: var(--slate-900);
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-title p {
+            margin: 4px 0 0 0;
+            color: var(--slate-500);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            color: #ffffff;
+            border: none;
+            padding: 11px 20px;
+            border-radius: var(--radius-md);
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(2, 132, 199, 0.38);
+        }
+
+        /* ── Frosted Glassmorphic Search Bar ── */
+        .search-wrapper {
+            position: relative;
+            display: inline-flex;
+            width: 380px;
+            max-width: 100%;
+            z-index: 100;
+        }
+
+        .search-container {
+            display: inline-flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            height: 48px !important;
+            background: rgba(255, 255, 255, 0.75) !important;
+            backdrop-filter: blur(20px) saturate(190%) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+            border-radius: 9999px !important;
+            box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.02), inset 0 1.5px 1.5px rgba(255, 255, 255, 1) !important;
+            padding: 0 16px 0 18px !important;
+            gap: 12px !important;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-sizing: border-box !important;
+            margin: 0 !important;
+            position: relative !important;
+        }
+
+        .search-container:hover {
+            background: rgba(255, 255, 255, 0.92) !important;
+            border-color: #ffffff !important;
+            box-shadow: 0 14px 34px -4px rgba(0, 0, 0, 0.09), 0 3px 8px rgba(0, 0, 0, 0.03), inset 0 1.5px 1.5px rgba(255, 255, 255, 1) !important;
+        }
+
+        .search-container:focus-within {
+            background: #ffffff !important;
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.16), 0 16px 36px -4px rgba(2, 132, 199, 0.12) !important;
+        }
+
+        .search-icon-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: var(--slate-400) !important;
+            font-size: 1.05rem !important;
+            flex-shrink: 0 !important;
+            line-height: 1 !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .search-container:focus-within .search-icon-wrap {
+            color: var(--primary) !important;
+            transform: scale(1.1) !important;
+        }
+
+        .search-input {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            outline: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            font-size: 0.94rem !important;
+            font-weight: 450 !important;
+            color: var(--slate-800) !important;
+            font-family: inherit !important;
+            box-shadow: none !important;
+            -webkit-appearance: none !important;
+            appearance: none !important;
+        }
+
+        .search-input::placeholder {
+            color: var(--slate-400) !important;
+            font-weight: 350 !important;
+            opacity: 0.95 !important;
+            letter-spacing: -0.01em !important;
+        }
+
+        .search-clear-btn {
+            display: none;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 22px !important;
+            height: 22px !important;
+            border-radius: 50% !important;
+            background: var(--slate-100) !important;
+            border: none !important;
+            color: var(--slate-500) !important;
+            font-size: 0.72rem !important;
+            cursor: pointer !important;
+            transition: all 0.18s ease !important;
+            padding: 0 !important;
+            flex-shrink: 0 !important;
+        }
+
+        .search-clear-btn:hover {
+            background: var(--slate-200) !important;
+            color: var(--slate-800) !important;
+            transform: scale(1.08) !important;
+        }
+
+        .search-kbd-hint {
+            display: inline-flex !important;
+            align-items: center !important;
+            flex-shrink: 0 !important;
+            pointer-events: none !important;
+        }
+
+        .search-kbd-hint kbd {
+            display: inline-block !important;
+            padding: 2px 6px !important;
+            font-size: 0.72rem !important;
+            font-weight: 600 !important;
+            color: var(--slate-400) !important;
+            background: var(--slate-50) !important;
+            border: 1px solid var(--slate-200) !important;
+            border-radius: 6px !important;
+            font-family: inherit !important;
+            line-height: 1.2 !important;
+        }
+
+        /* ── Filter Pills Bar ── */
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+
+        .filter-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            background: #ffffff;
+            border: 1.5px solid var(--slate-200);
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--slate-600);
+            cursor: pointer;
+            transition: all 0.18s;
+            white-space: nowrap;
+            box-shadow: var(--shadow-sm);
+            font-family: inherit;
+            user-select: none;
+        }
+
+        .filter-pill:hover {
+            background: var(--slate-100);
+            color: var(--slate-900);
+            border-color: var(--slate-300);
+        }
+
+        .filter-pill.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 3px 10px rgba(2, 132, 199, 0.3);
+        }
+
+        /* ── Table Card ── */
+        .table-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--slate-200);
+            box-shadow: var(--shadow-md);
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            background: var(--slate-50);
+            border-bottom: 1.5px solid var(--slate-200);
+        }
+
+        th {
+            padding: 14px 20px !important;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--slate-500);
+            vertical-align: middle;
+        }
+
+        td {
+            padding: 14px 20px !important;
+            font-size: 0.88rem;
+            border-bottom: 1px solid var(--slate-100);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #fafcff;
+        }
+
+        /* ── Pet & Symptoms Cell ── */
+        .pet-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pet-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .pet-name {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 0.96rem;
+            color: var(--slate-900);
+            text-decoration: none;
+        }
+
+        /* ── User & Doctor Cells ── */
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.82rem;
+            flex-shrink: 0;
+            object-fit: cover;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+
+        .doc-avatar {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .user-name { font-weight: 700; font-size: 0.88rem; color: var(--slate-800); }
+        .user-email { font-size: 0.74rem; color: var(--slate-500); }
+
+        /* ── Badges ── */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: capitalize;
+        }
+
+        .status-pending { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+        .status-confirmed { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+        .status-completed { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+        .status-rejected { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .status-cancelled { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            display: inline-block;
+            animation: pulse-dot-anim 2s infinite;
+        }
+
+        @keyframes pulse-dot-anim {
+            0% { box-shadow: 0 0 0 0px rgba(2, 132, 199, 0.4); }
+            70% { box-shadow: 0 0 0 5px rgba(2, 132, 199, 0); }
+            100% { box-shadow: 0 0 0 0px rgba(2, 132, 199, 0); }
+        }
+
+        .slot-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: #f1f5f9;
+            color: var(--slate-700);
+        }
+
+        /* ── Action Buttons ── */
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            justify-content: flex-end;
+        }
+
+        .btn-quick-action {
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-quick-accept { background: #ecfdf5; color: #059669; }
+        .btn-quick-accept:hover { background: #10b981; color: #ffffff; }
+
+        .btn-quick-reject { background: #fef2f2; color: #dc2626; }
+        .btn-quick-reject:hover { background: #ef4444; color: #ffffff; }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.18s;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .btn-view { background: #e0f2fe; color: #0284c7; }
+        .btn-view:hover { background: #bae6fd; color: #0369a1; transform: translateY(-2px); }
+
+        .btn-delete { background: #fef2f2; color: #ef4444; }
+        .btn-delete:hover { background: #fee2e2; color: #dc2626; transform: translateY(-2px); }
+
+        /* ── Modals ── */
+        .modal-backdrop {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(15, 23, 42, 0.6) !important;
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999 !important;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+            padding: 16px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.show { display: flex !important; opacity: 1 !important; visibility: visible !important; }
+
+        .modal-content {
+            background: #ffffff;
+            width: 100%;
+            max-width: 580px;
+            max-height: 90vh;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: scale(0.96) translateY(10px);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-backdrop.show .modal-content { transform: scale(1) translateY(0); }
+
+        .modal-header {
+            padding: 18px 24px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-modal-close {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: #ffffff;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-body {
+            padding: 22px 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row-2 { grid-template-columns: 1fr; }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--slate-600);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 9px 13px;
+            background: #f8fafc;
+            border: 1.5px solid var(--slate-200);
+            border-radius: 9px;
+            font-size: 0.88rem;
+            color: var(--slate-800);
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            background: var(--slate-50);
+            border-top: 1px solid var(--slate-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border-radius: 9px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn-cancel { background: var(--slate-100); color: var(--slate-600); }
+        .btn-confirm-delete { background: var(--danger); color: #ffffff; }
+
+        .toast-notify {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 3000;
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .toast-notify.show { opacity: 1; transform: translateY(0); }
+
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--slate-400);
+        }
+    </style>
+</head>
+<body data-export-module="appointments">
+
+<div class="page-wrap">
+
+    <!--  PAGE HEADER  -->
+    <header class="page-header">
+        <div class="page-title">
+            <h1><i class="fa-solid fa-calendar-check" style="color: #0284c7;"></i> Appointments Management</h1>
+            <p>Monitor veterinary appointments, doctor schedules, and pet consultations</p>
+        </div>
+
+        <div class="header-actions">
+            <div class="export-dropdown-wrapper" data-module="appointments">
+                <button type="button" class="btn-export-dropdown" id="appointmentExportBtn">
+                    <i class="fa-solid fa-file-export"></i> <span>Export Data</span> <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="export-menu">
+                    <div class="export-menu-header"><i class="fa-solid fa-download"></i> Format Options</div>
+                    <button type="button" class="export-menu-item" data-format="pdf">
+                        <div class="export-item-icon pdf"><i class="fa-solid fa-file-pdf"></i></div>
+                        <div class="export-item-info">
+                            <strong>PDF Report (.pdf)</strong>
+                            <small>Formatted print-ready document</small>
+                        </div>
+                    </button>
+                    <button type="button" class="export-menu-item" data-format="excel">
+                        <div class="export-item-icon excel"><i class="fa-solid fa-file-excel"></i></div>
+                        <div class="export-item-info">
+                            <strong>Excel Sheet (.xls)</strong>
+                            <small>Microsoft Excel spreadsheet</small>
+                        </div>
+                    </button>
+                    <button type="button" class="export-menu-item" data-format="csv">
+                        <div class="export-item-icon csv"><i class="fa-solid fa-file-csv"></i></div>
+                        <div class="export-item-info">
+                            <strong>CSV File (.csv)</strong>
+                            <small>Comma-separated dataset</small>
+                        </div>
+                    </button>
+                    <div class="export-menu-divider"></div>
+                    <button type="button" class="export-menu-item" data-format="print">
+                        <div class="export-item-icon print"><i class="fa-solid fa-print"></i></div>
+                        <div class="export-item-info">
+                            <strong>Print / Quick PDF</strong>
+                            <small>Open system print dialog</small>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="openAddAppointmentModal()" class="btn-add">
+                <i class="fa-solid fa-plus"></i> New Appointment
+            </button>
+
+            <form method="GET" class="search-wrapper" style="margin: 0;">
+                
+                <div class="search-container">
+                    <span class="search-icon-wrap"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input type="text" name="q" id="appointmentSearchInput" value="" class="search-input" placeholder="Find appointments, pets, doctors..." autocomplete="off">
+                    
+                    <span class="search-kbd-hint"><kbd>Enter</kbd></span>
+                </div>
+                <div class="search-suggestions-panel" id="appointmentSuggestionsPanel"></div>
+            </form>
+        </div>
+    </header>
+
+    <!--  FILTER PILLS  -->
+    <div class="filter-bar" id="appointmentFilterBar">
+        <a href="/admin/premium-appointments/" class="filter-pill active" style="text-decoration: none;">
+            All Appointments (383)
+        </a>
+        <a href="/admin/premium-appointments/?status=pending" class="filter-pill " style="text-decoration: none;">
+            Pending (85)
+        </a>
+        <a href="/admin/premium-appointments/?status=confirmed" class="filter-pill " style="text-decoration: none;">
+            Scheduled (94)
+        </a>
+        <a href="/admin/premium-appointments/?status=completed" class="filter-pill " style="text-decoration: none;">
+            Completed (190)
+        </a>
+        <a href="/admin/premium-appointments/?status=rejected" class="filter-pill " style="text-decoration: none;">
+            Rejected (5)
+        </a>
+        <a href="/admin/premium-appointments/?status=cancelled" class="filter-pill " style="text-decoration: none;">
+            Cancelled (9)
+        </a>
+    </div>
+
+    <!--  TABLE CARD  -->
+    <div class="table-card">
+        
+        <table>
+            <thead>
+                <tr>
+                    <th class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" id="selectAllCheckbox" title="Select all appointments">
+                        </label>
+                    </th>
+                    <th style="width: 21%;">Pet & Symptoms</th>
+                    <th style="width: 19%;">Pet Owner</th>
+                    <th style="width: 19%;">Veterinarian</th>
+                    <th style="width: 15%;">Date & Time Slot</th>
+                    <th style="width: 10%;">Status</th>
+                    <th style="width: 12%; text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="appointmentsTableBody">
+                
+                <tr id="appointment-row-275" class="appointment-row-item" data-status="confirmed" data-search-text="waffles u senior pet mobility consultation, arthritis assessment, and joint supplements. user_nafis_0597 owner_0597@pawhub.demo nafis das dr_sabrina_18 doctor_18@pawhub.demo 07:00 pm - 07:30 pm oct 12, 2026 october 12, 2026 2026-10-12 sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="275">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Waffles U</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Senior pet mobility consultation, arthritis assessment, and joint supplements.">
+                                    Senior pet mobility consultation, …
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Nafis Das</span>
+                                <span class="user-email">owner_0597@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Sabrina Khatun</span>
+                                <span class="user-email">doctor_18@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Oct 12, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 07:00 PM - 07:30 PM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-confirmed" id="status-badge-275">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-275">Scheduled</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('275', 'completed')" title="Mark Completed">
+                                <i class="fa-solid fa-circle-check"></i> Done
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/275/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('275', 'Waffles U', 'user_nafis_0597')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-213" class="appointment-row-item" data-status="confirmed" data-search-text="tippy v palpable subcutaneous lump on shoulder; needle aspiration examination. user_shakib_0606 owner_0606@pawhub.demo shakib kabir dr_rahim_15 doctor_15@pawhub.demo 10:30 am - 11:00 am oct 10, 2026 october 10, 2026 2026-10-10 sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="213">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Tippy V</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Palpable subcutaneous lump on shoulder; needle aspiration examination.">
+                                    Palpable subcutaneous lump on shou…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Shakib Kabir</span>
+                                <span class="user-email">owner_0606@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1614608682850-e0d6ed316d47?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Rahim Bhuiyan</span>
+                                <span class="user-email">doctor_15@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Oct 10, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 10:30 AM - 11:00 AM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-confirmed" id="status-badge-213">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-213">Scheduled</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('213', 'completed')" title="Mark Completed">
+                                <i class="fa-solid fa-circle-check"></i> Done
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/213/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('213', 'Tippy V', 'user_shakib_0606')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-586" class="appointment-row-item" data-status="confirmed" data-search-text="lily n puppy developmental milestone tracking and parvo booster scheduling. user_sumaiya_0652 owner_0652@pawhub.demo sumaiya hossain dr_ayman_04 doctor_04@pawhub.demo 04:00 pm - 04:30 pm oct 09, 2026 october 09, 2026 2026-10-09 sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="586">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Lily N</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Puppy developmental milestone tracking and parvo booster scheduling.">
+                                    Puppy developmental milestone trac…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Sumaiya Hossain</span>
+                                <span class="user-email">owner_0652@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Ayman Hossain</span>
+                                <span class="user-email">doctor_04@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Oct 09, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 04:00 PM - 04:30 PM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-confirmed" id="status-badge-586">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-586">Scheduled</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('586', 'completed')" title="Mark Completed">
+                                <i class="fa-solid fa-circle-check"></i> Done
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/586/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('586', 'Lily N', 'user_sumaiya_0652')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-576" class="appointment-row-item" data-status="confirmed" data-search-text="nala r flea and tick infestation with localized flea allergy dermatitis. user_sabrina_0603 owner_0603@pawhub.demo sabrina hasan dr_kazi_09 doctor_09@pawhub.demo 09:30 am - 10:00 am oct 06, 2026 october 06, 2026 2026-10-06 sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="576">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Nala R</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Flea and tick infestation with localized flea allergy dermatitis.">
+                                    Flea and tick infestation with loc…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Sabrina Hasan</span>
+                                <span class="user-email">owner_0603@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Kazi Miah</span>
+                                <span class="user-email">doctor_09@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Oct 06, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 09:30 AM - 10:00 AM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-confirmed" id="status-badge-576">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-576">Scheduled</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('576', 'completed')" title="Mark Completed">
+                                <i class="fa-solid fa-circle-check"></i> Done
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/576/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('576', 'Nala R', 'user_sabrina_0603')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-492" class="appointment-row-item" data-status="confirmed" data-search-text="sophie t annual comprehensive health checkup and physical wellness evaluation. user_adnan_0433 owner_0433@pawhub.demo adnan ali dr_ishrat_07 doctor_07@pawhub.demo 10:30 am - 11:00 am oct 04, 2026 october 04, 2026 2026-10-04 sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="492">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Sophie T</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Annual comprehensive health checkup and physical wellness evaluation.">
+                                    Annual comprehensive health checku…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Adnan Ali</span>
+                                <span class="user-email">owner_0433@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Ishrat Khan</span>
+                                <span class="user-email">doctor_07@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Oct 04, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 10:30 AM - 11:00 AM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-confirmed" id="status-badge-492">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-492">Scheduled</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('492', 'completed')" title="Mark Completed">
+                                <i class="fa-solid fa-circle-check"></i> Done
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/492/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('492', 'Sophie T', 'user_adnan_0433')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-594" class="appointment-row-item" data-status="confirmed" data-search-text="mini mild gastrointestinal distress, vomiting, and decreased water intake. user_anika_0812 owner_0812@pawhub.demo anika paul dr_nafis_12 doctor_12@pawhub.demo 11:30 am - 12:00 pm oct 03, 2026 october 03, 2026 2026-10-03 sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="594">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Mini</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Mild gastrointestinal distress, vomiting, and decreased water intake.">
+                                    Mild gastrointestinal distress, vo…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Anika Paul</span>
+                                <span class="user-email">owner_0812@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1664575602554-2087b04935a5?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Nafis Sikder</span>
+                                <span class="user-email">doctor_12@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Oct 03, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 11:30 AM - 12:00 PM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-confirmed" id="status-badge-594">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-594">Scheduled</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('594', 'completed')" title="Mark Completed">
+                                <i class="fa-solid fa-circle-check"></i> Done
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/594/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('594', 'Mini', 'user_anika_0812')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-393" class="appointment-row-item" data-status="confirmed" data-search-text="chiku conjunctival redness, watery eye discharge, and squinting. user_amina_0091 owner_0091@pawhub.demo amina molla dr_shakib_21 doctor_21@pawhub.demo 03:00 pm - 03:30 pm sep 30, 2026 september 30, 2026 2026-09-30 sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="393">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Chiku</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Conjunctival redness, watery eye discharge, and squinting.">
+                                    Conjunctival redness, watery eye d…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Amina Molla</span>
+                                <span class="user-email">owner_0091@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Shakib Das</span>
+                                <span class="user-email">doctor_21@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 30, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 03:00 PM - 03:30 PM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-confirmed" id="status-badge-393">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-393">Scheduled</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('393', 'completed')" title="Mark Completed">
+                                <i class="fa-solid fa-circle-check"></i> Done
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/393/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('393', 'Chiku', 'user_amina_0091')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-467" class="appointment-row-item" data-status="pending" data-search-text="sammy m severe skin itching, redness around paws, and suspected food allergy. user_munir_0079 owner_0079@pawhub.demo munir khan dr_shakib_21 doctor_21@pawhub.demo 04:00 pm - 04:30 pm sep 29, 2026 september 29, 2026 2026-09-29 sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="467">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Sammy M</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Severe skin itching, redness around paws, and suspected food allergy.">
+                                    Severe skin itching, redness aroun…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Munir Khan</span>
+                                <span class="user-email">owner_0079@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Shakib Das</span>
+                                <span class="user-email">doctor_21@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 29, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 04:00 PM - 04:30 PM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-467">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-467">Pending Approval</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('467', 'confirmed')" title="Confirm Appointment">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAppointmentStatus('467', 'rejected')" title="Reject Appointment">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/467/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('467', 'Sammy M', 'user_munir_0079')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-172" class="appointment-row-item" data-status="confirmed" data-search-text="luna g kitten initial immunization series (fvrcp) and fecal examination. user_nuzhat_0404 owner_0404@pawhub.demo nuzhat paul dr_tahmid_23 doctor_23@pawhub.demo 10:30 am - 11:00 am sep 29, 2026 september 29, 2026 2026-09-29 sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="172">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Luna G</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Kitten initial immunization series (FVRCP) and fecal examination.">
+                                    Kitten initial immunization series…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Nuzhat Paul</span>
+                                <span class="user-email">owner_0404@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Tahmid Gazi</span>
+                                <span class="user-email">doctor_23@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 29, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 10:30 AM - 11:00 AM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-confirmed" id="status-badge-172">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-172">Scheduled</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('172', 'completed')" title="Mark Completed">
+                                <i class="fa-solid fa-circle-check"></i> Done
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/172/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('172', 'Luna G', 'user_nuzhat_0404')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-515" class="appointment-row-item" data-status="confirmed" data-search-text="lily v flea and tick infestation with localized flea allergy dermatitis. user_arif_0498 owner_0498@pawhub.demo arif khatun dr_arif_03 doctor_03@pawhub.demo 10:30 am - 11:00 am sep 28, 2026 september 28, 2026 2026-09-28 sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="515">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Lily V</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Flea and tick infestation with localized flea allergy dermatitis.">
+                                    Flea and tick infestation with loc…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Arif Khatun</span>
+                                <span class="user-email">owner_0498@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Arif Hasan</span>
+                                <span class="user-email">doctor_03@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 28, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 10:30 AM - 11:00 AM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-confirmed" id="status-badge-515">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-515">Scheduled</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('515', 'completed')" title="Mark Completed">
+                                <i class="fa-solid fa-circle-check"></i> Done
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/515/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('515', 'Lily V', 'user_arif_0498')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-533" class="appointment-row-item" data-status="pending" data-search-text="koda p dental tartar accumulation, halitosis, and mild gingivitis inspection. user_sabrina_0603 owner_0603@pawhub.demo sabrina hasan dr_anika_02 doctor_02@pawhub.demo 10:00 am - 10:30 am sep 27, 2026 september 27, 2026 2026-09-27 sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="533">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Koda P</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Dental tartar accumulation, halitosis, and mild gingivitis inspection.">
+                                    Dental tartar accumulation, halito…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Sabrina Hasan</span>
+                                <span class="user-email">owner_0603@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Anika Chowdhury</span>
+                                <span class="user-email">doctor_02@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 27, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 10:00 AM - 10:30 AM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-533">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-533">Pending Approval</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('533', 'confirmed')" title="Confirm Appointment">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAppointmentStatus('533', 'rejected')" title="Reject Appointment">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/533/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('533', 'Koda P', 'user_sabrina_0603')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-439" class="appointment-row-item" data-status="pending" data-search-text="chloe c routine blood screening and pre-anesthetic general health profile. user_fahim_0750 owner_0750@pawhub.demo fahim kabir dr_farhana_05 doctor_05@pawhub.demo 11:00 am - 11:30 am sep 27, 2026 september 27, 2026 2026-09-27 sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="439">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Chloe C</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Routine blood screening and pre-anesthetic general health profile.">
+                                    Routine blood screening and pre-an…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Fahim Kabir</span>
+                                <span class="user-email">owner_0750@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Farhana Islam</span>
+                                <span class="user-email">doctor_05@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 27, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 11:00 AM - 11:30 AM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-439">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-439">Pending Approval</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('439', 'confirmed')" title="Confirm Appointment">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAppointmentStatus('439', 'rejected')" title="Reject Appointment">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/439/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('439', 'Chloe C', 'user_fahim_0750')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-911" class="appointment-row-item" data-status="confirmed" data-search-text="rex 242 persistent scratching and redness on inner ears and paw pads. nusra_dutta_5241 nusra.dutta5241@pawhub.bd nusra dutta doctor1 doctor1@gmail.com 10:30 am - 11:00 am sep 26, 2026 september 26, 2026 2026-09-26 sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="911">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Rex 242</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Persistent scratching and redness on inner ears and paw pads.">
+                                    Persistent scratching and redness …
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://i.pravatar.cc/300?img=9" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">N</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Nusra Dutta</span>
+                                <span class="user-email">nusra.dutta5241@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="/media/avatars/istockphoto-1303362255-612x612.jpg" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Dr. Sarah Jenkins</span>
+                                <span class="user-email">doctor1@gmail.com</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 26, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 10:30 AM - 11:00 AM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-confirmed" id="status-badge-911">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-911">Scheduled</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('911', 'completed')" title="Mark Completed">
+                                <i class="fa-solid fa-circle-check"></i> Done
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/911/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('911', 'Rex 242', 'nusra_dutta_5241')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-846" class="appointment-row-item" data-status="completed" data-search-text="kiwi 177 routine annual physical exam, vaccination booster, and dental inspection. mehidy_khatun_4916 mehidy.khatun4916@pawhub.bd mehidy khatun dr_nabil_11 doctor_11@pawhub.demo 09:30 am - 10:00 am sep 26, 2026 september 26, 2026 2026-09-26 sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="846">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Kiwi 177</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Routine annual physical exam, vaccination booster, and dental inspection.">
+                                    Routine annual physical exam, vacc…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://randomuser.me/api/portraits/women/21.jpg" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">M</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Mehidy Khatun</span>
+                                <span class="user-email">mehidy.khatun4916@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Nabil Sarker</span>
+                                <span class="user-email">doctor_11@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 26, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 09:30 AM - 10:00 AM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-846">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-846">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/appointments/appointment/846/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('846', 'Kiwi 177', 'mehidy_khatun_4916')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-817" class="appointment-row-item" data-status="completed" data-search-text="peanut 148 slight limping on right hind leg after running in the backyard. liton_akter_4771 liton.akter4771@pawhub.bd liton akter dr_nasrin_13 doctor_13@pawhub.demo 02:30 pm - 03:00 pm sep 26, 2026 september 26, 2026 2026-09-26 sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="817">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Peanut 148</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Slight limping on right hind leg after running in the backyard.">
+                                    Slight limping on right hind leg a…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=350&amp;fit=crop" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">L</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Liton Akter</span>
+                                <span class="user-email">liton.akter4771@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1625498542602-6bfb30f39b3f?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Nasrin Talukder</span>
+                                <span class="user-email">doctor_13@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 26, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 02:30 PM - 03:00 PM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-817">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-817">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/appointments/appointment/817/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('817', 'Peanut 148', 'liton_akter_4771')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-814" class="appointment-row-item" data-status="completed" data-search-text="simba 145 decreased appetite and mild lethargy over the last 48 hours. shahriar_banik_4756 shahriar.banik4756@pawhub.bd shahriar banik dr_rashed_16 doctor_16@pawhub.demo 09:30 am - 10:00 am sep 26, 2026 september 26, 2026 2026-09-26 sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="814">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Simba 145</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Decreased appetite and mild lethargy over the last 48 hours.">
+                                    Decreased appetite and mild lethar…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://randomuser.me/api/portraits/women/59.jpg" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Shahriar Banik</span>
+                                <span class="user-email">shahriar.banik4756@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1527613426441-4da17471b66d?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Rashed Akter</span>
+                                <span class="user-email">doctor_16@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 26, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 09:30 AM - 10:00 AM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-814">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-814">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/appointments/appointment/814/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('814', 'Simba 145', 'shahriar_banik_4756')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-775" class="appointment-row-item" data-status="confirmed" data-search-text="jasper 106 slight limping on right hind leg after running in the backyard. shoriful_banik_4561 shoriful.banik4561@pawhub.bd shoriful banik dr_amina_01 doctor_01@pawhub.demo 10:30 am - 11:00 am sep 26, 2026 september 26, 2026 2026-09-26 sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="775">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Jasper 106</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Slight limping on right hind leg after running in the backyard.">
+                                    Slight limping on right hind leg a…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://i.pravatar.cc/300?img=29" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Shoriful Banik</span>
+                                <span class="user-email">shoriful.banik4561@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Amina Ali</span>
+                                <span class="user-email">doctor_01@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 26, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 10:30 AM - 11:00 AM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-confirmed" id="status-badge-775">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-775">Scheduled</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('775', 'completed')" title="Mark Completed">
+                                <i class="fa-solid fa-circle-check"></i> Done
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/775/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('775', 'Jasper 106', 'shoriful_banik_4561')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-706" class="appointment-row-item" data-status="completed" data-search-text="mango 37 decreased appetite and mild lethargy over the last 48 hours. anika_biswas_4216 anika.biswas4216@pawhub.bd anika biswas dr_rashed_16 doctor_16@pawhub.demo 03:30 pm - 04:00 pm sep 26, 2026 september 26, 2026 2026-09-26 sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="706">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Mango 37</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Decreased appetite and mild lethargy over the last 48 hours.">
+                                    Decreased appetite and mild lethar…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://randomuser.me/api/portraits/women/14.jpg" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">A</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Anika Biswas</span>
+                                <span class="user-email">anika.biswas4216@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1527613426441-4da17471b66d?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Rashed Akter</span>
+                                <span class="user-email">doctor_16@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 26, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 03:30 PM - 04:00 PM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-706">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-706">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/appointments/appointment/706/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('706', 'Mango 37', 'anika_biswas_4216')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-682" class="appointment-row-item" data-status="completed" data-search-text="jack 13 decreased appetite and mild lethargy over the last 48 hours. tanvir_sarkar_4096 tanvir.sarkar4096@pawhub.bd tanvir sarkar dr_nasrin_13 doctor_13@pawhub.demo 03:30 pm - 04:00 pm sep 26, 2026 september 26, 2026 2026-09-26 sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="682">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Jack 13</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Decreased appetite and mild lethargy over the last 48 hours.">
+                                    Decreased appetite and mild lethar…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://randomuser.me/api/portraits/women/92.jpg" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">T</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Tanvir Sarkar</span>
+                                <span class="user-email">tanvir.sarkar4096@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1625498542602-6bfb30f39b3f?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Nasrin Talukder</span>
+                                <span class="user-email">doctor_13@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 26, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 03:30 PM - 04:00 PM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-682">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-682">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/appointments/appointment/682/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('682', 'Jack 13', 'tanvir_sarkar_4096')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-679" class="appointment-row-item" data-status="confirmed" data-search-text="nibbles 10 slight limping on right hind leg after running in the backyard. tabassum_paul_4081 tabassum.paul4081@pawhub.bd tabassum paul dr_rashed_16 doctor_16@pawhub.demo 10:30 am - 11:00 am sep 26, 2026 september 26, 2026 2026-09-26 sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="679">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Nibbles 10</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Slight limping on right hind leg after running in the backyard.">
+                                    Slight limping on right hind leg a…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://i.pravatar.cc/300?img=39" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">T</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Tabassum Paul</span>
+                                <span class="user-email">tabassum.paul4081@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1527613426441-4da17471b66d?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Rashed Akter</span>
+                                <span class="user-email">doctor_16@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 26, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 10:30 AM - 11:00 AM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-confirmed" id="status-badge-679">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-679">Scheduled</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('679', 'completed')" title="Mark Completed">
+                                <i class="fa-solid fa-circle-check"></i> Done
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/679/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('679', 'Nibbles 10', 'tabassum_paul_4081')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-958" class="appointment-row-item" data-status="completed" data-search-text="oreo 289 decreased appetite and mild lethargy over the last 48 hours. shahriar_poddar_5476 shahriar.poddar5476@pawhub.bd shahriar poddar dr_ishrat_07 doctor_07@pawhub.demo 09:30 am - 10:00 am sep 25, 2026 september 25, 2026 2026-09-25 sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="958">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Oreo 289</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Decreased appetite and mild lethargy over the last 48 hours.">
+                                    Decreased appetite and mild lethar…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://randomuser.me/api/portraits/women/86.jpg" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Shahriar Poddar</span>
+                                <span class="user-email">shahriar.poddar5476@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Ishrat Khan</span>
+                                <span class="user-email">doctor_07@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 25, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 09:30 AM - 10:00 AM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-958">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-958">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/appointments/appointment/958/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('958', 'Oreo 289', 'shahriar_poddar_5476')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-889" class="appointment-row-item" data-status="completed" data-search-text="cheeks 220 slight limping on right hind leg after running in the backyard. liton_rahman_5131 liton.rahman5131@pawhub.bd liton rahman dr_sumaiya_22 doctor_22@pawhub.demo 02:30 pm - 03:00 pm sep 25, 2026 september 25, 2026 2026-09-25 sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="889">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Cheeks 220</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Slight limping on right hind leg after running in the backyard.">
+                                    Slight limping on right hind leg a…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=350&amp;fit=crop" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">L</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Liton Rahman</span>
+                                <span class="user-email">liton.rahman5131@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Sumaiya Roy</span>
+                                <span class="user-email">doctor_22@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 25, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 02:30 PM - 03:00 PM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-889">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-889">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/appointments/appointment/889/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('889', 'Cheeks 220', 'liton_rahman_5131')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-879" class="appointment-row-item" data-status="confirmed" data-search-text="cheeks 210 preventative parasite check and dietary health consultation. sumaiya_hasan_5081 sumaiya.hasan5081@pawhub.bd sumaiya hasan dr_farhana_05 doctor_05@pawhub.demo 10:30 am - 11:00 am sep 25, 2026 september 25, 2026 2026-09-25 sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="879">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Cheeks 210</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Preventative parasite check and dietary health consultation.">
+                                    Preventative parasite check and di…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://i.pravatar.cc/300?img=59" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Sumaiya Hasan</span>
+                                <span class="user-email">sumaiya.hasan5081@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Farhana Islam</span>
+                                <span class="user-email">doctor_05@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 25, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 10:30 AM - 11:00 AM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-confirmed" id="status-badge-879">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-879">Scheduled</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAppointmentStatus('879', 'completed')" title="Mark Completed">
+                                <i class="fa-solid fa-circle-check"></i> Done
+                            </button>
+                            
+                            
+                            <a href="/admin/appointments/appointment/879/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('879', 'Cheeks 210', 'sumaiya_hasan_5081')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-861" class="appointment-row-item" data-status="completed" data-search-text="thor 192 preventative parasite check and dietary health consultation. mahmudullah_nath_4991 mahmudullah.nath4991@pawhub.bd mahmudullah nath dr_tahmid_23 doctor_23@pawhub.demo 07:00 pm - 07:30 pm sep 25, 2026 september 25, 2026 2026-09-25 sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="861">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Thor 192</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Preventative parasite check and dietary health consultation.">
+                                    Preventative parasite check and di…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=350&amp;fit=crop" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">M</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Mahmudullah Nath</span>
+                                <span class="user-email">mahmudullah.nath4991@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Tahmid Gazi</span>
+                                <span class="user-email">doctor_23@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 25, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 07:00 PM - 07:30 PM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-861">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-861">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/appointments/appointment/861/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('861', 'Thor 192', 'mahmudullah_nath_4991')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="appointment-row-853" class="appointment-row-item" data-status="completed" data-search-text="mimi 184 slight limping on right hind leg after running in the backyard. disha_banik_4951 disha.banik4951@pawhub.bd disha banik dr_ayman_04 doctor_04@pawhub.demo 07:00 pm - 07:30 pm sep 25, 2026 september 25, 2026 2026-09-25 sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="853">
+                        </label>
+                    </td>
+                    <!-- Pet & Symptoms -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                🐾
+                            </div>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong class="pet-name">Mimi 184</strong>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);" title="Slight limping on right hind leg after running in the backyard.">
+                                    Slight limping on right hind leg a…
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Pet Owner -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=350&amp;fit=crop" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">D</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Disha Banik</span>
+                                <span class="user-email">disha.banik4951@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor / Vet -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&amp;auto=format&amp;fit=crop&amp;q=80" alt="" class="user-avatar doc-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar doc-avatar" style="display: none;"><i class="fa-solid fa-user-doctor"></i></div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name" style="color: #0369a1;">Dr. Ayman Hossain</span>
+                                <span class="user-email">doctor_04@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Date & Slot -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                Sep 25, 2026
+                            </span>
+                            <span class="slot-pill">
+                                <i class="fa-regular fa-clock"></i> 07:00 PM - 07:30 PM
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-853">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-853">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/appointments/appointment/853/change/" class="action-btn btn-view" title="Edit Appointment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAppointmentModal('853', 'Mimi 184', 'disha_banik_4951')" title="Delete Appointment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+            </tbody>
+        </table>
+        
+<div class="pagination-bar" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid rgba(148, 163, 184, 0.2); background: rgba(15, 23, 42, 0.03); border-radius: 0 0 16px 16px; margin-top: 4px; flex-wrap: wrap; gap: 12px;">
+    <div style="font-size: 0.88rem; color: #64748b; font-weight: 500;">
+        Showing <strong style="color: #0f172a;">1</strong> to <strong style="color: #0f172a;">25</strong> of <strong style="color: #3b82f6;">383</strong> entries
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px;">
+        
+            <span style="padding: 6px 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #94a3b8; font-size: 0.85rem; font-weight: 600; cursor: not-allowed; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fa-solid fa-chevron-left"></i> Prev
+            </span>
+        
+
+        <span style="padding: 6px 14px; border-radius: 8px; background: #3b82f6; color: #ffffff; font-size: 0.85rem; font-weight: 700; box-shadow: 0 2px 6px rgba(59,130,246,0.3);">
+            1 / 16
+        </span>
+
+        
+            <a href="/admin/premium-appointments/?page=2" class="page-nav-btn" style="padding: 6px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;">
+                Next <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            <a href="/admin/premium-appointments/?page=16" class="page-nav-btn" style="padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.82rem; font-weight: 600; transition: all 0.2s;" title="Last Page">
+                <i class="fa-solid fa-angles-right"></i>
+            </a>
+        
+    </div>
+</div>
+
+
+        <div id="noAppointmentsMatchState" class="empty-state" style="display: none;">
+            <i class="fa-solid fa-calendar-xmark" style="font-size: 2.8rem; opacity: 0.3; margin-bottom: 12px;"></i>
+            <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.2rem; color: var(--slate-800); margin-bottom: 6px;">No Matching Appointments</h3>
+            <p style="font-size: 0.88rem;">No appointments match the selected filter or search term.</p>
+        </div>
+        
+    </div>
+
+</div>
+
+<!--  ADD APPOINTMENT MODAL  -->
+<div class="modal-backdrop" id="addAppointmentModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-calendar-plus"></i> Book Doctor Appointment</h3>
+            <button type="button" class="btn-modal-close" onclick="closeAddAppointmentModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <form id="addAppointmentForm" onsubmit="handleAddAppointmentSubmit(event)">
+            <input type="hidden" name="csrfmiddlewaretoken" value="myFbUAMzcTPMM8Ewd9VrIgYtxOw71XMmaJvIU3FR3JbAQT3PMUPSkkxQUnCDKznZ">
+            <div class="modal-body">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>Doctor / Veterinarian *</label>
+                        <select name="doctor" class="form-control" required>
+                            
+                            <option value="30">Dr. Dr. Sarah Jenkins (doctor1@gmail.com)</option>
+                            
+                            <option value="29">Dr. Rahim Uddin (dr.rahim@pawvet.com)</option>
+                            
+                            <option value="40">Dr. Amina Ali (doctor_01@pawhub.demo)</option>
+                            
+                            <option value="41">Dr. Anika Chowdhury (doctor_02@pawhub.demo)</option>
+                            
+                            <option value="42">Dr. Arif Hasan (doctor_03@pawhub.demo)</option>
+                            
+                            <option value="43">Dr. Ayman Hossain (doctor_04@pawhub.demo)</option>
+                            
+                            <option value="11230">Dr. Dr. Ehtesham Kabir (dr.ehtesham.kabir@pawhub.bd)</option>
+                            
+                            <option value="44">Dr. Farhana Islam (doctor_05@pawhub.demo)</option>
+                            
+                            <option value="45">Dr. Hasan Kabir (doctor_06@pawhub.demo)</option>
+                            
+                            <option value="46">Dr. Ishrat Khan (doctor_07@pawhub.demo)</option>
+                            
+                            <option value="47">Dr. Jannat Mahmud (doctor_08@pawhub.demo)</option>
+                            
+                            <option value="48">Dr. Kazi Miah (doctor_09@pawhub.demo)</option>
+                            
+                            <option value="11228">Dr. Dr. Kazi Fahim (dr.kazi.fahim@pawhub.bd)</option>
+                            
+                            <option value="49">Dr. Mahir Rahman (doctor_10@pawhub.demo)</option>
+                            
+                            <option value="11227">Dr. Dr. Munira Nasreen (dr.munira.nasreen@pawhub.bd)</option>
+                            
+                            <option value="50">Dr. Nabil Sarker (doctor_11@pawhub.demo)</option>
+                            
+                            <option value="51">Dr. Nafis Sikder (doctor_12@pawhub.demo)</option>
+                            
+                            <option value="52">Dr. Nasrin Talukder (doctor_13@pawhub.demo)</option>
+                            
+                            <option value="11224">Dr. Dr. Naveed Zaman (dr.naveed.zaman@pawhub.bd)</option>
+                            
+                            <option value="53">Dr. Nusrat Uddin (doctor_14@pawhub.demo)</option>
+                            
+                            <option value="54">Dr. Rahim Bhuiyan (doctor_15@pawhub.demo)</option>
+                            
+                            <option value="55">Dr. Rashed Akter (doctor_16@pawhub.demo)</option>
+                            
+                            <option value="56">Dr. Rifat Begum (doctor_17@pawhub.demo)</option>
+                            
+                            <option value="57">Dr. Sabrina Khatun (doctor_18@pawhub.demo)</option>
+                            
+                            <option value="58">Dr. Sadia Molla (doctor_19@pawhub.demo)</option>
+                            
+                            <option value="59">Dr. Samiul Paul (doctor_20@pawhub.demo)</option>
+                            
+                            <option value="60">Dr. Shakib Das (doctor_21@pawhub.demo)</option>
+                            
+                            <option value="11229">Dr. Dr. Sultana Parveen (dr.sultana.parveen@pawhub.bd)</option>
+                            
+                            <option value="61">Dr. Sumaiya Roy (doctor_22@pawhub.demo)</option>
+                            
+                            <option value="62">Dr. Tahmid Gazi (doctor_23@pawhub.demo)</option>
+                            
+                            <option value="11226">Dr. Dr. Tanweer Hasan (dr.tanweer.hasan@pawhub.bd)</option>
+                            
+                            <option value="64">Dr. Tasnim Ali (doctor_25@pawhub.demo)</option>
+                            
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Pet Owner Account *</label>
+                        <select name="pet_owner" class="form-control" required>
+                            
+                            <option value="9">Ashik (u1@gmail.com)</option>
+                            
+                            <option value="22">CatCorner (cat-shop@example.com)</option>
+                            
+                            <option value="14">Redoy (ashikhasanhredoy@gmail.com)</option>
+                            
+                            <option value="23">TopDogShop (dog-supplies@example.com)</option>
+                            
+                            <option value="9427">Aditi Akter (aditi.akter10426@pawhub.bd)</option>
+                            
+                            <option value="10363">Aditi Akter (aditi.akter11362@pawhub.bd)</option>
+                            
+                            <option value="1939">Aditi Akter (aditi.akter2938@pawhub.bd)</option>
+                            
+                            <option value="2875">Aditi Akter (aditi.akter3874@pawhub.bd)</option>
+                            
+                            <option value="3811">Aditi Akter (aditi.akter4810@pawhub.bd)</option>
+                            
+                            <option value="4747">Aditi Akter (aditi.akter5746@pawhub.bd)</option>
+                            
+                            <option value="5683">Aditi Akter (aditi.akter6682@pawhub.bd)</option>
+                            
+                            <option value="6619">Aditi Akter (aditi.akter7618@pawhub.bd)</option>
+                            
+                            <option value="7555">Aditi Akter (aditi.akter8554@pawhub.bd)</option>
+                            
+                            <option value="8491">Aditi Akter (aditi.akter9490@pawhub.bd)</option>
+                            
+                            <option value="9643">Aditi Ali (aditi.ali10642@pawhub.bd)</option>
+                            
+                            <option value="10579">Aditi Ali (aditi.ali11578@pawhub.bd)</option>
+                            
+                            <option value="2155">Aditi Ali (aditi.ali3154@pawhub.bd)</option>
+                            
+                            <option value="3091">Aditi Ali (aditi.ali4090@pawhub.bd)</option>
+                            
+                            <option value="4027">Aditi Ali (aditi.ali5026@pawhub.bd)</option>
+                            
+                            <option value="4963">Aditi Ali (aditi.ali5962@pawhub.bd)</option>
+                            
+                            <option value="5899">Aditi Ali (aditi.ali6898@pawhub.bd)</option>
+                            
+                            <option value="6835">Aditi Ali (aditi.ali7834@pawhub.bd)</option>
+                            
+                            <option value="7771">Aditi Ali (aditi.ali8770@pawhub.bd)</option>
+                            
+                            <option value="8707">Aditi Ali (aditi.ali9706@pawhub.bd)</option>
+                            
+                            <option value="9139">Aditi Banik (aditi.banik10138@pawhub.bd)</option>
+                            
+                            <option value="10075">Aditi Banik (aditi.banik11074@pawhub.bd)</option>
+                            
+                            <option value="11011">Aditi Banik (aditi.banik12010@pawhub.bd)</option>
+                            
+                            <option value="1651">Aditi Banik (aditi.banik2650@pawhub.bd)</option>
+                            
+                            <option value="2587">Aditi Banik (aditi.banik3586@pawhub.bd)</option>
+                            
+                            <option value="3523">Aditi Banik (aditi.banik4522@pawhub.bd)</option>
+                            
+                            <option value="4459">Aditi Banik (aditi.banik5458@pawhub.bd)</option>
+                            
+                            <option value="5395">Aditi Banik (aditi.banik6394@pawhub.bd)</option>
+                            
+                            <option value="6331">Aditi Banik (aditi.banik7330@pawhub.bd)</option>
+                            
+                            <option value="7267">Aditi Banik (aditi.banik8266@pawhub.bd)</option>
+                            
+                            <option value="8203">Aditi Banik (aditi.banik9202@pawhub.bd)</option>
+                            
+                            <option value="9931">Aditi Bhattacharjee (aditi.bhattacharjee10930@pawhub.bd)</option>
+                            
+                            <option value="10867">Aditi Bhattacharjee (aditi.bhattacharjee11866@pawhub.bd)</option>
+                            
+                            <option value="1507">Aditi Bhattacharjee (aditi.bhattacharjee2506@pawhub.bd)</option>
+                            
+                            <option value="2443">Aditi Bhattacharjee (aditi.bhattacharjee3442@pawhub.bd)</option>
+                            
+                            <option value="3379">Aditi Bhattacharjee (aditi.bhattacharjee4378@pawhub.bd)</option>
+                            
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>Pet Name *</label>
+                        <input type="text" name="pet_name" class="form-control" placeholder="e.g. Bella" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select name="status" class="form-control">
+                            
+                            <option value="pending">Pending Approval</option>
+                            
+                            <option value="confirmed">Scheduled</option>
+                            
+                            <option value="rejected">Rejected</option>
+                            
+                            <option value="completed">Completed</option>
+                            
+                            <option value="cancelled">Cancelled</option>
+                            
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>Appointment Date *</label>
+                        <input type="date" name="appointment_date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time Slot *</label>
+                        <input type="text" name="time_slot" class="form-control" value="09:00 - 09:30" placeholder="e.g. 10:00 - 10:30" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Symptoms / Consultation Reason</label>
+                    <textarea name="symptoms" class="form-control" rows="3" placeholder="Describe symptoms, pet condition, or checkup reason..."></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" onclick="closeAddAppointmentModal()">Cancel</button>
+                <button type="submit" class="btn btn-add" id="btnAddAppointmentSubmit">
+                    <i class="fa-solid fa-check"></i> Book Appointment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!--  DELETE CONFIRMATION MODAL  -->
+<div class="modal-backdrop" id="deleteAppointmentModal">
+    <div class="modal-content" style="max-width: 420px; text-align: center; padding: 30px;">
+        <div style="width: 56px; height: 56px; background: #fee2e2; color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 16px;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--slate-900); margin-bottom: 8px;">Delete Appointment</h3>
+        <p style="color: var(--slate-500); font-size: 0.88rem; margin-bottom: 22px;">
+            Remove appointment for pet <strong id="deleteAppointmentPet">Pet</strong> by <strong id="deleteAppointmentUser">User</strong>?
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <button type="button" class="btn btn-cancel" onclick="closeDeleteAppointmentModal()">Cancel</button>
+            <button type="button" class="btn btn-confirm-delete" id="btnConfirmDeleteAppointment" onclick="confirmDeleteAppointmentAction()">
+                <i class="fa-solid fa-trash-can"></i> Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+<!--  TOAST NOTIFICATION  -->
+<div class="toast-notify" id="appointmentToast">
+    <i class="fa-solid fa-circle-check" style="color: #10b981;"></i>
+    <span id="appointmentToastMessage">Action completed successfully</span>
+</div>
+
+<script src="/static/admin/js/search_auto_suggest.js?v=10.0"></script>
+<script src="/static/admin/js/table_markings.js?v=10.0"></script>
+<script src="/static/admin/js/universal_export.js?v=10.0"></script>
+
+<script>
+    let activeAppointmentIdToDelete = null;
+    let currentAppointmentFilter = 'all';
+
+    function getCsrfToken() {
+        const input = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (input && input.value) return input.value;
+        const cookieVal = document.cookie.match('(^|;) ?csrftoken=([^;]*)(;|$)');
+        return cookieVal ? cookieVal[2] : 'myFbUAMzcTPMM8Ewd9VrIgYtxOw71XMmaJvIU3FR3JbAQT3PMUPSkkxQUnCDKznZ';
+    }
+
+    function applyAppointmentFilter(filterKey, btnEl) {
+        currentAppointmentFilter = filterKey;
+        document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        filterAppointmentTable();
+
+        // Update URL query string seamlessly without reloading
+        const url = new URL(window.location);
+        if (filterKey === 'all') {
+            url.searchParams.delete('status');
+        } else {
+            url.searchParams.set('status', filterKey);
+        }
+        window.history.replaceState({}, '', url);
+    }
+
+    function filterAppointmentTable() {
+        const query = (document.getElementById('appointmentSearchInput')?.value || '').toLowerCase().trim();
+        const rows = document.querySelectorAll('.appointment-row-item');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const rowStatus = row.getAttribute('data-status');
+            const searchText = row.getAttribute('data-search-text') || '';
+
+            const matchesFilter = (currentAppointmentFilter === 'all') || (rowStatus === currentAppointmentFilter);
+            const matchesSearch = window.AdminAutoSuggest ? AdminAutoSuggest.matchesRow(row, query) : (!query || (row.innerText || '').toLowerCase().includes(query.toLowerCase()));
+
+            if (matchesFilter && matchesSearch) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        const emptyEl = document.getElementById('noAppointmentsMatchState');
+        if (emptyEl) {
+            emptyEl.style.display = (visibleCount === 0) ? '' : 'none';
+        }
+    }
+
+    function openAddAppointmentModal() {
+        const modal = document.getElementById('addAppointmentModal');
+        if (modal) modal.classList.add('show');
+    }
+
+    function closeAddAppointmentModal() {
+        const modal = document.getElementById('addAppointmentModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function openDeleteAppointmentModal(id, petName, userName) {
+        activeAppointmentIdToDelete = id;
+        document.getElementById('deleteAppointmentPet').textContent = petName;
+        document.getElementById('deleteAppointmentUser').textContent = userName;
+        const modal = document.getElementById('deleteAppointmentModal');
+        if (modal) modal.classList.add('show');
+    }
+
+    function closeDeleteAppointmentModal() {
+        activeAppointmentIdToDelete = null;
+        const modal = document.getElementById('deleteAppointmentModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('appointmentToast');
+        const msgEl = document.getElementById('appointmentToastMessage');
+        if (!toast || !msgEl) return;
+        msgEl.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function updateAppointmentStatus(id, newStatus) {
+        const formData = new FormData();
+        formData.append('status', newStatus);
+
+        fetch(`/admin/premium-appointments/status/${id}/`, {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() },
+            body: formData
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                const badge = document.getElementById(`status-badge-${id}`);
+                const text = document.getElementById(`status-text-${id}`);
+                const row = document.getElementById(`appointment-row-${id}`);
+                if (row) {
+                    row.setAttribute('data-status', res.status);
+                }
+                if (badge && text) {
+                    badge.className = `status-badge status-${res.status}`;
+                    text.textContent = res.status_display;
+                }
+                filterAppointmentTable();
+                showToast(res.message);
+            } else {
+                alert(res.error || 'Failed to update status.');
+            }
+        })
+        .catch(err => console.error(err));
+    }
+
+    function confirmDeleteAppointmentAction() {
+        if (!activeAppointmentIdToDelete) return;
+        const btn = document.getElementById('btnConfirmDeleteAppointment');
+        if (btn) btn.disabled = true;
+
+        fetch(`/admin/premium-appointments/delete/${activeAppointmentIdToDelete}/`, {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() }
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                const row = document.getElementById(`appointment-row-${activeAppointmentIdToDelete}`);
+                if (row) {
+                    row.style.transition = 'all 0.3s';
+                    row.style.opacity = '0';
+                    setTimeout(() => {
+                        row.remove();
+                        filterAppointmentTable();
+                    }, 300);
+                }
+                closeDeleteAppointmentModal();
+                showToast(res.message);
+            } else {
+                alert(res.error || 'Failed to delete appointment.');
+            }
+        })
+        .catch(err => console.error(err))
+        .finally(() => { if (btn) btn.disabled = false; });
+    }
+
+    function handleAddAppointmentSubmit(e) {
+        e.preventDefault();
+        const form = document.getElementById('addAppointmentForm');
+        const formData = new FormData(form);
+        const submitBtn = document.getElementById('btnAddAppointmentSubmit');
+        if (submitBtn) submitBtn.disabled = true;
+
+        fetch('/admin/premium-appointments/add/', {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() },
+            body: formData
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                closeAddAppointmentModal();
+                showToast(res.message);
+                setTimeout(() => window.location.reload(), 800);
+            } else {
+                alert(res.error || 'Failed to register appointment.');
+            }
+        })
+        .catch(err => console.error(err))
+        .finally(() => { if (submitBtn) submitBtn.disabled = false; });
+    }
+
+    // Initialize active filter based on URL parameters
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialStatus = urlParams.get('status');
+        const initialQ = urlParams.get('q');
+
+        if (initialQ && document.getElementById('appointmentSearchInput')) {
+            document.getElementById('appointmentSearchInput').value = initialQ;
+        }
+
+        if (initialStatus) {
+            const btn = document.querySelector(`.filter-pill[data-filter="${initialStatus}"]`);
+            if (btn) applyAppointmentFilter(initialStatus, btn);
+            else filterAppointmentTable();
+        } else {
+            filterAppointmentTable();
+        }
+
+        // Initialize Appointment Auto-Suggestions
+        if (window.AdminAutoSuggest) {
+            new AdminAutoSuggest({
+                wrapper: '.search-wrapper',
+                input: '#appointmentSearchInput',
+                panel: '#appointmentSuggestionsPanel',
+                clearBtn: '#appointmentSearchClear',
+                rowSelector: '.appointment-row-item',
+                itemType: 'appointment',
+                placeholder: 'Find appointments, pets, doctors...',
+                quickFilters: [
+                    { label: '⏳ Pending', value: 'Pending' },
+                    { label: '✅ Confirmed', value: 'Confirmed' },
+                    { label: '🎉 Completed', value: 'Completed' },
+                    { label: '❌ Cancelled', value: 'Cancelled' }
+                ],
+                onFilter: (query) => {
+                    filterAppointmentTable();
+                },
+                extractItem: (row) => {
+                    const petEl = row.querySelector('td:nth-child(2) strong, .pet-name');
+                    const doctorEl = row.querySelector('td:nth-child(4) strong, .doctor-name');
+                    const dateEl = row.querySelector('td:nth-child(5)');
+                    const badgeEl = row.querySelector('.status-badge');
+                    const imgEl = row.querySelector('img');
+                    const dateText = dateEl ? dateEl.textContent.trim().replace(/\s+/g, ' ') : '';
+
+                    return {
+                        title: (petEl ? petEl.textContent.trim() : 'Appointment') + (doctorEl ? ' • ' + doctorEl.textContent.trim() : ''),
+                        sub: (dateText ? '📅 ' + dateText + ' • ' : '') + (row.getAttribute('data-search-text') || ''),
+                        image: imgEl ? imgEl.src : null,
+                        tag: badgeEl ? badgeEl.textContent.trim() : '',
+                        searchText: ((row.getAttribute('data-search-text') || '') + ' ' + (row.innerText || '')).toLowerCase()
+                    };
+                }
+            });
+        }
+
+        // Initialize Markings & Bulk Delete System
+        if (window.AdminMarkings) {
+            new AdminMarkings({
+                entityType: 'appointments',
+                entityLabel: 'Appointments',
+                tableSelector: 'table',
+                rowSelector: '.appointment-row-item',
+                selectAllSelector: '#selectAllCheckbox',
+                checkboxSelector: '.row-select-checkbox'
+            });
+        }
+    });
+</script>
+</body>
+</html>

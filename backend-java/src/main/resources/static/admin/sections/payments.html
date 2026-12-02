@@ -1,0 +1,2627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payments &amp; Transactions Management | PawHub Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/admin/css/custom_admin.css?v=16.0">
+    <style>
+        :root {
+            --slate-50: #F8FAFC;
+            --slate-100: #F1F5F9;
+            --slate-200: #E2E8F0;
+            --slate-300: #CBD5E1;
+            --slate-400: #94A3B8;
+            --slate-500: #64748B;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1E293B;
+            --slate-900: #0F172A;
+            
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --primary-light: #ecfdf5;
+            
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --purple: #8b5cf6;
+            
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 14px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 12px 28px -4px rgba(0, 0, 0, 0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--slate-50);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.03) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.03) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--slate-800);
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 24px 28px 60px 28px;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .page-wrap { width: 100%; max-width: 100%; margin: 0 auto; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .page-title h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: var(--slate-900);
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-title p {
+            margin: 4px 0 0 0;
+            color: var(--slate-500);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            border: none;
+            padding: 11px 20px;
+            border-radius: var(--radius-md);
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-add:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.38); }
+
+        /* ── Frosted Glassmorphic Search Bar ── */
+        .search-wrapper {
+            position: relative;
+            display: inline-flex;
+            width: 380px;
+            max-width: 100%;
+            z-index: 100;
+        }
+
+        .search-container {
+            display: inline-flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            height: 48px !important;
+            background: rgba(255, 255, 255, 0.75) !important;
+            backdrop-filter: blur(20px) saturate(190%) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+            border-radius: 9999px !important;
+            box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.02), inset 0 1.5px 1.5px rgba(255, 255, 255, 1) !important;
+            padding: 0 16px 0 18px !important;
+            gap: 12px !important;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-sizing: border-box !important;
+            margin: 0 !important;
+            position: relative !important;
+        }
+
+        .search-container:hover {
+            background: rgba(255, 255, 255, 0.92) !important;
+            border-color: #ffffff !important;
+            box-shadow: 0 14px 34px -4px rgba(0, 0, 0, 0.09), 0 3px 8px rgba(0, 0, 0, 0.03), inset 0 1.5px 1.5px rgba(255, 255, 255, 1) !important;
+        }
+
+        .search-container:focus-within {
+            background: #ffffff !important;
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16), 0 16px 36px -4px rgba(16, 185, 129, 0.12) !important;
+        }
+
+        .search-icon-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: var(--slate-400) !important;
+            font-size: 1.05rem !important;
+            flex-shrink: 0 !important;
+            line-height: 1 !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .search-container:focus-within .search-icon-wrap {
+            color: var(--primary) !important;
+            transform: scale(1.1) !important;
+        }
+
+        .search-input {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            outline: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            font-size: 0.94rem !important;
+            font-weight: 450 !important;
+            color: var(--slate-800) !important;
+            font-family: inherit !important;
+            box-shadow: none !important;
+            -webkit-appearance: none !important;
+            appearance: none !important;
+        }
+
+        .search-input::placeholder {
+            color: var(--slate-400) !important;
+            font-weight: 350 !important;
+            opacity: 0.95 !important;
+            letter-spacing: -0.01em !important;
+        }
+
+        .search-clear-btn {
+            display: none;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 22px !important;
+            height: 22px !important;
+            border-radius: 50% !important;
+            background: var(--slate-100) !important;
+            border: none !important;
+            color: var(--slate-500) !important;
+            font-size: 0.72rem !important;
+            cursor: pointer !important;
+            transition: all 0.18s ease !important;
+            padding: 0 !important;
+            flex-shrink: 0 !important;
+        }
+
+        .search-clear-btn:hover {
+            background: var(--slate-200) !important;
+            color: var(--slate-800) !important;
+            transform: scale(1.08) !important;
+        }
+
+        .search-kbd-hint {
+            display: inline-flex !important;
+            align-items: center !important;
+            flex-shrink: 0 !important;
+            pointer-events: none !important;
+        }
+
+        .search-kbd-hint kbd {
+            display: inline-block !important;
+            padding: 2px 6px !important;
+            font-size: 0.72rem !important;
+            font-weight: 600 !important;
+            color: var(--slate-400) !important;
+            background: var(--slate-50) !important;
+            border: 1px solid var(--slate-200) !important;
+            border-radius: 6px !important;
+            font-family: inherit !important;
+            line-height: 1.2 !important;
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+
+        .filter-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            background: #ffffff;
+            border: 1.5px solid var(--slate-200);
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--slate-600);
+            cursor: pointer;
+            transition: all 0.18s;
+            white-space: nowrap;
+            box-shadow: var(--shadow-sm);
+            font-family: inherit;
+            user-select: none;
+        }
+
+        .filter-pill:hover { background: var(--slate-100); color: var(--slate-900); }
+        .filter-pill.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3);
+        }
+
+        .table-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--slate-200);
+            box-shadow: var(--shadow-md);
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            background: var(--slate-50);
+            border-bottom: 1.5px solid var(--slate-200);
+        }
+
+        th {
+            padding: 14px 20px !important;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--slate-500);
+            vertical-align: middle;
+        }
+
+        td {
+            padding: 14px 20px !important;
+            font-size: 0.88rem;
+            border-bottom: 1px solid var(--slate-100);
+            vertical-align: middle;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: #fafcff; }
+
+        .tx-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #059669;
+            background: #ecfdf5;
+            padding: 2px 7px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .method-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: #f1f5f9;
+            color: var(--slate-700);
+            text-transform: uppercase;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: capitalize;
+        }
+
+        .status-completed { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+        .status-pending { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+        .status-failed { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .status-refunded { background: #faf5ff; color: #7c3aed; border: 1px solid #ddd6fe; }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            display: inline-block;
+        }
+
+        .user-cell { display: flex; align-items: center; gap: 10px; }
+        .user-avatar {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: #e0f2fe; color: #0284c7;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.8rem; flex-shrink: 0;
+        }
+
+        .action-group { display: flex; align-items: center; gap: 5px; justify-content: flex-end; }
+        .action-btn {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            border: none; cursor: pointer; transition: all 0.18s;
+            text-decoration: none;
+        }
+        .btn-view { background: #e0f2fe; color: #0284c7; }
+        .btn-view:hover { background: #bae6fd; transform: translateY(-2px); }
+        .btn-delete { background: #fef2f2; color: #ef4444; }
+        .btn-delete:hover { background: #fee2e2; transform: translateY(-2px); }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(15, 23, 42, 0.6) !important;
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999 !important;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+            padding: 16px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        .modal-backdrop.show { opacity: 1; visibility: visible; display: flex !important; }
+        .modal-content {
+            background: #ffffff; width: 100%; max-width: 580px; max-height: 90vh;
+            border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .modal-header {
+            padding: 18px 24px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #ffffff; display: flex; align-items: center; justify-content: space-between;
+        }
+        .modal-header h3 { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .btn-modal-close { background: rgba(255, 255, 255, 0.15); border: none; color: #ffffff; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; }
+        .modal-body { padding: 22px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--slate-600); }
+        .form-control { width: 100%; padding: 9px 13px; background: #f8fafc; border: 1.5px solid var(--slate-200); border-radius: 9px; font-size: 0.88rem; outline: none; }
+        .modal-footer { padding: 16px 24px; background: var(--slate-50); border-top: 1px solid var(--slate-200); display: flex; justify-content: flex-end; gap: 12px; }
+        .btn { padding: 10px 22px; border-radius: 9px; font-weight: 800; font-size: 0.88rem; cursor: pointer; border: none; }
+        .btn-cancel { background: var(--slate-100); color: var(--slate-600); }
+        .btn-confirm-delete { background: var(--danger); color: #ffffff; }
+
+        .toast-notify {
+            position: fixed; bottom: 28px; right: 28px; background: #0f172a; color: #ffffff;
+            padding: 12px 22px; border-radius: 12px; font-size: 0.86rem; font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); display: flex; align-items: center; gap: 10px;
+            z-index: 3000; opacity: 0; transform: translateY(20px); pointer-events: none; transition: all 0.25s;
+        }
+        .toast-notify.show { opacity: 1; transform: translateY(0); }
+        .empty-state { padding: 60px 20px; text-align: center; color: var(--slate-400); }
+    </style>
+</head>
+<body data-export-module="payments">
+
+<div class="page-wrap">
+
+    <!--  PAGE HEADER  -->
+    <header class="page-header">
+        <div class="page-title">
+            <h1><i class="fa-solid fa-credit-card" style="color: #10b981;"></i> Payments &amp; Transactions</h1>
+            <p>Monitor gateway receipts, booking settlements, and customer payments</p>
+        </div>
+
+        <div class="header-actions">
+            <div class="export-dropdown-wrapper" data-module="payments">
+                <button type="button" class="btn-export-dropdown" id="paymentExportBtn">
+                    <i class="fa-solid fa-file-export"></i> <span>Export Data</span> <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="export-menu">
+                    <div class="export-menu-header"><i class="fa-solid fa-download"></i> Format Options</div>
+                    <button type="button" class="export-menu-item" data-format="pdf">
+                        <div class="export-item-icon pdf"><i class="fa-solid fa-file-pdf"></i></div>
+                        <div class="export-item-info">
+                            <strong>PDF Report (.pdf)</strong>
+                            <small>Formatted print-ready document</small>
+                        </div>
+                    </button>
+                    <button type="button" class="export-menu-item" data-format="excel">
+                        <div class="export-item-icon excel"><i class="fa-solid fa-file-excel"></i></div>
+                        <div class="export-item-info">
+                            <strong>Excel Sheet (.xls)</strong>
+                            <small>Microsoft Excel spreadsheet</small>
+                        </div>
+                    </button>
+                    <button type="button" class="export-menu-item" data-format="csv">
+                        <div class="export-item-icon csv"><i class="fa-solid fa-file-csv"></i></div>
+                        <div class="export-item-info">
+                            <strong>CSV File (.csv)</strong>
+                            <small>Comma-separated dataset</small>
+                        </div>
+                    </button>
+                    <div class="export-menu-divider"></div>
+                    <button type="button" class="export-menu-item" data-format="print">
+                        <div class="export-item-icon print"><i class="fa-solid fa-print"></i></div>
+                        <div class="export-item-info">
+                            <strong>Print / Quick PDF</strong>
+                            <small>Open system print dialog</small>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="openAddPaymentModal()" class="btn-add">
+                <i class="fa-solid fa-plus"></i> New Payment
+            </button>
+
+            <form method="GET" action="/admin/premium-payments/" class="search-wrapper" style="margin: 0;">
+                
+                <div class="search-container">
+                    <span class="search-icon-wrap"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input type="text" name="q" id="paymentSearchInput" value="" class="search-input" placeholder="Find transactions, customers, methods..." autocomplete="off">
+                    
+                    <span class="search-kbd-hint"><kbd>↵</kbd></span>
+                </div>
+                <div class="search-suggestions-panel" id="paymentSuggestionsPanel"></div>
+            </form>
+        </div>
+    </header>
+
+    <!--  FILTER PILLS (Server-Side Paginated Filtering)  -->
+    <div class="filter-bar" id="paymentFilterBar">
+        <a href="/admin/premium-payments/" class="filter-pill active" data-filter="all">
+            All Payments (2891)
+        </a>
+        <a href="/admin/premium-payments/?status=completed" class="filter-pill " data-filter="completed">
+            Completed (2199)
+        </a>
+        <a href="/admin/premium-payments/?status=pending" class="filter-pill " data-filter="pending">
+            Pending (395)
+        </a>
+        <a href="/admin/premium-payments/?status=failed" class="filter-pill " data-filter="failed">
+            Failed (167)
+        </a>
+        <a href="/admin/premium-payments/?status=refunded" class="filter-pill " data-filter="refunded">
+            Refunded (130)
+        </a>
+    </div>
+
+    <!--  TABLE CARD  -->
+    <div class="table-card">
+        
+        <table>
+            <thead>
+                <tr>
+                    <th class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" id="selectAllCheckbox" title="Select all payments">
+                        </label>
+                    </th>
+                    <th style="width: 21%;">Transaction &amp; Source</th>
+                    <th style="width: 19%;">Customer Account</th>
+                    <th style="width: 14%;">Amount</th>
+                    <th style="width: 14%;">Method</th>
+                    <th style="width: 14%;">Status</th>
+                    <th style="width: 14%; text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="paymentsTableBody">
+                
+                <tr id="payment-row-3250" class="payment-row-item" data-status="completed" data-method="bank_transfer" data-search-text="trx-3fe1005674 none user_jannat_0053 owner_0053@pawhub.demo bank transfer  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3250">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-3FE1005674</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #308
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Jannat Islam</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0053@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $1467.17
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Bank Transfer
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3250">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3250">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3250/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3250', 'TRX\u002D3FE1005674')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3249" class="payment-row-item" data-status="completed" data-method="cash" data-search-text="trx-ce74841e7d none user_wahid_0850 owner_0850@pawhub.demo cash  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3249">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-CE74841E7D</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #307
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Wahid Rahman</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0850@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $1014.00
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Cash
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3249">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3249">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3249/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3249', 'TRX\u002DCE74841E7D')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3248" class="payment-row-item" data-status="completed" data-method="bkash" data-search-text="trx-0185fe2d98 none user_mahir_0820 owner_0820@pawhub.demo bkash  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3248">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-0185FE2D98</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #306
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Mahir Hossain</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0820@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $398.07
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> bKash
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3248">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3248">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3248/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3248', 'TRX\u002D0185FE2D98')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3245" class="payment-row-item" data-status="completed" data-method="bank_transfer" data-search-text="trx-ea4bdd556b none user_sabrina_0648 owner_0648@pawhub.demo bank transfer  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3245">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-EA4BDD556B</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #303
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Sabrina Ahmed</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0648@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $4011.38
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Bank Transfer
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3245">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3245">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3245/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3245', 'TRX\u002DEA4BDD556B')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3244" class="payment-row-item" data-status="completed" data-method="stripe" data-search-text="trx-7a974a78a1 none user_farhana_0545 owner_0545@pawhub.demo stripe  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3244">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-7A974A78A1</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #302
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Farhana Begum</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0545@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $1124.26
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Stripe
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3244">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3244">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3244/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3244', 'TRX\u002D7A974A78A1')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3243" class="payment-row-item" data-status="completed" data-method="cash" data-search-text="trx-5ce2659b2d none user_tahmid_0743 owner_0743@pawhub.demo cash  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3243">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-5CE2659B2D</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #301
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Tahmid Gazi</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0743@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $34477.98
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Cash
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3243">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3243">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3243/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3243', 'TRX\u002D5CE2659B2D')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3242" class="payment-row-item" data-status="completed" data-method="stripe" data-search-text="trx-6449f5fdbd none user_munir_0754 owner_0754@pawhub.demo stripe  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3242">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-6449F5FDBD</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #300
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Munir Rahman</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0754@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $238.84
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Stripe
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3242">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3242">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3242/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3242', 'TRX\u002D6449F5FDBD')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3240" class="payment-row-item" data-status="completed" data-method="cash" data-search-text="trx-516a2e486c none user_mahir_0235 owner_0235@pawhub.demo cash  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3240">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-516A2E486C</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #298
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Mahir Molla</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0235@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $356.43
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Cash
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3240">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3240">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3240/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3240', 'TRX\u002D516A2E486C')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3239" class="payment-row-item" data-status="completed" data-method="nagad" data-search-text="trx-a4e4bb62a5 none user_tamim_0219 owner_0219@pawhub.demo nagad  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3239">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-A4E4BB62A5</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #297
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Tamim Hasan</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0219@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $1232.83
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Nagad
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3239">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3239">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3239/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3239', 'TRX\u002DA4E4BB62A5')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3238" class="payment-row-item" data-status="completed" data-method="bank_transfer" data-search-text="trx-074c0d5153 none user_ibrahim_0842 owner_0842@pawhub.demo bank transfer  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3238">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-074C0D5153</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #296
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Ibrahim Chowdhury</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0842@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $13607.45
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Bank Transfer
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3238">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3238">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3238/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3238', 'TRX\u002D074C0D5153')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3237" class="payment-row-item" data-status="completed" data-method="stripe" data-search-text="trx-b2a162f151 none user_ishrat_0682 owner_0682@pawhub.demo stripe  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3237">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-B2A162F151</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #294
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Ishrat Rahman</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0682@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $1182.85
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Stripe
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3237">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3237">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3237/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3237', 'TRX\u002DB2A162F151')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3236" class="payment-row-item" data-status="completed" data-method="nagad" data-search-text="trx-79c639f987 none user_nabil_0146 owner_0146@pawhub.demo nagad  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3236">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-79C639F987</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #293
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Nabil Chowdhury</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0146@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $2439.72
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Nagad
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3236">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3236">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3236/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3236', 'TRX\u002D79C639F987')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3235" class="payment-row-item" data-status="completed" data-method="bank_transfer" data-search-text="trx-d756ba35d9 none reviewer reviewer@test.com bank transfer  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3235">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-D756BA35D9</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #292
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">R</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">reviewer</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">reviewer@test.com</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $1781.70
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Bank Transfer
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3235">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3235">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3235/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3235', 'TRX\u002DD756BA35D9')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3234" class="payment-row-item" data-status="completed" data-method="bkash" data-search-text="trx-c5d5620703 none user_rahim_0555 owner_0555@pawhub.demo bkash  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3234">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-C5D5620703</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #291
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Rahim Hasan</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0555@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $2126.68
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> bKash
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3234">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3234">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3234/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3234', 'TRX\u002DC5D5620703')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3233" class="payment-row-item" data-status="completed" data-method="nagad" data-search-text="trx-42cfde0cb9 none user_bushra_0524 owner_0524@pawhub.demo nagad  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3233">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-42CFDE0CB9</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #290
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Bushra Paul</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0524@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $1285.62
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Nagad
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3233">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3233">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3233/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3233', 'TRX\u002D42CFDE0CB9')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3232" class="payment-row-item" data-status="completed" data-method="cash" data-search-text="trx-a5403bdbb1 none user_zannat_0852 owner_0852@pawhub.demo cash  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3232">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-A5403BDBB1</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #289
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Zannat Sikder</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0852@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $331.46
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Cash
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3232">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3232">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3232/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3232', 'TRX\u002DA5403BDBB1')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3231" class="payment-row-item" data-status="completed" data-method="nagad" data-search-text="trx-00fd3a7695 none user_kazi_0099 owner_0099@pawhub.demo nagad  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3231">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-00FD3A7695</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #288
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Kazi Hasan</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0099@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $487.97
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Nagad
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3231">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3231">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3231/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3231', 'TRX\u002D00FD3A7695')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3230" class="payment-row-item" data-status="completed" data-method="stripe" data-search-text="trx-ef892ad1f9 none user_jannat_0458 owner_0458@pawhub.demo stripe  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3230">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-EF892AD1F9</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #287
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Jannat Chowdhury</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0458@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $214.14
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Stripe
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3230">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3230">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3230/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3230', 'TRX\u002DEF892AD1F9')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3228" class="payment-row-item" data-status="completed" data-method="stripe" data-search-text="trx-87832dbc6c none user_fahim_0525 owner_0525@pawhub.demo stripe  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3228">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-87832DBC6C</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #284
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Fahim Das</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0525@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $2776.94
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Stripe
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3228">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3228">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3228/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3228', 'TRX\u002D87832DBC6C')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3227" class="payment-row-item" data-status="completed" data-method="nagad" data-search-text="trx-1989cc58d3 none user_aarav_0720 owner_0720@pawhub.demo nagad  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3227">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-1989CC58D3</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #282
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Aarav Ahmed</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0720@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $2119.56
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Nagad
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3227">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3227">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3227/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3227', 'TRX\u002D1989CC58D3')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3226" class="payment-row-item" data-status="completed" data-method="bkash" data-search-text="trx-6b64574280 none user_faisal_0133 owner_0133@pawhub.demo bkash  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3226">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-6B64574280</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #281
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Faisal Talukder</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0133@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $8332.05
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> bKash
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3226">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3226">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3226/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3226', 'TRX\u002D6B64574280')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3225" class="payment-row-item" data-status="completed" data-method="bank_transfer" data-search-text="trx-7dcdcc49fa none user_tasnim_0160 owner_0160@pawhub.demo bank transfer  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3225">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-7DCDCC49FA</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #277
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Tasnim Akter</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0160@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $4528.97
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Bank Transfer
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3225">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3225">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3225/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3225', 'TRX\u002D7DCDCC49FA')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3224" class="payment-row-item" data-status="completed" data-method="stripe" data-search-text="trx-9038d1cd3f none user_munir_0169 owner_0169@pawhub.demo stripe  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3224">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-9038D1CD3F</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #275
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Munir Ali</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0169@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $2663.48
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Stripe
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3224">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3224">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3224/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3224', 'TRX\u002D9038D1CD3F')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3223" class="payment-row-item" data-status="completed" data-method="bkash" data-search-text="trx-66758351b0 none user_bushra_0569 owner_0569@pawhub.demo bkash  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3223">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-66758351B0</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #274
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Bushra Begum</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0569@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $1226.57
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> bKash
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3223">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3223">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3223/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3223', 'TRX\u002D66758351B0')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="payment-row-3222" class="payment-row-item" data-status="completed" data-method="stripe" data-search-text="trx-0e3f3c1358 none user_fahim_0165 owner_0165@pawhub.demo stripe  sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="3222">
+                        </label>
+                    </td>
+                    <!-- Transaction & Source -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="tx-code">#TRX-0E3F3C1358</span>
+                            <span style="font-size: 0.74rem; color: var(--slate-500);">
+                                Store Order #273
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- Customer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <div class="user-avatar">U</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Fahim Das</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0165@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <strong style="color: #059669; font-size: 0.96rem; font-family: 'Outfit', sans-serif;">
+                            $1117.40
+                        </strong>
+                    </td>
+
+                    <!-- Method -->
+                    <td>
+                        <span class="method-pill">
+                            <i class="fa-solid fa-wallet"></i> Stripe
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-completed" id="status-badge-3222">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-3222">Completed</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <a href="/admin/payments/payment/3222/change/" class="action-btn btn-view" title="Edit Payment">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeletePaymentModal('3222', 'TRX\u002D0E3F3C1358')" title="Delete Payment">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+            </tbody>
+        </table>
+        
+<div class="pagination-bar" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid rgba(148, 163, 184, 0.2); background: rgba(15, 23, 42, 0.03); border-radius: 0 0 16px 16px; margin-top: 4px; flex-wrap: wrap; gap: 12px;">
+    <div style="font-size: 0.88rem; color: #64748b; font-weight: 500;">
+        Showing <strong style="color: #0f172a;">1</strong> to <strong style="color: #0f172a;">25</strong> of <strong style="color: #3b82f6;">2891</strong> entries
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px;">
+        
+            <span style="padding: 6px 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #94a3b8; font-size: 0.85rem; font-weight: 600; cursor: not-allowed; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fa-solid fa-chevron-left"></i> Prev
+            </span>
+        
+
+        <span style="padding: 6px 14px; border-radius: 8px; background: #3b82f6; color: #ffffff; font-size: 0.85rem; font-weight: 700; box-shadow: 0 2px 6px rgba(59,130,246,0.3);">
+            1 / 116
+        </span>
+
+        
+            <a href="/admin/premium-payments/?page=2" class="page-nav-btn" style="padding: 6px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;">
+                Next <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            <a href="/admin/premium-payments/?page=116" class="page-nav-btn" style="padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.82rem; font-weight: 600; transition: all 0.2s;" title="Last Page">
+                <i class="fa-solid fa-angles-right"></i>
+            </a>
+        
+    </div>
+</div>
+
+
+        <div id="noPaymentsMatchState" class="empty-state" style="display: none;">
+            <i class="fa-solid fa-credit-card" style="font-size: 2.8rem; opacity: 0.3; margin-bottom: 12px;"></i>
+            <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.2rem; color: var(--slate-800); margin-bottom: 6px;">No Matching Payments</h3>
+            <p style="font-size: 0.88rem;">No payment transactions match your selected filter or search term.</p>
+        </div>
+        
+    </div>
+
+</div>
+
+<!--  ADD PAYMENT MODAL  -->
+<div class="modal-backdrop" id="addPaymentModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-credit-card"></i> Record Manual Payment</h3>
+            <button type="button" class="btn-modal-close" onclick="closeAddPaymentModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <form id="addPaymentForm" onsubmit="handleAddPaymentSubmit(event)">
+            <input type="hidden" name="csrfmiddlewaretoken" value="TVGVwBxThl6AledfbZWtHIFiw1QEEB6JH6wsw4qb8bsopZCyKKQUjMeFTAWandHm">
+            <div class="modal-body">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>Customer Account *</label>
+                        <select name="user" class="form-control" required>
+                            
+                            <option value="9">Ashik (u1@gmail.com)</option>
+                            
+                            <option value="22">CatCorner (cat-shop@example.com)</option>
+                            
+                            <option value="14">Redoy (ashikhasanhredoy@gmail.com)</option>
+                            
+                            <option value="23">TopDogShop (dog-supplies@example.com)</option>
+                            
+                            <option value="9427">aditi_akter_10426 (aditi.akter10426@pawhub.bd)</option>
+                            
+                            <option value="10363">aditi_akter_11362 (aditi.akter11362@pawhub.bd)</option>
+                            
+                            <option value="1939">aditi_akter_2938 (aditi.akter2938@pawhub.bd)</option>
+                            
+                            <option value="2875">aditi_akter_3874 (aditi.akter3874@pawhub.bd)</option>
+                            
+                            <option value="3811">aditi_akter_4810 (aditi.akter4810@pawhub.bd)</option>
+                            
+                            <option value="4747">aditi_akter_5746 (aditi.akter5746@pawhub.bd)</option>
+                            
+                            <option value="5683">aditi_akter_6682 (aditi.akter6682@pawhub.bd)</option>
+                            
+                            <option value="6619">aditi_akter_7618 (aditi.akter7618@pawhub.bd)</option>
+                            
+                            <option value="7555">aditi_akter_8554 (aditi.akter8554@pawhub.bd)</option>
+                            
+                            <option value="8491">aditi_akter_9490 (aditi.akter9490@pawhub.bd)</option>
+                            
+                            <option value="9643">aditi_ali_10642 (aditi.ali10642@pawhub.bd)</option>
+                            
+                            <option value="10579">aditi_ali_11578 (aditi.ali11578@pawhub.bd)</option>
+                            
+                            <option value="2155">aditi_ali_3154 (aditi.ali3154@pawhub.bd)</option>
+                            
+                            <option value="3091">aditi_ali_4090 (aditi.ali4090@pawhub.bd)</option>
+                            
+                            <option value="4027">aditi_ali_5026 (aditi.ali5026@pawhub.bd)</option>
+                            
+                            <option value="4963">aditi_ali_5962 (aditi.ali5962@pawhub.bd)</option>
+                            
+                            <option value="5899">aditi_ali_6898 (aditi.ali6898@pawhub.bd)</option>
+                            
+                            <option value="6835">aditi_ali_7834 (aditi.ali7834@pawhub.bd)</option>
+                            
+                            <option value="7771">aditi_ali_8770 (aditi.ali8770@pawhub.bd)</option>
+                            
+                            <option value="8707">aditi_ali_9706 (aditi.ali9706@pawhub.bd)</option>
+                            
+                            <option value="9139">aditi_banik_10138 (aditi.banik10138@pawhub.bd)</option>
+                            
+                            <option value="10075">aditi_banik_11074 (aditi.banik11074@pawhub.bd)</option>
+                            
+                            <option value="11011">aditi_banik_12010 (aditi.banik12010@pawhub.bd)</option>
+                            
+                            <option value="1651">aditi_banik_2650 (aditi.banik2650@pawhub.bd)</option>
+                            
+                            <option value="2587">aditi_banik_3586 (aditi.banik3586@pawhub.bd)</option>
+                            
+                            <option value="3523">aditi_banik_4522 (aditi.banik4522@pawhub.bd)</option>
+                            
+                            <option value="4459">aditi_banik_5458 (aditi.banik5458@pawhub.bd)</option>
+                            
+                            <option value="5395">aditi_banik_6394 (aditi.banik6394@pawhub.bd)</option>
+                            
+                            <option value="6331">aditi_banik_7330 (aditi.banik7330@pawhub.bd)</option>
+                            
+                            <option value="7267">aditi_banik_8266 (aditi.banik8266@pawhub.bd)</option>
+                            
+                            <option value="8203">aditi_banik_9202 (aditi.banik9202@pawhub.bd)</option>
+                            
+                            <option value="9931">aditi_bhattacharjee_10930 (aditi.bhattacharjee10930@pawhub.bd)</option>
+                            
+                            <option value="10867">aditi_bhattacharjee_11866 (aditi.bhattacharjee11866@pawhub.bd)</option>
+                            
+                            <option value="1507">aditi_bhattacharjee_2506 (aditi.bhattacharjee2506@pawhub.bd)</option>
+                            
+                            <option value="2443">aditi_bhattacharjee_3442 (aditi.bhattacharjee3442@pawhub.bd)</option>
+                            
+                            <option value="3379">aditi_bhattacharjee_4378 (aditi.bhattacharjee4378@pawhub.bd)</option>
+                            
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount ($) *</label>
+                        <input type="number" name="amount" step="0.01" class="form-control" placeholder="50.00" required>
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <select name="method" class="form-control">
+                            
+                            <option value="stripe">Stripe</option>
+                            
+                            <option value="paypal">PayPal</option>
+                            
+                            <option value="cash">Cash</option>
+                            
+                            <option value="bank_transfer">Bank Transfer</option>
+                            
+                            <option value="bkash">bKash</option>
+                            
+                            <option value="nagad">Nagad</option>
+                            
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select name="status" class="form-control">
+                            
+                            <option value="pending">Pending</option>
+                            
+                            <option value="completed">Completed</option>
+                            
+                            <option value="failed">Failed</option>
+                            
+                            <option value="refunded">Refunded</option>
+                            
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Transaction ID / Reference</label>
+                    <input type="text" name="transaction_id" class="form-control" placeholder="e.g. TXN-10928392">
+                </div>
+
+                <div class="form-group">
+                    <label>Notes / Memo</label>
+                    <textarea name="notes" class="form-control" rows="2" placeholder="Manual transaction notes..."></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" onclick="closeAddPaymentModal()">Cancel</button>
+                <button type="submit" class="btn btn-add" id="btnAddPaymentSubmit">
+                    <i class="fa-solid fa-check"></i> Record Payment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!--  DELETE CONFIRMATION MODAL  -->
+<div class="modal-backdrop" id="deletePaymentModal">
+    <div class="modal-content" style="max-width: 420px; text-align: center; padding: 30px;">
+        <div style="width: 56px; height: 56px; background: #fee2e2; color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 16px;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--slate-900); margin-bottom: 8px;">Delete Payment</h3>
+        <p style="color: var(--slate-500); font-size: 0.88rem; margin-bottom: 22px;">
+            Delete payment record <strong id="deletePaymentTx">#TXN</strong>?
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <button type="button" class="btn btn-cancel" onclick="closeDeletePaymentModal()">Cancel</button>
+            <button type="button" class="btn btn-confirm-delete" id="btnConfirmDeletePayment" onclick="confirmDeletePaymentAction()">
+                <i class="fa-solid fa-trash-can"></i> Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+<!--  TOAST NOTIFICATION  -->
+<div class="toast-notify" id="paymentToast">
+    <i class="fa-solid fa-circle-check" style="color: #10b981;"></i>
+    <span id="paymentToastMessage">Action completed successfully</span>
+</div>
+
+<script src="/static/admin/js/search_auto_suggest.js?v=10.0"></script>
+<script src="/static/admin/js/table_markings.js?v=10.0"></script>
+<script src="/static/admin/js/universal_export.js?v=10.0"></script>
+
+<script>
+    let activePaymentIdToDelete = null;
+    let currentPaymentFilter = 'all';
+
+    function getCsrfToken() {
+        const input = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (input && input.value) return input.value;
+        const cookieVal = document.cookie.match('(^|;) ?csrftoken=([^;]*)(;|$)');
+        return cookieVal ? cookieVal[2] : 'TVGVwBxThl6AledfbZWtHIFiw1QEEB6JH6wsw4qb8bsopZCyKKQUjMeFTAWandHm';
+    }
+
+    function applyPaymentFilter(filterKey, btnEl) {
+        currentPaymentFilter = filterKey;
+        document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        filterPaymentTable();
+
+        const url = new URL(window.location);
+        if (filterKey === 'all') {
+            url.searchParams.delete('status');
+        } else {
+            url.searchParams.set('status', filterKey);
+        }
+        window.history.replaceState({}, '', url);
+    }
+
+    function filterPaymentTable() {
+        const query = (document.getElementById('paymentSearchInput')?.value || '').toLowerCase().trim();
+        const rows = document.querySelectorAll('.payment-row-item');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const st = row.getAttribute('data-status');
+            const searchText = row.getAttribute('data-search-text') || '';
+
+            const matchesFilter = (currentPaymentFilter === 'all') || (st === currentPaymentFilter);
+            const matchesSearch = window.AdminAutoSuggest ? AdminAutoSuggest.matchesRow(row, query) : (!query || (row.innerText || '').toLowerCase().includes(query.toLowerCase()));
+
+            if (matchesFilter && matchesSearch) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        const emptyEl = document.getElementById('noPaymentsMatchState');
+        if (emptyEl) {
+            emptyEl.style.display = (visibleCount === 0) ? '' : 'none';
+        }
+    }
+
+    function updatePaymentStatus(id, newStatus) {
+        const formData = new FormData();
+        formData.append('status', newStatus);
+
+        fetch(`/admin/premium-payments/status/${id}/`, {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() },
+            body: formData
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                const badge = document.getElementById(`status-badge-${id}`);
+                const text = document.getElementById(`status-text-${id}`);
+                const row = document.getElementById(`payment-row-${id}`);
+                if (row) row.setAttribute('data-status', res.status);
+                if (badge && text) {
+                    badge.className = `status-badge status-${res.status}`;
+                    text.textContent = res.status_display;
+                }
+                filterPaymentTable();
+                showToast(res.message);
+            }
+        });
+    }
+
+    function openAddPaymentModal() {
+        const modal = document.getElementById('addPaymentModal');
+        if (modal) modal.classList.add('show');
+    }
+
+    function closeAddPaymentModal() {
+        const modal = document.getElementById('addPaymentModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function openDeletePaymentModal(id, tx) {
+        activePaymentIdToDelete = id;
+        document.getElementById('deletePaymentTx').textContent = `#${tx}`;
+        const modal = document.getElementById('deletePaymentModal');
+        if (modal) modal.classList.add('show');
+    }
+
+    function closeDeletePaymentModal() {
+        activePaymentIdToDelete = null;
+        const modal = document.getElementById('deletePaymentModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('paymentToast');
+        const msgEl = document.getElementById('paymentToastMessage');
+        if (!toast || !msgEl) return;
+        msgEl.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function confirmDeletePaymentAction() {
+        if (!activePaymentIdToDelete) return;
+        const btn = document.getElementById('btnConfirmDeletePayment');
+        if (btn) btn.disabled = true;
+
+        fetch(`/admin/premium-payments/delete/${activePaymentIdToDelete}/`, {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() }
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                const row = document.getElementById(`payment-row-${activePaymentIdToDelete}`);
+                if (row) {
+                    row.style.transition = 'all 0.3s';
+                    row.style.opacity = '0';
+                    setTimeout(() => {
+                        row.remove();
+                        filterPaymentTable();
+                    }, 300);
+                }
+                closeDeletePaymentModal();
+                showToast(res.message);
+            } else {
+                alert(res.error || 'Failed to delete payment.');
+            }
+        })
+        .finally(() => { if (btn) btn.disabled = false; });
+    }
+
+    function handleAddPaymentSubmit(e) {
+        e.preventDefault();
+        const form = document.getElementById('addPaymentForm');
+        const formData = new FormData(form);
+        const submitBtn = document.getElementById('btnAddPaymentSubmit');
+        if (submitBtn) submitBtn.disabled = true;
+
+        fetch('/admin/premium-payments/add/', {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() },
+            body: formData
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                closeAddPaymentModal();
+                showToast(res.message);
+                setTimeout(() => window.location.reload(), 800);
+            } else {
+                alert(res.error || 'Failed to record payment.');
+            }
+        })
+        .finally(() => { if (submitBtn) submitBtn.disabled = false; });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialStatus = urlParams.get('status');
+        const initialQ = urlParams.get('q');
+
+        if (initialQ && document.getElementById('paymentSearchInput')) {
+            document.getElementById('paymentSearchInput').value = initialQ;
+        }
+
+        // Initialize Payment Auto-Suggestions
+        if (window.AdminAutoSuggest) {
+            new AdminAutoSuggest({
+                wrapper: '.search-wrapper',
+                input: '#paymentSearchInput',
+                panel: '#paymentSuggestionsPanel',
+                clearBtn: '#paymentSearchClear',
+                rowSelector: '.payment-row-item',
+                itemType: 'payment',
+                placeholder: 'Find transactions, customers, methods...',
+                quickFilters: [
+                    { label: '✅ Completed', value: 'Completed' },
+                    { label: '⏳ Pending', value: 'Pending' },
+                    { label: '❌ Failed', value: 'Failed' },
+                    { label: '↩️ Refunded', value: 'Refunded' }
+                ],
+                onFilter: (query) => {
+                    filterPaymentTable();
+                },
+                extractItem: (row) => {
+                    const txEl = row.querySelector('td:nth-child(2) strong, .tx-id');
+                    const userEl = row.querySelector('td:nth-child(3) strong, .user-name');
+                    const amountEl = row.querySelector('td:nth-child(4) strong, .payment-amount');
+                    const badgeEl = row.querySelector('.status-badge');
+
+                    return {
+                        title: (txEl ? txEl.textContent.trim() : 'Payment') + (amountEl ? ` • ${amountEl.textContent.trim()}` : ''),
+                        sub: (userEl ? userEl.textContent.trim() + ' • ' : '') + (row.getAttribute('data-search-text') || ''),
+                        image: null,
+                        tag: badgeEl ? badgeEl.textContent.trim() : '',
+                        searchText: ((row.getAttribute('data-search-text') || '') + ' ' + (row.innerText || '')).toLowerCase()
+                    };
+                }
+            });
+        }
+
+        // Initialize Markings & Bulk Delete System
+        if (window.AdminMarkings) {
+            new AdminMarkings({
+                entityType: 'payments',
+                entityLabel: 'Payments',
+                tableSelector: 'table',
+                rowSelector: '.payment-row-item',
+                selectAllSelector: '#selectAllCheckbox',
+                checkboxSelector: '.row-select-checkbox'
+            });
+        }
+    });
+</script>
+</body>
+</html>

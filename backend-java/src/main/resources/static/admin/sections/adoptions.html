@@ -1,0 +1,3486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adoption Requests Management | PawHub Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/admin/css/custom_admin.css?v=16.0">
+    <script src="/static/admin/js/admin_navigator.js"></script>
+    <style>
+        :root {
+            --slate-50: #F8FAFC;
+            --slate-100: #F1F5F9;
+            --slate-200: #E2E8F0;
+            --slate-300: #CBD5E1;
+            --slate-400: #94A3B8;
+            --slate-500: #64748B;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1E293B;
+            --slate-900: #0F172A;
+            
+            --primary: #ec4899;
+            --primary-hover: #db2777;
+            --primary-light: #fdf2f8;
+            
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            
+            --warning: #f59e0b;
+            --warning-light: #fffbeb;
+            
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 14px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 12px 28px -4px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--slate-50);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(236, 72, 153, 0.03) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.03) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--slate-800);
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 24px 28px 60px 28px;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .page-wrap {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* ── Header Area ── */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .page-title h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: var(--slate-900);
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-title p {
+            margin: 4px 0 0 0;
+            color: var(--slate-500);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+            color: #ffffff;
+            border: none;
+            padding: 11px 20px;
+            border-radius: var(--radius-md);
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(236, 72, 153, 0.28);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(236, 72, 153, 0.38);
+        }
+
+        /* ── Frosted Glassmorphic Search Bar ── */
+        .search-wrapper {
+            position: relative;
+            display: inline-flex;
+            width: 380px;
+            max-width: 100%;
+            z-index: 100;
+        }
+
+        .search-container {
+            display: inline-flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            height: 48px !important;
+            background: rgba(255, 255, 255, 0.75) !important;
+            backdrop-filter: blur(20px) saturate(190%) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+            border-radius: 9999px !important;
+            box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.02), inset 0 1.5px 1.5px rgba(255, 255, 255, 1) !important;
+            padding: 0 16px 0 18px !important;
+            gap: 12px !important;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-sizing: border-box !important;
+            margin: 0 !important;
+            position: relative !important;
+        }
+
+        .search-container:hover {
+            background: rgba(255, 255, 255, 0.92) !important;
+            border-color: #ffffff !important;
+            box-shadow: 0 14px 34px -4px rgba(0, 0, 0, 0.09), 0 3px 8px rgba(0, 0, 0, 0.03), inset 0 1.5px 1.5px rgba(255, 255, 255, 1) !important;
+        }
+
+        .search-container:focus-within {
+            background: #ffffff !important;
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.16), 0 16px 36px -4px rgba(236, 72, 153, 0.12) !important;
+        }
+
+        .search-icon-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: var(--slate-400) !important;
+            font-size: 1.05rem !important;
+            flex-shrink: 0 !important;
+            line-height: 1 !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .search-container:focus-within .search-icon-wrap {
+            color: var(--primary) !important;
+            transform: scale(1.1) !important;
+        }
+
+        .search-input {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            outline: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            font-size: 0.94rem !important;
+            font-weight: 450 !important;
+            color: var(--slate-800) !important;
+            font-family: inherit !important;
+            box-shadow: none !important;
+            -webkit-appearance: none !important;
+            appearance: none !important;
+        }
+
+        .search-input::placeholder {
+            color: var(--slate-400) !important;
+            font-weight: 350 !important;
+            opacity: 0.95 !important;
+            letter-spacing: -0.01em !important;
+        }
+
+        .search-clear-btn {
+            display: none;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 22px !important;
+            height: 22px !important;
+            border-radius: 50% !important;
+            background: var(--slate-100) !important;
+            border: none !important;
+            color: var(--slate-500) !important;
+            font-size: 0.72rem !important;
+            cursor: pointer !important;
+            transition: all 0.18s ease !important;
+            padding: 0 !important;
+            flex-shrink: 0 !important;
+        }
+
+        .search-clear-btn:hover {
+            background: var(--slate-200) !important;
+            color: var(--slate-800) !important;
+            transform: scale(1.08) !important;
+        }
+
+        .search-kbd-hint {
+            display: inline-flex !important;
+            align-items: center !important;
+            flex-shrink: 0 !important;
+            pointer-events: none !important;
+        }
+
+        .search-kbd-hint kbd {
+            display: inline-block !important;
+            padding: 2px 6px !important;
+            font-size: 0.72rem !important;
+            font-weight: 600 !important;
+            color: var(--slate-400) !important;
+            background: var(--slate-50) !important;
+            border: 1px solid var(--slate-200) !important;
+            border-radius: 6px !important;
+            font-family: inherit !important;
+            line-height: 1.2 !important;
+        }
+
+        /* ── Filter Pills Bar (Instant Client-Side Filtering) ── */
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+
+        .filter-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            background: #ffffff;
+            border: 1.5px solid var(--slate-200);
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--slate-600);
+            cursor: pointer;
+            transition: all 0.18s;
+            white-space: nowrap;
+            box-shadow: var(--shadow-sm);
+            font-family: inherit;
+            user-select: none;
+        }
+
+        .filter-pill:hover {
+            background: var(--slate-100);
+            color: var(--slate-900);
+            border-color: var(--slate-300);
+        }
+
+        .filter-pill.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 3px 10px rgba(236, 72, 153, 0.3);
+        }
+
+        /* ── Table Card ── */
+        .table-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--slate-200);
+            box-shadow: var(--shadow-md);
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            background: var(--slate-50);
+            border-bottom: 1.5px solid var(--slate-200);
+        }
+
+        th {
+            padding: 14px 20px !important;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--slate-500);
+            vertical-align: middle;
+        }
+
+        td {
+            padding: 14px 20px !important;
+            font-size: 0.88rem;
+            border-bottom: 1px solid var(--slate-100);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #fafcff;
+        }
+
+        /* ── Pet Cell ── */
+        .pet-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pet-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .pet-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .pet-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .pet-name {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 0.98rem;
+            color: var(--slate-900);
+            text-decoration: none;
+        }
+
+        .pet-sub {
+            font-size: 0.76rem;
+            color: var(--slate-500);
+        }
+
+        /* ── Requester Cell ── */
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #eff6ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.82rem;
+            flex-shrink: 0;
+            object-fit: cover;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+
+        .user-name { font-weight: 700; font-size: 0.88rem; color: var(--slate-800); }
+        .user-email { font-size: 0.74rem; color: var(--slate-500); }
+
+        /* ── Status Badges ── */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: capitalize;
+        }
+
+        .status-pending { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+        .status-accepted { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+        .status-rejected { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .status-cancelled { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            display: inline-block;
+            animation: pulse-dot-anim 2s infinite;
+        }
+
+        @keyframes pulse-dot-anim {
+            0% { box-shadow: 0 0 0 0px rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0px rgba(16, 185, 129, 0); }
+        }
+
+        /* ── Chips ── */
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: #f1f5f9;
+            color: var(--slate-700);
+        }
+
+        /* ── Quick Action Buttons ── */
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            justify-content: flex-end;
+        }
+
+        .btn-quick-action {
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-quick-accept { background: #ecfdf5; color: #059669; }
+        .btn-quick-accept:hover { background: #10b981; color: #ffffff; }
+
+        .btn-quick-reject { background: #fef2f2; color: #dc2626; }
+        .btn-quick-reject:hover { background: #ef4444; color: #ffffff; }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.18s;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .btn-view { background: #e0f2fe; color: #0284c7; }
+        .btn-view:hover { background: #bae6fd; color: #0369a1; transform: translateY(-2px); }
+
+        .btn-delete { background: #fef2f2; color: #ef4444; }
+        .btn-delete:hover { background: #fee2e2; color: #dc2626; transform: translateY(-2px); }
+
+        /* ── Modals ── */
+        .modal-backdrop {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(15, 23, 42, 0.6) !important;
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999 !important;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+            padding: 16px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.show { opacity: 1; visibility: visible; display: flex !important; }
+
+        .modal-content {
+            background: #ffffff;
+            width: 100%;
+            max-width: 580px;
+            max-height: 90vh;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: scale(0.96) translateY(10px);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-backdrop.show .modal-content { transform: scale(1) translateY(0); }
+
+        .modal-header {
+            padding: 18px 24px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-modal-close {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: #ffffff;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-body {
+            padding: 22px 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row-2 { grid-template-columns: 1fr; }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--slate-600);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 9px 13px;
+            background: #f8fafc;
+            border: 1.5px solid var(--slate-200);
+            border-radius: 9px;
+            font-size: 0.88rem;
+            color: var(--slate-800);
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.15);
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            background: var(--slate-50);
+            border-top: 1px solid var(--slate-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border-radius: 9px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn-cancel { background: var(--slate-100); color: var(--slate-600); }
+        .btn-confirm-delete { background: var(--danger); color: #ffffff; }
+
+        .toast-notify {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 3000;
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .toast-notify.show { opacity: 1; transform: translateY(0); }
+
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--slate-400);
+        }
+    </style>
+</head>
+<body data-export-module="adoptions">
+
+<div class="page-wrap">
+
+    <!--  PAGE HEADER  -->
+    <header class="page-header">
+        <div class="page-title">
+            <h1 style="margin: 0;"><i class="fa-solid fa-hand-holding-heart" style="color: #ec4899;"></i> Adoption Requests</h1>
+            <p>Review prospective adopters, manage screening, and filter adoption requests</p>
+        </div>
+
+        <div class="header-actions">
+            <div class="export-dropdown-wrapper" data-module="adoptions">
+                <button type="button" class="btn-export-dropdown" id="adoptionExportBtn">
+                    <i class="fa-solid fa-file-export"></i> <span>Export Data</span> <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="export-menu">
+                    <div class="export-menu-header"><i class="fa-solid fa-download"></i> Format Options</div>
+                    <button type="button" class="export-menu-item" data-format="pdf">
+                        <div class="export-item-icon pdf"><i class="fa-solid fa-file-pdf"></i></div>
+                        <div class="export-item-info">
+                            <strong>PDF Report (.pdf)</strong>
+                            <small>Formatted print-ready document</small>
+                        </div>
+                    </button>
+                    <button type="button" class="export-menu-item" data-format="excel">
+                        <div class="export-item-icon excel"><i class="fa-solid fa-file-excel"></i></div>
+                        <div class="export-item-info">
+                            <strong>Excel Sheet (.xls)</strong>
+                            <small>Microsoft Excel spreadsheet</small>
+                        </div>
+                    </button>
+                    <button type="button" class="export-menu-item" data-format="csv">
+                        <div class="export-item-icon csv"><i class="fa-solid fa-file-csv"></i></div>
+                        <div class="export-item-info">
+                            <strong>CSV File (.csv)</strong>
+                            <small>Comma-separated dataset</small>
+                        </div>
+                    </button>
+                    <div class="export-menu-divider"></div>
+                    <button type="button" class="export-menu-item" data-format="print">
+                        <div class="export-item-icon print"><i class="fa-solid fa-print"></i></div>
+                        <div class="export-item-info">
+                            <strong>Print / Quick PDF</strong>
+                            <small>Open system print dialog</small>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="openAddAdoptionModal()" class="btn-add">
+                <i class="fa-solid fa-plus"></i> New Request
+            </button>
+
+            <form method="GET" action="/admin/premium-adoptions/" class="search-wrapper" style="margin: 0;">
+                
+                <div class="search-container">
+                    <span class="search-icon-wrap"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input type="text" name="q" id="adoptionSearchInput" value="" class="search-input" placeholder="Find requests, pets, adopters..." autocomplete="off">
+                    
+                    <span class="search-kbd-hint"><kbd>↵</kbd></span>
+                </div>
+                <div class="search-suggestions-panel" id="adoptionSuggestionsPanel"></div>
+            </form>
+        </div>
+    </header>
+
+    <!--  FILTER PILLS (Server-Side Paginated Filtering)  -->
+    <div class="filter-bar" id="adoptionFilterBar">
+        <a href="/admin/premium-adoptions/" class="filter-pill active" data-filter="all">
+            All Requests (3961)
+        </a>
+        <a href="/admin/premium-adoptions/?status=pending" class="filter-pill " data-filter="pending">
+            Pending Review (1815)
+        </a>
+        <a href="/admin/premium-adoptions/?status=accepted" class="filter-pill " data-filter="accepted">
+            Approved (1354)
+        </a>
+        <a href="/admin/premium-adoptions/?status=rejected" class="filter-pill " data-filter="rejected">
+            Rejected (621)
+        </a>
+        <a href="/admin/premium-adoptions/?status=cancelled" class="filter-pill " data-filter="cancelled">
+            Cancelled (171)
+        </a>
+    </div>
+
+    <!--  TABLE CARD  -->
+    <div class="table-card">
+        
+        <table>
+            <thead>
+                <tr>
+                    <th class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" id="selectAllCheckbox" title="Select all adoption requests">
+                        </label>
+                    </th>
+                    <th style="width: 23%;">Pet Requested</th>
+                    <th style="width: 19%;">Prospective Adopter</th>
+                    <th style="width: 14%;">Environment</th>
+                    <th style="width: 13%;">Status</th>
+                    <th style="width: 12%;">Date Submitted</th>
+                    <th style="width: 15%; text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="adoptionsTableBody">
+                
+                <tr id="adoption-row-4576" class="adoption-row-item" data-status="pending" data-search-text="oscar 66 towhid_bhuiyan_5426 towhid.bhuiyan5426@pawhub.bd towhid bhuiyan we recently moved into a spacious apartment with a pet-safe balcony and would be thrilled to adopt. spacious 3-bedroom apartment with secured windows and plenty of natural daylight. british shorthair sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4576">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=350&amp;fit=crop" alt="Oscar 66" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐈
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1100/change/" class="pet-name">
+                                    Oscar 66
+                                </a>
+                                <span class="pet-sub">British Shorthair • 36 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=T+B&amp;background=ec4899&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">T</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Towhid Bhuiyan</span>
+                                <span class="user-email">towhid.bhuiyan5426@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Experienced</span>
+                            <div style="display: flex; gap: 4px;">
+                                <span class="chip" title="Has other pets">🐕 Other pets</span>
+                                <span class="chip" title="Has children">👶 Children</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-4576">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4576">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAdoptionStatus('4576', 'accepted')" title="Accept Request">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAdoptionStatus('4576', 'rejected')" title="Reject Request">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4576/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4576', 'Oscar 66', 'towhid_bhuiyan_5426')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4575" class="adoption-row-item" data-status="pending" data-search-text="cleo 64 zubair_sarkar_5422 zubair.sarkar5422@pawhub.bd zubair sarkar experienced pet owners seeking to adopt and provide a forever caring home. modern flat with dedicated pet bed, play corner, and cat trees installed. persian cat sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4575">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=350&amp;fit=crop" alt="Cleo 64" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐈
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1098/change/" class="pet-name">
+                                    Cleo 64
+                                </a>
+                                <span class="pet-sub">Persian Cat • 15 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=Z+S&amp;background=f97316&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">Z</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Zubair Sarkar</span>
+                                <span class="user-email">zubair.sarkar5422@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> No Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-4575">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4575">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAdoptionStatus('4575', 'accepted')" title="Accept Request">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAdoptionStatus('4575', 'rejected')" title="Reject Request">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4575/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4575', 'Cleo 64', 'zubair_sarkar_5422')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4574" class="adoption-row-item" data-status="rejected" data-search-text="toby 63 taskin_haque_5418 taskin.haque5418@pawhub.bd taskin haque our family has plenty of space and time to offer compassionate care and lifelong companionship. cozy duplex house with calm surroundings and constant family presence. labrador retriever sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4574">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=350&amp;fit=crop" alt="Toby 63" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐕
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1097/change/" class="pet-name">
+                                    Toby 63
+                                </a>
+                                <span class="pet-sub">Labrador Retriever • 4 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=T+H&amp;background=8b5cf6&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">T</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Taskin Haque</span>
+                                <span class="user-email">taskin.haque5418@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Some Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                <span class="chip" title="Has other pets">🐕 Other pets</span>
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-rejected" id="status-badge-4574">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4574">Rejected</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4574/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4574', 'Toby 63', 'taskin_haque_5418')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4573" class="adoption-row-item" data-status="accepted" data-search-text="bruno 62 anik_barua_5414 anik.barua5414@pawhub.bd anik barua we have fallen in love with this adorable pet and would love to welcome them into our loving home! private single-family residence with a large enclosed yard and green play lawn. german shepherd sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4573">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?w=350&amp;fit=crop" alt="Bruno 62" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐕
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1096/change/" class="pet-name">
+                                    Bruno 62
+                                </a>
+                                <span class="pet-sub">German Shepherd • 38 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=A+B&amp;background=6366f1&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">A</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Anik Barua</span>
+                                <span class="user-email">anik.barua5414@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Experienced</span>
+                            <div style="display: flex; gap: 4px;">
+                                
+                                <span class="chip" title="Has children">👶 Children</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-accepted" id="status-badge-4573">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4573">Accepted</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4573/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4573', 'Bruno 62', 'anik_barua_5414')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4572" class="adoption-row-item" data-status="pending" data-search-text="hazel 60 sazzad_islam_5410 sazzad.islam5410@pawhub.bd sazzad islam looking forward to meeting this wonderful companion! we are ready for home visits anytime. spacious 3-bedroom apartment with secured windows and plenty of natural daylight. syrian hamster sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4572">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=350&amp;fit=crop" alt="Hazel 60" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐾
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1094/change/" class="pet-name">
+                                    Hazel 60
+                                </a>
+                                <span class="pet-sub">Syrian Hamster • 56 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=S+I&amp;background=10b981&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Sazzad Islam</span>
+                                <span class="user-email">sazzad.islam5410@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> No Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                <span class="chip" title="Has other pets">🐕 Other pets</span>
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-4572">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4572">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAdoptionStatus('4572', 'accepted')" title="Accept Request">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAdoptionStatus('4572', 'rejected')" title="Reject Request">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4572/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4572', 'Hazel 60', 'sazzad_islam_5410')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4571" class="adoption-row-item" data-status="pending" data-search-text="oreo 59 sajid_dewan_5406 sajid.dewan5406@pawhub.bd sajid dewan we recently moved into a spacious apartment with a pet-safe balcony and would be thrilled to adopt. modern flat with dedicated pet bed, play corner, and cat trees installed. holland lop sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4571">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1518796745738-41048802f99a?w=350&amp;fit=crop" alt="Oreo 59" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐰
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1093/change/" class="pet-name">
+                                    Oreo 59
+                                </a>
+                                <span class="pet-sub">Holland Lop • 44 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=S+D&amp;background=14b8a6&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Sajid Dewan</span>
+                                <span class="user-email">sajid.dewan5406@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Some Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-4571">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4571">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAdoptionStatus('4571', 'accepted')" title="Accept Request">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAdoptionStatus('4571', 'rejected')" title="Reject Request">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4571/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4571', 'Oreo 59', 'sajid_dewan_5406')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4570" class="adoption-row-item" data-status="rejected" data-search-text="rio 58 farhan_sen_5402 farhan.sen5402@pawhub.bd farhan sen experienced pet owners seeking to adopt and provide a forever caring home. cozy duplex house with calm surroundings and constant family presence. budgerigar sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4570">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="/media/pets/asset_bird_2.jpg" alt="Rio 58" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🦜
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1092/change/" class="pet-name">
+                                    Rio 58
+                                </a>
+                                <span class="pet-sub">Budgerigar • 18 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=F+S&amp;background=3b82f6&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">F</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Farhan Sen</span>
+                                <span class="user-email">farhan.sen5402@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Experienced</span>
+                            <div style="display: flex; gap: 4px;">
+                                <span class="chip" title="Has other pets">🐕 Other pets</span>
+                                <span class="chip" title="Has children">👶 Children</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-rejected" id="status-badge-4570">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4570">Rejected</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4570/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4570', 'Rio 58', 'farhan_sen_5402')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4569" class="adoption-row-item" data-status="accepted" data-search-text="oscar 56 sabbir_poddar_5398 sabbir.poddar5398@pawhub.bd sabbir poddar our family has plenty of space and time to offer compassionate care and lifelong companionship. private single-family residence with a large enclosed yard and green play lawn. british shorthair sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4569">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1495360010541-f48722b34f7d?w=350&amp;fit=crop" alt="Oscar 56" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐈
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1090/change/" class="pet-name">
+                                    Oscar 56
+                                </a>
+                                <span class="pet-sub">British Shorthair • 26 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=S+P&amp;background=ec4899&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Sabbir Poddar</span>
+                                <span class="user-email">sabbir.poddar5398@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> No Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-accepted" id="status-badge-4569">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4569">Accepted</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4569/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4569', 'Oscar 56', 'sabbir_poddar_5398')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4568" class="adoption-row-item" data-status="pending" data-search-text="simba 55 ashik_mollah_5394 ashik.mollah5394@pawhub.bd ashik mollah we have fallen in love with this adorable pet and would love to welcome them into our loving home! spacious 3-bedroom apartment with secured windows and plenty of natural daylight. siamese cat sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4568">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=350&amp;fit=crop" alt="Simba 55" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐈
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1089/change/" class="pet-name">
+                                    Simba 55
+                                </a>
+                                <span class="pet-sub">Siamese Cat • 12 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=A+M&amp;background=f97316&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">A</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Ashik Mollah</span>
+                                <span class="user-email">ashik.mollah5394@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Some Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                <span class="chip" title="Has other pets">🐕 Other pets</span>
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-4568">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4568">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAdoptionStatus('4568', 'accepted')" title="Accept Request">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAdoptionStatus('4568', 'rejected')" title="Reject Request">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4568/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4568', 'Simba 55', 'ashik_mollah_5394')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4567" class="adoption-row-item" data-status="pending" data-search-text="snowy 54 nazia_sultana_5390 nazia.sultana5390@pawhub.bd nazia sultana looking forward to meeting this wonderful companion! we are ready for home visits anytime. modern flat with dedicated pet bed, play corner, and cat trees installed. persian cat sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4567">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=350&amp;fit=crop" alt="Snowy 54" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐈
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1088/change/" class="pet-name">
+                                    Snowy 54
+                                </a>
+                                <span class="pet-sub">Persian Cat • 47 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=N+S&amp;background=8b5cf6&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">N</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Nazia Sultana</span>
+                                <span class="user-email">nazia.sultana5390@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Experienced</span>
+                            <div style="display: flex; gap: 4px;">
+                                
+                                <span class="chip" title="Has children">👶 Children</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-4567">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4567">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAdoptionStatus('4567', 'accepted')" title="Accept Request">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAdoptionStatus('4567', 'rejected')" title="Reject Request">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4567/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4567', 'Snowy 54', 'nazia_sultana_5390')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4566" class="adoption-row-item" data-status="rejected" data-search-text="thor 52 aditi_biswas_5386 aditi.biswas5386@pawhub.bd aditi biswas we recently moved into a spacious apartment with a pet-safe balcony and would be thrilled to adopt. cozy duplex house with calm surroundings and constant family presence. german shepherd sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4566">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=350&amp;fit=crop" alt="Thor 52" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐕
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1086/change/" class="pet-name">
+                                    Thor 52
+                                </a>
+                                <span class="pet-sub">German Shepherd • 15 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=A+B&amp;background=6366f1&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">A</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Aditi Biswas</span>
+                                <span class="user-email">aditi.biswas5386@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> No Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                <span class="chip" title="Has other pets">🐕 Other pets</span>
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-rejected" id="status-badge-4566">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4566">Rejected</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4566/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4566', 'Thor 52', 'aditi_biswas_5386')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4565" class="adoption-row-item" data-status="accepted" data-search-text="goldie 51 promi_khan_5382 promi.khan5382@pawhub.bd promi khan experienced pet owners seeking to adopt and provide a forever caring home. private single-family residence with a large enclosed yard and green play lawn. golden retriever sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4565">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=350&amp;fit=crop" alt="Goldie 51" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐕
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1085/change/" class="pet-name">
+                                    Goldie 51
+                                </a>
+                                <span class="pet-sub">Golden Retriever • 37 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=P+K&amp;background=10b981&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">P</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Promi Khan</span>
+                                <span class="user-email">promi.khan5382@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Some Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-accepted" id="status-badge-4565">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4565">Accepted</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4565/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4565', 'Goldie 51', 'promi_khan_5382')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4564" class="adoption-row-item" data-status="pending" data-search-text="nibbles 50 marufa_majumder_5378 marufa.majumder5378@pawhub.bd marufa majumder our family has plenty of space and time to offer compassionate care and lifelong companionship. spacious 3-bedroom apartment with secured windows and plenty of natural daylight. syrian hamster sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4564">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=350&amp;fit=crop" alt="Nibbles 50" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐾
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1084/change/" class="pet-name">
+                                    Nibbles 50
+                                </a>
+                                <span class="pet-sub">Syrian Hamster • 31 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=M+M&amp;background=14b8a6&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">M</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Marufa Majumder</span>
+                                <span class="user-email">marufa.majumder5378@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Experienced</span>
+                            <div style="display: flex; gap: 4px;">
+                                <span class="chip" title="Has other pets">🐕 Other pets</span>
+                                <span class="chip" title="Has children">👶 Children</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-4564">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4564">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAdoptionStatus('4564', 'accepted')" title="Accept Request">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAdoptionStatus('4564', 'rejected')" title="Reject Request">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4564/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4564', 'Nibbles 50', 'marufa_majumder_5378')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4563" class="adoption-row-item" data-status="pending" data-search-text="sky 48 sharmin_das_5374 sharmin.das5374@pawhub.bd sharmin das we have fallen in love with this adorable pet and would love to welcome them into our loving home! modern flat with dedicated pet bed, play corner, and cat trees installed. budgerigar sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4563">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=350&amp;fit=crop" alt="Sky 48" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🦜
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1082/change/" class="pet-name">
+                                    Sky 48
+                                </a>
+                                <span class="pet-sub">Budgerigar • 25 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=S+D&amp;background=3b82f6&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Sharmin Das</span>
+                                <span class="user-email">sharmin.das5374@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> No Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-4563">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4563">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAdoptionStatus('4563', 'accepted')" title="Accept Request">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAdoptionStatus('4563', 'rejected')" title="Reject Request">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4563/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4563', 'Sky 48', 'sharmin_das_5374')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4562" class="adoption-row-item" data-status="rejected" data-search-text="mango 47 lamia_shaha_5370 lamia.shaha5370@pawhub.bd lamia shaha looking forward to meeting this wonderful companion! we are ready for home visits anytime. cozy duplex house with calm surroundings and constant family presence. cockatiel sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4562">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=350&amp;fit=crop" alt="Mango 47" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🦜
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1081/change/" class="pet-name">
+                                    Mango 47
+                                </a>
+                                <span class="pet-sub">Cockatiel • 12 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=L+S&amp;background=ec4899&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">L</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Lamia Shaha</span>
+                                <span class="user-email">lamia.shaha5370@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Some Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                <span class="chip" title="Has other pets">🐕 Other pets</span>
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-rejected" id="status-badge-4562">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4562">Rejected</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4562/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4562', 'Mango 47', 'lamia_shaha_5370')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4561" class="adoption-row-item" data-status="accepted" data-search-text="shadow 46 mim_sikder_5366 mim.sikder5366@pawhub.bd mim sikder we recently moved into a spacious apartment with a pet-safe balcony and would be thrilled to adopt. private single-family residence with a large enclosed yard and green play lawn. british shorthair sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4561">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=350&amp;fit=crop" alt="Shadow 46" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐈
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1080/change/" class="pet-name">
+                                    Shadow 46
+                                </a>
+                                <span class="pet-sub">British Shorthair • 16 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=M+S&amp;background=f97316&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">M</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Mim Sikder</span>
+                                <span class="user-email">mim.sikder5366@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Experienced</span>
+                            <div style="display: flex; gap: 4px;">
+                                
+                                <span class="chip" title="Has children">👶 Children</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-accepted" id="status-badge-4561">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4561">Accepted</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4561/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4561', 'Shadow 46', 'mim_sikder_5366')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4560" class="adoption-row-item" data-status="pending" data-search-text="bella 44 tasnim_jahan_5362 tasnim.jahan5362@pawhub.bd tasnim jahan experienced pet owners seeking to adopt and provide a forever caring home. spacious 3-bedroom apartment with secured windows and plenty of natural daylight. persian cat sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4560">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=350&amp;fit=crop" alt="Bella 44" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐈
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1078/change/" class="pet-name">
+                                    Bella 44
+                                </a>
+                                <span class="pet-sub">Persian Cat • 33 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=T+J&amp;background=8b5cf6&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">T</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Tasnim Jahan</span>
+                                <span class="user-email">tasnim.jahan5362@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> No Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                <span class="chip" title="Has other pets">🐕 Other pets</span>
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-4560">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4560">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAdoptionStatus('4560', 'accepted')" title="Accept Request">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAdoptionStatus('4560', 'rejected')" title="Reject Request">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4560/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4560', 'Bella 44', 'tasnim_jahan_5362')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4559" class="adoption-row-item" data-status="pending" data-search-text="charlie 43 nasir_dutta_5358 nasir.dutta5358@pawhub.bd nasir dutta our family has plenty of space and time to offer compassionate care and lifelong companionship. modern flat with dedicated pet bed, play corner, and cat trees installed. labrador retriever sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4559">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=350&amp;fit=crop" alt="Charlie 43" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐕
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1077/change/" class="pet-name">
+                                    Charlie 43
+                                </a>
+                                <span class="pet-sub">Labrador Retriever • 52 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=N+D&amp;background=6366f1&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">N</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Nasir Dutta</span>
+                                <span class="user-email">nasir.dutta5358@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Some Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-4559">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4559">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAdoptionStatus('4559', 'accepted')" title="Accept Request">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAdoptionStatus('4559', 'rejected')" title="Reject Request">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4559/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4559', 'Charlie 43', 'nasir_dutta_5358')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4558" class="adoption-row-item" data-status="rejected" data-search-text="thor 42 towhid_hasan_5354 towhid.hasan5354@pawhub.bd towhid hasan we have fallen in love with this adorable pet and would love to welcome them into our loving home! cozy duplex house with calm surroundings and constant family presence. german shepherd sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4558">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=350&amp;fit=crop" alt="Thor 42" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐕
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1076/change/" class="pet-name">
+                                    Thor 42
+                                </a>
+                                <span class="pet-sub">German Shepherd • 41 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=T+H&amp;background=10b981&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">T</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Towhid Hasan</span>
+                                <span class="user-email">towhid.hasan5354@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Experienced</span>
+                            <div style="display: flex; gap: 4px;">
+                                <span class="chip" title="Has other pets">🐕 Other pets</span>
+                                <span class="chip" title="Has children">👶 Children</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-rejected" id="status-badge-4558">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4558">Rejected</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4558/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4558', 'Thor 42', 'towhid_hasan_5354')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4557" class="adoption-row-item" data-status="accepted" data-search-text="nibbles 40 zubair_howlader_5350 zubair.howlader5350@pawhub.bd zubair howlader looking forward to meeting this wonderful companion! we are ready for home visits anytime. private single-family residence with a large enclosed yard and green play lawn. syrian hamster sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4557">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=350&amp;fit=crop" alt="Nibbles 40" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐾
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1074/change/" class="pet-name">
+                                    Nibbles 40
+                                </a>
+                                <span class="pet-sub">Syrian Hamster • 17 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=Z+H&amp;background=14b8a6&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">Z</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Zubair Howlader</span>
+                                <span class="user-email">zubair.howlader5350@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> No Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-accepted" id="status-badge-4557">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4557">Accepted</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4557/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4557', 'Nibbles 40', 'zubair_howlader_5350')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4556" class="adoption-row-item" data-status="pending" data-search-text="fluffy 39 taskin_bhowmik_5346 taskin.bhowmik5346@pawhub.bd taskin bhowmik we recently moved into a spacious apartment with a pet-safe balcony and would be thrilled to adopt. spacious 3-bedroom apartment with secured windows and plenty of natural daylight. holland lop sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4556">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1518796745738-41048802f99a?w=350&amp;fit=crop" alt="Fluffy 39" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐰
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1073/change/" class="pet-name">
+                                    Fluffy 39
+                                </a>
+                                <span class="pet-sub">Holland Lop • 35 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=T+B&amp;background=3b82f6&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">T</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Taskin Bhowmik</span>
+                                <span class="user-email">taskin.bhowmik5346@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Some Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                <span class="chip" title="Has other pets">🐕 Other pets</span>
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-4556">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4556">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAdoptionStatus('4556', 'accepted')" title="Accept Request">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAdoptionStatus('4556', 'rejected')" title="Reject Request">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4556/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4556', 'Fluffy 39', 'taskin_bhowmik_5346')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4555" class="adoption-row-item" data-status="pending" data-search-text="rio 38 anik_nath_5342 anik.nath5342@pawhub.bd anik nath experienced pet owners seeking to adopt and provide a forever caring home. modern flat with dedicated pet bed, play corner, and cat trees installed. budgerigar sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4555">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=350&amp;fit=crop" alt="Rio 38" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🦜
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1072/change/" class="pet-name">
+                                    Rio 38
+                                </a>
+                                <span class="pet-sub">Budgerigar • 56 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=A+N&amp;background=ec4899&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">A</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Anik Nath</span>
+                                <span class="user-email">anik.nath5342@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Experienced</span>
+                            <div style="display: flex; gap: 4px;">
+                                
+                                <span class="chip" title="Has children">👶 Children</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-4555">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4555">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAdoptionStatus('4555', 'accepted')" title="Accept Request">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAdoptionStatus('4555', 'rejected')" title="Reject Request">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4555/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4555', 'Rio 38', 'anik_nath_5342')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4554" class="adoption-row-item" data-status="rejected" data-search-text="smokey 36 sazzad_ali_5338 sazzad.ali5338@pawhub.bd sazzad ali our family has plenty of space and time to offer compassionate care and lifelong companionship. cozy duplex house with calm surroundings and constant family presence. british shorthair sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4554">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=350&amp;fit=crop" alt="Smokey 36" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐈
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1070/change/" class="pet-name">
+                                    Smokey 36
+                                </a>
+                                <span class="pet-sub">British Shorthair • 44 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=S+A&amp;background=f97316&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Sazzad Ali</span>
+                                <span class="user-email">sazzad.ali5338@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> No Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                <span class="chip" title="Has other pets">🐕 Other pets</span>
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-rejected" id="status-badge-4554">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4554">Rejected</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4554/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4554', 'Smokey 36', 'sazzad_ali_5338')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4552" class="adoption-row-item" data-status="pending" data-search-text="mimi 34 farhan_chakraborty_5330 farhan.chakraborty5330@pawhub.bd farhan chakraborty looking forward to meeting this wonderful companion! we are ready for home visits anytime. spacious 3-bedroom apartment with secured windows and plenty of natural daylight. persian cat sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4552">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=350&amp;fit=crop" alt="Mimi 34" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐈
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1068/change/" class="pet-name">
+                                    Mimi 34
+                                </a>
+                                <span class="pet-sub">Persian Cat • 36 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=F+C&amp;background=6366f1&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">F</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Farhan Chakraborty</span>
+                                <span class="user-email">farhan.chakraborty5330@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> Experienced</span>
+                            <div style="display: flex; gap: 4px;">
+                                <span class="chip" title="Has other pets">🐕 Other pets</span>
+                                <span class="chip" title="Has children">👶 Children</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-4552">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4552">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAdoptionStatus('4552', 'accepted')" title="Accept Request">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAdoptionStatus('4552', 'rejected')" title="Reject Request">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4552/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4552', 'Mimi 34', 'farhan_chakraborty_5330')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="adoption-row-4551" class="adoption-row-item" data-status="pending" data-search-text="bruno 32 sabbir_rahman_5326 sabbir.rahman5326@pawhub.bd sabbir rahman we recently moved into a spacious apartment with a pet-safe balcony and would be thrilled to adopt. modern flat with dedicated pet bed, play corner, and cat trees installed. german shepherd sep 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4551">
+                        </label>
+                    </td>
+                    <!-- Pet Cell -->
+                    <td>
+                        <div class="pet-cell">
+                            <div class="pet-avatar">
+                                
+                                    <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=350&amp;fit=crop" alt="Bruno 32" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;">
+                                        🐕
+                                        
+                                    </span>
+                                
+                            </div>
+                            <div class="pet-details">
+                                <a href="/admin/pets/pet/1066/change/" class="pet-name">
+                                    Bruno 32
+                                </a>
+                                <span class="pet-sub">German Shepherd • 58 mos</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Requester Cell -->
+                    <td>
+                        <div class="user-cell">
+                            
+                                <img src="https://ui-avatars.com/api/?name=S+R&amp;background=10b981&amp;color=fff" alt="" class="user-avatar" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column; min-width: 0;">
+                                <span class="user-name">Sabbir Rahman</span>
+                                <span class="user-email">sabbir.rahman5326@pawhub.bd</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Environment & Experience -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="chip"><i class="fa-solid fa-graduation-cap"></i> No Experience</span>
+                            <div style="display: flex; gap: 4px;">
+                                
+                                
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        <span class="status-badge status-pending" id="status-badge-4551">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-4551">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.84rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            
+                            <button type="button" class="btn-quick-action btn-quick-accept" onclick="updateAdoptionStatus('4551', 'accepted')" title="Accept Request">
+                                <i class="fa-solid fa-check"></i> Accept
+                            </button>
+                            <button type="button" class="btn-quick-action btn-quick-reject" onclick="updateAdoptionStatus('4551', 'rejected')" title="Reject Request">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            
+                            
+                            <a href="/admin/adoptions/adoptionrequest/4551/change/" class="action-btn btn-view" title="View / Edit Request">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteAdoptionModal('4551', 'Bruno 32', 'sabbir_rahman_5326')" title="Delete Request">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+            </tbody>
+        </table>
+        
+<div class="pagination-bar" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid rgba(148, 163, 184, 0.2); background: rgba(15, 23, 42, 0.03); border-radius: 0 0 16px 16px; margin-top: 4px; flex-wrap: wrap; gap: 12px;">
+    <div style="font-size: 0.88rem; color: #64748b; font-weight: 500;">
+        Showing <strong style="color: #0f172a;">1</strong> to <strong style="color: #0f172a;">25</strong> of <strong style="color: #3b82f6;">3961</strong> entries
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px;">
+        
+            <span style="padding: 6px 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #94a3b8; font-size: 0.85rem; font-weight: 600; cursor: not-allowed; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fa-solid fa-chevron-left"></i> Prev
+            </span>
+        
+
+        <span style="padding: 6px 14px; border-radius: 8px; background: #3b82f6; color: #ffffff; font-size: 0.85rem; font-weight: 700; box-shadow: 0 2px 6px rgba(59,130,246,0.3);">
+            1 / 159
+        </span>
+
+        
+            <a href="/admin/premium-adoptions/?page=2" class="page-nav-btn" style="padding: 6px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;">
+                Next <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            <a href="/admin/premium-adoptions/?page=159" class="page-nav-btn" style="padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.82rem; font-weight: 600; transition: all 0.2s;" title="Last Page">
+                <i class="fa-solid fa-angles-right"></i>
+            </a>
+        
+    </div>
+</div>
+
+
+        <div id="noAdoptionsMatchState" class="empty-state" style="display: none;">
+            <i class="fa-solid fa-hand-holding-heart" style="font-size: 2.8rem; opacity: 0.3; margin-bottom: 12px;"></i>
+            <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.2rem; color: var(--slate-800); margin-bottom: 6px;">No Matching Requests Found</h3>
+            <p style="font-size: 0.88rem;">No adoption requests match your selected status filter or search term.</p>
+        </div>
+        
+    </div>
+
+</div>
+
+<!--  ADD ADOPTION MODAL  -->
+<div class="modal-backdrop" id="addAdoptionModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-hand-holding-heart"></i> Create Adoption Request</h3>
+            <button type="button" class="btn-modal-close" onclick="closeAddAdoptionModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <form id="addAdoptionForm" onsubmit="handleAddAdoptionSubmit(event)">
+            <input type="hidden" name="csrfmiddlewaretoken" value="f8xKZ80PFM8eq8DpE1HUrm1awVkSpxSh3jnhZBT7wCu2uT2IdMBl3qAxTuqo89tU">
+            <div class="modal-body">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>Pet for Adoption *</label>
+                        <select name="pet" class="form-control" required>
+                            
+                            <option value="27">Adoption Pet (Dog - )</option>
+                            
+                            <option value="768">Apollo E (Dog - Chow Chow)</option>
+                            
+                            <option value="120">Apollo G (Fish - Koi Carp)</option>
+                            
+                            <option value="747">Apollo J (Dog - German Shepherd)</option>
+                            
+                            <option value="878">Apollo K (Cat - Bengal Cat)</option>
+                            
+                            <option value="359">Apollo L (Dog - Desi Local Hound)</option>
+                            
+                            <option value="151">Apollo L (Dog - Doberman)</option>
+                            
+                            <option value="366">Apollo S (Dog - Border Collie)</option>
+                            
+                            <option value="392">Apollo S (Cat - Scottish Fold)</option>
+                            
+                            <option value="421">Apollo V (Fish - Koi Carp)</option>
+                            
+                            <option value="527">Apollo X (Reptile - Corn Snake)</option>
+                            
+                            <option value="351">Archie D (Dog - German Shepherd)</option>
+                            
+                            <option value="1007">Archie J (Bird - Sun Conure)</option>
+                            
+                            <option value="983">Archie L (Cat - Persian Cat)</option>
+                            
+                            <option value="363">Archie P (Dog - French Bulldog)</option>
+                            
+                            <option value="885">Archie R (Cat - British Shorthair)</option>
+                            
+                            <option value="241">Archie X (Dog - Golden Retriever)</option>
+                            
+                            <option value="1045">Bailey 11 (Dog - Golden Retriever)</option>
+                            
+                            <option value="1165">Bailey 131 (Dog - Golden Retriever)</option>
+                            
+                            <option value="1065">Bailey 31 (Dog - Golden Retriever)</option>
+                            
+                            <option value="1105">Bailey 71 (Dog - Golden Retriever)</option>
+                            
+                            <option value="1005">Bailey H (Bird - Indian Ringneck)</option>
+                            
+                            <option value="592">Bailey K (Cat - Maine Coon)</option>
+                            
+                            <option value="490">Bailey M (Cat - Maine Coon)</option>
+                            
+                            <option value="257">Bailey N (Dog - Shih Tzu)</option>
+                            
+                            <option value="519">Bailey P (Fish - Fancy Guppy)</option>
+                            
+                            <option value="266">Bailey W (Dog - Doberman)</option>
+                            
+                            <option value="501">Bailey X (Bird - Cockatiel)</option>
+                            
+                            <option value="63">Bandit (Dog - Cocker Spaniel)</option>
+                            
+                            <option value="618">Bandit K (Rabbit - Harlequin Rabbit)</option>
+                            
+                            <option value="384">Bandit K (Cat - Maine Coon)</option>
+                            
+                            <option value="205">Bandit N (Bird - Cockatiel)</option>
+                            
+                            <option value="754">Bandit Q (Dog - Siberian Husky)</option>
+                            
+                            <option value="236">Bandit S (Dog - Chow Chow)</option>
+                            
+                            <option value="341">Bandit T (Dog - Siberian Husky)</option>
+                            
+                            <option value="291">Bandit V (Cat - Russian Blue)</option>
+                            
+                            <option value="164">Bandit Y (Dog - Pomeranian)</option>
+                            
+                            <option value="68">Beau (Dog - Labrador Retriever)</option>
+                            
+                            <option value="87">Beau (Cat - Ragdoll)</option>
+                            
+                            <option value="105">Beau (Bird - Macaw)</option>
+                            
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Requester / Adopter Account *</label>
+                        <select name="requester" class="form-control" required>
+                            
+                            <option value="9">Ashik (u1@gmail.com)</option>
+                            
+                            <option value="22">CatCorner (cat-shop@example.com)</option>
+                            
+                            <option value="14">Redoy (ashikhasanhredoy@gmail.com)</option>
+                            
+                            <option value="23">TopDogShop (dog-supplies@example.com)</option>
+                            
+                            <option value="9427">aditi_akter_10426 (aditi.akter10426@pawhub.bd)</option>
+                            
+                            <option value="10363">aditi_akter_11362 (aditi.akter11362@pawhub.bd)</option>
+                            
+                            <option value="1939">aditi_akter_2938 (aditi.akter2938@pawhub.bd)</option>
+                            
+                            <option value="2875">aditi_akter_3874 (aditi.akter3874@pawhub.bd)</option>
+                            
+                            <option value="3811">aditi_akter_4810 (aditi.akter4810@pawhub.bd)</option>
+                            
+                            <option value="4747">aditi_akter_5746 (aditi.akter5746@pawhub.bd)</option>
+                            
+                            <option value="5683">aditi_akter_6682 (aditi.akter6682@pawhub.bd)</option>
+                            
+                            <option value="6619">aditi_akter_7618 (aditi.akter7618@pawhub.bd)</option>
+                            
+                            <option value="7555">aditi_akter_8554 (aditi.akter8554@pawhub.bd)</option>
+                            
+                            <option value="8491">aditi_akter_9490 (aditi.akter9490@pawhub.bd)</option>
+                            
+                            <option value="9643">aditi_ali_10642 (aditi.ali10642@pawhub.bd)</option>
+                            
+                            <option value="10579">aditi_ali_11578 (aditi.ali11578@pawhub.bd)</option>
+                            
+                            <option value="2155">aditi_ali_3154 (aditi.ali3154@pawhub.bd)</option>
+                            
+                            <option value="3091">aditi_ali_4090 (aditi.ali4090@pawhub.bd)</option>
+                            
+                            <option value="4027">aditi_ali_5026 (aditi.ali5026@pawhub.bd)</option>
+                            
+                            <option value="4963">aditi_ali_5962 (aditi.ali5962@pawhub.bd)</option>
+                            
+                            <option value="5899">aditi_ali_6898 (aditi.ali6898@pawhub.bd)</option>
+                            
+                            <option value="6835">aditi_ali_7834 (aditi.ali7834@pawhub.bd)</option>
+                            
+                            <option value="7771">aditi_ali_8770 (aditi.ali8770@pawhub.bd)</option>
+                            
+                            <option value="8707">aditi_ali_9706 (aditi.ali9706@pawhub.bd)</option>
+                            
+                            <option value="9139">aditi_banik_10138 (aditi.banik10138@pawhub.bd)</option>
+                            
+                            <option value="10075">aditi_banik_11074 (aditi.banik11074@pawhub.bd)</option>
+                            
+                            <option value="11011">aditi_banik_12010 (aditi.banik12010@pawhub.bd)</option>
+                            
+                            <option value="1651">aditi_banik_2650 (aditi.banik2650@pawhub.bd)</option>
+                            
+                            <option value="2587">aditi_banik_3586 (aditi.banik3586@pawhub.bd)</option>
+                            
+                            <option value="3523">aditi_banik_4522 (aditi.banik4522@pawhub.bd)</option>
+                            
+                            <option value="4459">aditi_banik_5458 (aditi.banik5458@pawhub.bd)</option>
+                            
+                            <option value="5395">aditi_banik_6394 (aditi.banik6394@pawhub.bd)</option>
+                            
+                            <option value="6331">aditi_banik_7330 (aditi.banik7330@pawhub.bd)</option>
+                            
+                            <option value="7267">aditi_banik_8266 (aditi.banik8266@pawhub.bd)</option>
+                            
+                            <option value="8203">aditi_banik_9202 (aditi.banik9202@pawhub.bd)</option>
+                            
+                            <option value="9931">aditi_bhattacharjee_10930 (aditi.bhattacharjee10930@pawhub.bd)</option>
+                            
+                            <option value="10867">aditi_bhattacharjee_11866 (aditi.bhattacharjee11866@pawhub.bd)</option>
+                            
+                            <option value="1507">aditi_bhattacharjee_2506 (aditi.bhattacharjee2506@pawhub.bd)</option>
+                            
+                            <option value="2443">aditi_bhattacharjee_3442 (aditi.bhattacharjee3442@pawhub.bd)</option>
+                            
+                            <option value="3379">aditi_bhattacharjee_4378 (aditi.bhattacharjee4378@pawhub.bd)</option>
+                            
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select name="status" class="form-control">
+                            
+                            <option value="pending">Pending</option>
+                            
+                            <option value="accepted">Accepted</option>
+                            
+                            <option value="rejected">Rejected</option>
+                            
+                            <option value="cancelled">Cancelled</option>
+                            
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Pet Experience Level</label>
+                        <select name="experience_level" class="form-control">
+                            <option value="experienced">Experienced Pet Owner</option>
+                            <option value="some" selected>Some Experience</option>
+                            <option value="none">First-time Pet Owner</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Household Environment</label>
+                    <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                        <label style="display: flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 600; cursor: pointer;">
+                            <input type="checkbox" name="has_other_pets" style="accent-color: #ec4899; width: 16px; height: 16px;"> Has other pets
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 600; cursor: pointer;">
+                            <input type="checkbox" name="has_children" style="accent-color: #ec4899; width: 16px; height: 16px;"> Has children at home
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Message / Note</label>
+                    <textarea name="message" class="form-control" rows="3" placeholder="Why would this applicant be a good match for the pet?"></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" onclick="closeAddAdoptionModal()">Cancel</button>
+                <button type="submit" class="btn btn-add" id="btnAddAdoptionSubmit">
+                    <i class="fa-solid fa-check"></i> Register Request
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!--  DELETE CONFIRMATION MODAL  -->
+<div class="modal-backdrop" id="deleteAdoptionModal">
+    <div class="modal-content" style="max-width: 420px; text-align: center; padding: 30px;">
+        <div style="width: 56px; height: 56px; background: #fee2e2; color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 16px;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--slate-900); margin-bottom: 8px;">Delete Adoption Request</h3>
+        <p style="color: var(--slate-500); font-size: 0.88rem; margin-bottom: 22px;">
+            Delete adoption request for <strong id="deletePetName">Pet</strong> by <strong id="deleteUserName">User</strong>?
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <button type="button" class="btn btn-cancel" onclick="closeDeleteAdoptionModal()">Cancel</button>
+            <button type="button" class="btn btn-confirm-delete" id="btnConfirmDeleteAdoption" onclick="confirmDeleteAdoptionAction()">
+                <i class="fa-solid fa-trash-can"></i> Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+<!--  TOAST NOTIFICATION  -->
+<div class="toast-notify" id="adoptionToast">
+    <i class="fa-solid fa-circle-check" style="color: #10b981;"></i>
+    <span id="adoptionToastMessage">Action completed successfully</span>
+</div>
+
+<script src="/static/admin/js/search_auto_suggest.js?v=10.0"></script>
+<script src="/static/admin/js/table_markings.js?v=10.0"></script>
+<script src="/static/admin/js/universal_export.js?v=10.0"></script>
+
+<script>
+    let activeAdoptionIdToDelete = null;
+    let currentAdoptionFilter = 'all';
+
+    function getCsrfToken() {
+        const input = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (input && input.value) return input.value;
+        const cookieVal = document.cookie.match('(^|;) ?csrftoken=([^;]*)(;|$)');
+        return cookieVal ? cookieVal[2] : 'f8xKZ80PFM8eq8DpE1HUrm1awVkSpxSh3jnhZBT7wCu2uT2IdMBl3qAxTuqo89tU';
+    }
+
+    function applyAdoptionFilter(status, btnEl) {
+        currentAdoptionFilter = status;
+        document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        filterAdoptionTable();
+
+        // Update URL query string seamlessly without reloading
+        const url = new URL(window.location);
+        if (status === 'all') {
+            url.searchParams.delete('status');
+        } else {
+            url.searchParams.set('status', status);
+        }
+        window.history.replaceState({}, '', url);
+    }
+
+    function filterAdoptionTable() {
+        const query = (document.getElementById('adoptionSearchInput')?.value || '').toLowerCase().trim();
+        const rows = document.querySelectorAll('.adoption-row-item');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const rowStatus = row.getAttribute('data-status');
+            const searchText = row.getAttribute('data-search-text') || '';
+            const rowText = (row.innerText || '').toLowerCase();
+
+            const matchesFilter = (currentAdoptionFilter === 'all') || (rowStatus === currentAdoptionFilter);
+            const matchesSearch = window.AdminAutoSuggest ? AdminAutoSuggest.matchesRow(row, query) : (!query || (row.innerText || '').toLowerCase().includes(query.toLowerCase()));
+
+            if (matchesFilter && matchesSearch) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        const emptyEl = document.getElementById('noAdoptionsMatchState');
+        if (emptyEl) {
+            emptyEl.style.display = (visibleCount === 0) ? '' : 'none';
+        }
+    }
+
+    function openAddAdoptionModal() {
+        const modal = document.getElementById('addAdoptionModal');
+        if (modal) modal.classList.add('show');
+    }
+
+    function closeAddAdoptionModal() {
+        const modal = document.getElementById('addAdoptionModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function openDeleteAdoptionModal(id, petName, userName) {
+        activeAdoptionIdToDelete = id;
+        document.getElementById('deletePetName').textContent = petName;
+        document.getElementById('deleteUserName').textContent = userName;
+        const modal = document.getElementById('deleteAdoptionModal');
+        if (modal) modal.classList.add('show');
+    }
+
+    function closeDeleteAdoptionModal() {
+        activeAdoptionIdToDelete = null;
+        const modal = document.getElementById('deleteAdoptionModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('adoptionToast');
+        const msgEl = document.getElementById('adoptionToastMessage');
+        if (!toast || !msgEl) return;
+        msgEl.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function updateAdoptionStatus(id, newStatus) {
+        const formData = new FormData();
+        formData.append('status', newStatus);
+
+        fetch(`/admin/premium-adoptions/status/${id}/`, {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() },
+            body: formData
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                const badge = document.getElementById(`status-badge-${id}`);
+                const text = document.getElementById(`status-text-${id}`);
+                const row = document.getElementById(`adoption-row-${id}`);
+                if (row) {
+                    row.setAttribute('data-status', res.status);
+                }
+                if (badge && text) {
+                    badge.className = `status-badge status-${res.status}`;
+                    text.textContent = res.status_display;
+                }
+                filterAdoptionTable();
+                showToast(res.message);
+            } else {
+                alert(res.error || 'Failed to update status.');
+            }
+        })
+        .catch(err => console.error(err));
+    }
+
+    function confirmDeleteAdoptionAction() {
+        if (!activeAdoptionIdToDelete) return;
+        const btn = document.getElementById('btnConfirmDeleteAdoption');
+        if (btn) btn.disabled = true;
+
+        fetch(`/admin/premium-adoptions/delete/${activeAdoptionIdToDelete}/`, {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() }
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                const row = document.getElementById(`adoption-row-${activeAdoptionIdToDelete}`);
+                if (row) {
+                    row.style.transition = 'all 0.3s';
+                    row.style.opacity = '0';
+                    setTimeout(() => {
+                        row.remove();
+                        filterAdoptionTable();
+                    }, 300);
+                }
+                closeDeleteAdoptionModal();
+                showToast(res.message);
+                if (typeof window.notifyAdminMutation === 'function') {
+                    window.notifyAdminMutation('adoption_delete');
+                }
+            } else {
+                alert(res.error || 'Failed to delete request.');
+            }
+        })
+        .catch(err => console.error(err))
+        .finally(() => { if (btn) btn.disabled = false; });
+    }
+
+    function handleAddAdoptionSubmit(e) {
+        e.preventDefault();
+        const form = document.getElementById('addAdoptionForm');
+        const formData = new FormData(form);
+        const submitBtn = document.getElementById('btnAddAdoptionSubmit');
+        if (submitBtn) submitBtn.disabled = true;
+
+        fetch('/admin/premium-adoptions/add/', {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() },
+            body: formData
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                closeAddAdoptionModal();
+                showToast(res.message);
+                setTimeout(() => window.location.reload(), 800);
+            } else {
+                alert(res.error || 'Failed to register request.');
+            }
+        })
+        .catch(err => console.error(err))
+        .finally(() => { if (submitBtn) submitBtn.disabled = false; });
+    }
+
+    // Initialize active filter based on URL parameters
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialStatus = urlParams.get('status');
+        const initialQ = urlParams.get('q');
+
+        if (initialQ && document.getElementById('adoptionSearchInput')) {
+            document.getElementById('adoptionSearchInput').value = initialQ;
+        }
+
+        // Initialize Adoption Auto-Suggestions
+        if (window.AdminAutoSuggest) {
+            new AdminAutoSuggest({
+                wrapper: '.search-wrapper',
+                input: '#adoptionSearchInput',
+                panel: '#adoptionSuggestionsPanel',
+                clearBtn: '#adoptionSearchClear',
+                rowSelector: '.adoption-row-item',
+                itemType: 'request',
+                placeholder: 'Find requests, pets, adopters...',
+                quickFilters: [
+                    { label: '⏳ Pending', value: 'Pending' },
+                    { label: '🔍 Reviewing', value: 'Reviewing' },
+                    { label: '✅ Approved', value: 'Approved' },
+                    { label: '❌ Rejected', value: 'Rejected' },
+                    { label: '🚫 Cancelled', value: 'Cancelled' }
+                ],
+                onFilter: (query) => {
+                    filterAdoptionTable();
+                },
+                extractItem: (row) => {
+                    const petEl = row.querySelector('td:nth-child(1) .pet-name, td:nth-child(2) strong, .pet-name');
+                    const adopterEl = row.querySelector('.user-name, td:nth-child(2) strong');
+                    const dateEl = row.querySelector('td:nth-child(5) span, td:nth-child(5)');
+                    const badgeEl = row.querySelector('.status-badge');
+                    const imgEl = row.querySelector('img');
+                    const dateText = dateEl ? dateEl.textContent.trim() : '';
+
+                    return {
+                        title: (petEl ? petEl.textContent.trim() : 'Adoption') + (adopterEl ? ' • ' + adopterEl.textContent.trim() : ''),
+                        sub: (dateText ? '📅 Submitted: ' + dateText + ' • ' : '') + (row.getAttribute('data-search-text') || ''),
+                        image: imgEl ? imgEl.src : null,
+                        tag: badgeEl ? badgeEl.textContent.trim() : '',
+                        searchText: ((row.getAttribute('data-search-text') || '') + ' ' + (row.innerText || '')).toLowerCase()
+                    };
+                }
+            });
+        }
+
+        // Initialize Markings & Bulk Delete System
+        if (window.AdminMarkings) {
+            new AdminMarkings({
+                entityType: 'adoptions',
+                entityLabel: 'Adoption Requests',
+                tableSelector: 'table',
+                rowSelector: '.adoption-row-item',
+                selectAllSelector: '#selectAllCheckbox',
+                checkboxSelector: '.row-select-checkbox'
+            });
+        }
+    });
+</script>
+</body>
+</html>

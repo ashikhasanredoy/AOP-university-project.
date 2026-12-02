@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>User Management | PawHub Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/admin/css/custom_admin.css?v=16.0">
+    <script src="/static/admin/js/admin_navigator.js"></script>
+    <style>
+        :root {
+            color-scheme: light !important;
+            --primary: #7c3aed;
+            --primary-hover: #6d28d9;
+            --primary-light: #ede9fe;
+            --primary-border: #ddd6fe;
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-300: #cbd5e1;
+            --slate-400: #94a3b8;
+            --slate-500: #64748b;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-light: #fffbeb;
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --info: #0284c7;
+            --info-light: #eff6ff;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --radius-pill: 9999px;
+            --shadow-subtle: 0 2px 10px rgba(15, 23, 42, 0.04);
+            --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--slate-50);
+            color: var(--slate-800);
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .user-mgmt-container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ── 1. Page Header ── */
+        .page-header-card {
+            background: #ffffff;
+            border: 1.5px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            padding: 22px 28px;
+            box-shadow: var(--shadow-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .page-title-group h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--slate-900);
+            letter-spacing: -0.025em;
+            margin: 0 0 4px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title-group h1 .title-badge-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: var(--radius-md);
+            font-size: 1.15rem;
+        }
+
+        .page-title-group p {
+            font-size: 0.92rem;
+            color: var(--slate-500);
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .header-action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-create-user {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff !important;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 10px 20px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+        }
+
+        .btn-create-user:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.38);
+        }
+
+        /* ── 2. Top KPI Cards ── */
+        .kpi-metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .kpi-metric-box {
+            background: #ffffff;
+            border: 1.5px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-subtle);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .kpi-metric-box:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary-border);
+            box-shadow: var(--shadow-card);
+        }
+
+        .kpi-icon-bubble {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-metric-data {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .kpi-metric-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--slate-900);
+            line-height: 1.1;
+        }
+
+        .kpi-metric-lbl {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--slate-500);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-top: 3px;
+        }
+
+        /* ── 3. Multi-Type On-Page Filter Section ── */
+        .onpage-filter-container {
+            background: #ffffff;
+            border: 1.5px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            box-shadow: var(--shadow-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Filter Type 1: Quick Role Tabs / Filter Pills */
+        .filter-pills-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+
+        .filter-pills-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-role-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: var(--radius-pill);
+            background: var(--slate-100);
+            border: 1.5px solid transparent;
+            color: var(--slate-600);
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .filter-role-pill:hover {
+            background: #e2e8f0;
+            color: var(--slate-900);
+        }
+
+        .filter-role-pill.active {
+            background: var(--primary-light);
+            border-color: var(--primary-border);
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(124, 58, 237, 0.14);
+        }
+
+        .filter-pill-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 7px;
+            border-radius: var(--radius-pill);
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: rgba(148, 163, 184, 0.22);
+            color: inherit;
+        }
+
+        .filter-role-pill.active .filter-pill-count {
+            background: rgba(124, 58, 237, 0.18);
+            color: var(--primary);
+        }
+
+        /* Filter Type 2: Horizontal Refinement Controls Toolbar */
+        .filter-toolbar-grid {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 12px;
+            border-top: 1px solid var(--slate-200);
+        }
+
+        /* Omnisearch Inside Toolbar */
+        .filter-search-box {
+            position: relative;
+            flex: 1 1 280px;
+            min-width: 240px;
+        }
+
+        .filter-search-box input {
+            width: 100%;
+            height: 42px;
+            background: var(--slate-50);
+            border: 1.5px solid var(--slate-200);
+            border-radius: var(--radius-md);
+            padding: 0 40px 0 38px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--slate-800);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .filter-search-box input:focus {
+            background: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+        }
+
+        .filter-search-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--slate-400);
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+
+        .filter-search-clear {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: var(--slate-400);
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 50%;
+            display: none;
+        }
+
+        .filter-search-clear.visible {
+            display: block;
+        }
+
+        .filter-search-clear:hover {
+            color: var(--slate-700);
+        }
+
+        /* Dropdown Selects */
+        .filter-select-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .filter-select-wrapper select {
+            height: 42px;
+            background: var(--slate-50);
+            border: 1.5px solid var(--slate-200);
+            border-radius: var(--radius-md);
+            padding: 0 36px 0 14px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--slate-700);
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            transition: all 0.2s ease;
+        }
+
+        .filter-select-wrapper select:focus {
+            background: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+        }
+
+        .filter-select-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--slate-400);
+            font-size: 0.75rem;
+            pointer-events: none;
+        }
+
+        .btn-filter-reset {
+            height: 42px;
+            padding: 0 14px;
+            background: var(--danger-light);
+            border: 1.5px solid #fecaca;
+            color: var(--danger);
+            border-radius: var(--radius-md);
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .btn-filter-reset:hover {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* ── 4. Main Data Table Card ── */
+        .table-card {
+            background: #ffffff;
+            border: 1.5px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-subtle);
+            overflow: hidden;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table.user-data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        table.user-data-table thead tr {
+            background: var(--slate-50);
+            border-bottom: 1.5px solid var(--slate-200);
+        }
+
+        table.user-data-table th {
+            padding: 14px 18px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--slate-500);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        table.user-data-table tbody tr {
+            border-bottom: 1px solid var(--slate-100);
+            transition: background-color 0.15s ease;
+        }
+
+        table.user-data-table tbody tr:hover {
+            background-color: #fcfdfe;
+        }
+
+        table.user-data-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        table.user-data-table td {
+            padding: 14px 18px;
+            font-size: 0.88rem;
+            color: var(--slate-700);
+            vertical-align: middle;
+        }
+
+        /* Checkbox cell */
+        .cell-check {
+            width: 44px;
+            padding-right: 0 !important;
+            text-align: center;
+        }
+
+        .user-checkbox {
+            width: 17px;
+            height: 17px;
+            border-radius: 5px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        /* User Profile Compound */
+        .user-identity-box {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .user-avatar-circle {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            flex-shrink: 0;
+            background: var(--slate-100);
+        }
+
+        .user-avatar-fallback {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ede9fe 0%, #c4b5fd 100%);
+            color: var(--primary);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .user-text-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .user-fullname {
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--slate-900);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-meta-sub {
+            font-size: 0.8rem;
+            color: var(--slate-500);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-username-tag {
+            color: var(--primary);
+            font-weight: 600;
+            background: var(--primary-light);
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 0.76rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-badge.active {
+            background: var(--success-light);
+            color: #059669;
+            border: 1px solid #bbf7d0;
+        }
+
+        .status-badge.inactive {
+            background: var(--slate-100);
+            color: var(--slate-500);
+            border: 1px solid var(--slate-200);
+        }
+
+        .status-pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            display: inline-block;
+        }
+
+        .status-badge.active .status-pulse-dot {
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+            animation: pulse-ring 2s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+            70% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* Role Badges */
+        .role-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: var(--radius-md);
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+        }
+
+        .role-owner {
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+        }
+
+        .role-shelter_staff, .role-staff {
+            background: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+        }
+
+        .role-seller {
+            background: #fffbeb;
+            color: #d97706;
+            border: 1px solid #fde68a;
+        }
+
+        .role-doctor {
+            background: #f0fdfa;
+            color: #0d9488;
+            border: 1px solid #99f6e4;
+        }
+
+        .role-admin {
+            background: #f5f3ff;
+            color: #7c3aed;
+            border: 1px solid #ddd6fe;
+        }
+
+        /* Actions */
+        .row-action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-table-action {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            border: 1.5px solid var(--slate-200);
+            background: #ffffff;
+            color: var(--slate-600);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+
+        .btn-table-action.edit:hover {
+            background: var(--info-light);
+            border-color: #93c5fd;
+            color: var(--info);
+        }
+
+        .btn-table-action.delete:hover {
+            background: var(--danger-light);
+            border-color: #fca5a5;
+            color: var(--danger);
+        }
+
+        /* ── 5. Empty State ── */
+        .table-empty-box {
+            padding: 56px 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-icon-wrap {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: var(--slate-100);
+            color: var(--slate-400);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.9rem;
+            margin-bottom: 16px;
+        }
+
+        .table-empty-box h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--slate-800);
+            margin-bottom: 6px;
+        }
+
+        .table-empty-box p {
+            color: var(--slate-500);
+            font-size: 0.88rem;
+            max-width: 400px;
+            margin-bottom: 18px;
+        }
+
+        /* ── 6. Pagination Footer ── */
+        .table-pagination-footer {
+            padding: 16px 22px;
+            background: var(--slate-50);
+            border-top: 1.5px solid var(--slate-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .pagination-info-text {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--slate-500);
+        }
+
+        .pagination-nav-pills {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .page-pill {
+            min-width: 34px;
+            height: 34px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1.5px solid var(--slate-200);
+            background: #ffffff;
+            color: var(--slate-700);
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .page-pill:hover:not(.disabled) {
+            background: var(--slate-100);
+            border-color: var(--slate-300);
+        }
+
+        .page-pill.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(124, 58, 237, 0.28);
+        }
+
+        .page-pill.disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* ── Modals & Toast ── */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999 !important;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-backdrop.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-shell {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            width: 92%;
+            max-width: 500px;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+            padding: 28px;
+            box-sizing: border-box;
+            transform: scale(0.96);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-backdrop.show .modal-shell {
+            transform: scale(1);
+        }
+
+        .modal-icon-bubble {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 16px;
+        }
+
+        .modal-icon-bubble.green {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        .modal-icon-bubble.red {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .modal-shell h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--slate-900);
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .modal-shell p {
+            color: var(--slate-500);
+            font-size: 0.88rem;
+            text-align: center;
+            margin-bottom: 22px;
+            line-height: 1.45;
+        }
+
+        .modal-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .modal-form-group label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--slate-700);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .modal-input {
+            width: 100%;
+            height: 42px;
+            border: 1.5px solid var(--slate-200);
+            border-radius: var(--radius-md);
+            padding: 0 14px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .modal-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+        }
+
+        .modal-actions-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .btn-modal-cancel {
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--slate-200);
+            background: #ffffff;
+            color: var(--slate-600);
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .btn-modal-submit {
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            border: none;
+            background: var(--primary);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+
+        .btn-modal-danger {
+            background: var(--danger) !important;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3) !important;
+        }
+
+        /* Toast */
+        .toast-bubble {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--slate-900);
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateY(12px);
+            transition: all 0.25s ease;
+            z-index: 100000;
+            pointer-events: none;
+        }
+
+        .toast-bubble.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .kpi-metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .kpi-metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            .page-header-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .filter-toolbar-grid {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+
+<body data-export-module="users">
+
+    <div class="user-mgmt-container">
+
+        <!-- ── 1. Page Header ── -->
+        <header class="page-header-card">
+            <div class="page-title-group">
+                <h1>
+                    <span class="title-badge-icon"><i class="fa-solid fa-users-gear"></i></span>
+                    User Management
+                </h1>
+                <p>Central directory, role authentication &amp; community governance</p>
+            </div>
+
+            <div class="header-action-buttons">
+                <!-- Dataset Export Component -->
+                <div class="export-dropdown-wrapper" data-module="users">
+                    <button type="button" class="btn-export-dropdown" id="userExportBtn" title="Export users dataset">
+                        <i class="fa-solid fa-file-export"></i> <span>Export Data</span> <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <div class="export-menu">
+                        <div class="export-menu-header">
+                            <span class="export-menu-header-title"><i class="fa-solid fa-cloud-arrow-down"></i> Export Dataset</span>
+                            <span class="export-menu-badge-live"><i class="fa-solid fa-bolt"></i> Live Data</span>
+                        </div>
+                        <button type="button" class="export-menu-item" data-format="pdf">
+                            <div class="export-item-icon pdf"><i class="fa-solid fa-file-pdf"></i></div>
+                            <div class="export-item-info">
+                                <strong>PDF Document (.pdf)</strong>
+                                <small>Formatted print-ready report</small>
+                            </div>
+                            <i class="fa-solid fa-chevron-right export-item-arrow"></i>
+                        </button>
+                        <button type="button" class="export-menu-item" data-format="excel">
+                            <div class="export-item-icon excel"><i class="fa-solid fa-file-excel"></i></div>
+                            <div class="export-item-info">
+                                <strong>Excel Sheet (.xlsx)</strong>
+                                <small>Full spreadsheet with filters</small>
+                            </div>
+                            <i class="fa-solid fa-chevron-right export-item-arrow"></i>
+                        </button>
+                        <button type="button" class="export-menu-item" data-format="csv">
+                            <div class="export-item-icon csv"><i class="fa-solid fa-file-csv"></i></div>
+                            <div class="export-item-info">
+                                <strong>CSV File (.csv)</strong>
+                                <small>Comma-separated raw dataset</small>
+                            </div>
+                            <i class="fa-solid fa-chevron-right export-item-arrow"></i>
+                        </button>
+                        <div class="export-menu-divider"></div>
+                        <button type="button" class="export-menu-item" data-format="print">
+                            <div class="export-item-icon print"><i class="fa-solid fa-print"></i></div>
+                            <div class="export-item-info">
+                                <strong>Print / Quick PDF</strong>
+                                <small>System dialog &amp; physical print</small>
+                            </div>
+                            <i class="fa-solid fa-chevron-right export-item-arrow"></i>
+                        </button>
+                        <div class="export-menu-footer">
+                            <i class="fa-solid fa-shield-halved"></i> Uncapped 100% database records
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="openAddModal()" class="btn-create-user">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>New User</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ── 2. KPI Summary Highlights ── -->
+        <section class="kpi-metrics-grid">
+            <div class="kpi-metric-box">
+                <div class="kpi-icon-bubble" style="background: #eff6ff; color: #2563eb;">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div class="kpi-metric-data">
+                    <div class="kpi-metric-val">11002</div>
+                    <div class="kpi-metric-lbl">Total Registered</div>
+                </div>
+            </div>
+
+            <div class="kpi-metric-box">
+                <div class="kpi-icon-bubble" style="background: #ecfdf5; color: #10b981;">
+                    <i class="fa-solid fa-user-check"></i>
+                </div>
+                <div class="kpi-metric-data">
+                    <div class="kpi-metric-val">10999</div>
+                    <div class="kpi-metric-lbl">Active Accounts</div>
+                </div>
+            </div>
+
+            <div class="kpi-metric-box">
+                <div class="kpi-icon-bubble" style="background: #ede9fe; color: #7c3aed;">
+                    <i class="fa-solid fa-paw"></i>
+                </div>
+                <div class="kpi-metric-data">
+                    <div class="kpi-metric-val">9082</div>
+                    <div class="kpi-metric-lbl">Pet Owners</div>
+                </div>
+            </div>
+
+            <div class="kpi-metric-box">
+                <div class="kpi-icon-bubble" style="background: #fffbeb; color: #f59e0b;">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div class="kpi-metric-data">
+                    <div class="kpi-metric-val">1915</div>
+                    <div class="kpi-metric-lbl">Staff &amp; Merchants</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── 3. Multi-Type Filter Section (On Page, NOT in Sidebar) ── -->
+        <section class="onpage-filter-container">
+            <!-- Filter Type A: Interactive Role Filter Tabs -->
+            <div class="filter-pills-row">
+                <a href="/admin/premium-users/"
+                   class="filter-role-pill active">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>All Users</span>
+                    <span class="filter-pill-count">11002</span>
+                </a>
+
+                <a href="/admin/premium-users/?role=owner&sort=newest&per_page=25"
+                   class="filter-role-pill ">
+                    <i class="fa-solid fa-paw"></i>
+                    <span>Pet Owners</span>
+                    <span class="filter-pill-count">9082</span>
+                </a>
+
+                <a href="/admin/premium-users/?role=shelter_staff&sort=newest&per_page=25"
+                   class="filter-role-pill ">
+                    <i class="fa-solid fa-hospital-user"></i>
+                    <span>Shelter Staff</span>
+                    <span class="filter-pill-count">1231</span>
+                </a>
+
+                <a href="/admin/premium-users/?role=seller&sort=newest&per_page=25"
+                   class="filter-role-pill ">
+                    <i class="fa-solid fa-store"></i>
+                    <span>Sellers</span>
+                    <span class="filter-pill-count">652</span>
+                </a>
+
+                <a href="/admin/premium-users/?role=doctor&sort=newest&per_page=25"
+                   class="filter-role-pill ">
+                    <i class="fa-solid fa-user-doctor"></i>
+                    <span>Veterinarians</span>
+                    <span class="filter-pill-count">32</span>
+                </a>
+
+                <a href="/admin/premium-users/?role=admin&sort=newest&per_page=25"
+                   class="filter-role-pill ">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Admins</span>
+                    <span class="filter-pill-count">4</span>
+                </a>
+            </div>
+
+            <!-- Filter Type B: Search & Toolbar Controls Form -->
+            <form method="GET" action="/admin/premium-users/" id="userFilterToolbarForm" class="filter-toolbar-grid">
+                <!-- Keep role param intact -->
+                
+
+                <!-- Search Filter Input -->
+                <div class="filter-search-box">
+                    <i class="fa-solid fa-magnifying-glass filter-search-icon"></i>
+                    <input type="text" name="q" id="userSearchInput" value=""
+                           placeholder="Search users by name, email, username or phone..."
+                           autocomplete="off">
+                    <button type="button" class="filter-search-clear " id="userSearchClear" title="Clear search">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Status Filter Dropdown -->
+                <div class="filter-select-wrapper">
+                    <select name="status" onchange="if(this.form.requestSubmit){this.form.requestSubmit()}else{this.form.submit()}" title="Filter by account status">
+                        <option value="" selected>All Statuses</option>
+                        <option value="active" >Active (10999)</option>
+                        <option value="inactive" >Inactive (3)</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down filter-select-icon"></i>
+                </div>
+
+                <!-- Sort Order Filter Dropdown -->
+                <div class="filter-select-wrapper">
+                    <select name="sort" onchange="if(this.form.requestSubmit){this.form.requestSubmit()}else{this.form.submit()}" title="Sort order">
+                        <option value="newest" selected>Joined: Newest First</option>
+                        <option value="oldest" >Joined: Oldest First</option>
+                        <option value="name_asc" >Name: A to Z</option>
+                        <option value="name_desc" >Name: Z to A</option>
+                        <option value="email_asc" >Email: A to Z</option>
+                    </select>
+                    <i class="fa-solid fa-arrow-down-wide-short filter-select-icon"></i>
+                </div>
+
+                <!-- Items Per Page Dropdown -->
+                <div class="filter-select-wrapper">
+                    <select name="per_page" onchange="if(this.form.requestSubmit){this.form.requestSubmit()}else{this.form.submit()}" title="Records per page">
+                        <option value="15" >15 / page</option>
+                        <option value="25" selected>25 / page</option>
+                        <option value="50" >50 / page</option>
+                        <option value="100" >100 / page</option>
+                    </select>
+                    <i class="fa-solid fa-list-ol filter-select-icon"></i>
+                </div>
+
+                <!-- Apply Button -->
+                <button type="submit" class="btn-create-user" style="height: 42px; padding: 0 16px; border: none; font-size: 0.85rem; font-weight: 700; gap: 6px; cursor: pointer;">
+                    <i class="fa-solid fa-filter"></i> Apply
+                </button>
+
+                <!-- Reset Filters Button (Appears if any filter is active) -->
+                
+            </form>
+        </section>
+
+        <!-- ── 4. Main Data Table Card ── -->
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="user-data-table">
+                    <thead>
+                        <tr>
+                            <th class="cell-check">
+                                <input type="checkbox" class="user-checkbox" id="selectAllCheckbox" title="Select all rows">
+                            </th>
+                            <th style="min-width: 280px;">User Profile</th>
+                            <th style="min-width: 130px;">Account Status</th>
+                            <th style="min-width: 150px;">Role</th>
+                            <th style="min-width: 140px;">Joined Date</th>
+                            <th style="min-width: 110px; text-align: right; padding-right: 24px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+<!-- DYNAMIC_USER_ROWS -->
+</tbody>
+                </table>
+            </div>
+
+            <!-- ── 5. Pagination Footer ── -->
+            
+            <!-- DYNAMIC_PAGINATION -->
+        </div>
+
+    </div>
+
+    <!-- ── Add User Modal ── -->
+    <div id="addModal" class="modal-backdrop">
+        <div class="modal-shell">
+            <div class="modal-icon-bubble green">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <h3>Add New Member</h3>
+            <p>Create a verified PawHub account with specific platform credentials and permissions.</p>
+
+            <form id="addUserForm" onsubmit="submitAddUser(event)">
+                <input type="hidden" name="csrfmiddlewaretoken" value="PXeg19ApVzBPJVmYIoSaodtbAUhmIFPiD84N1CtHMpXDNGLhh9MB0h2yXtnSrhqV">
+                <div class="modal-form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="first_name" class="modal-input" placeholder="e.g. Sarah Connor" required>
+                </div>
+                <div class="modal-form-group">
+                    <label>Username (Optional)</label>
+                    <input type="text" name="username" class="modal-input" placeholder="e.g. sarah_c (auto-generated if empty)">
+                </div>
+                <div class="modal-form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" class="modal-input" placeholder="sarah@example.com" required>
+                </div>
+                <div class="modal-form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" class="modal-input" placeholder="••••••••" required>
+                </div>
+                <div class="modal-form-group">
+                    <label>User Role</label>
+                    <select name="role" class="modal-input" style="cursor: pointer;">
+                        <option value="owner">Pet Owner</option>
+                        <option value="shelter_staff">Shelter Staff</option>
+                        <option value="seller">Pet Product Seller</option>
+                        <option value="doctor">Veterinary Doctor</option>
+                        <option value="admin">System Admin</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions-footer">
+                    <button type="button" class="btn-modal-cancel" onclick="closeAddModal()">Cancel</button>
+                    <button type="submit" id="confirmAddBtn" class="btn-modal-submit" style="background: #10b981;">Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── Edit User Modal ── -->
+    <div id="editModal" class="modal-backdrop" onclick="if(event.target === this) closeEditUserModal()">
+        <div class="modal-shell">
+            <div class="modal-icon-bubble" style="background:#eff6ff; color:#3b82f6;">
+                <i class="fa-solid fa-user-pen"></i>
+            </div>
+            <h3>Edit Member Profile</h3>
+            <p>Modify account information, role permissions, or status in SQLite database.</p>
+
+            <form id="editUserForm" onsubmit="submitEditUser(event)">
+                <input type="hidden" id="editUserId" name="id">
+                <div class="modal-form-group">
+                    <label>First Name</label>
+                    <input type="text" id="editFirstName" name="first_name" class="modal-input" placeholder="e.g. Sarah">
+                </div>
+                <div class="modal-form-group">
+                    <label>Last Name</label>
+                    <input type="text" id="editLastName" name="last_name" class="modal-input" placeholder="e.g. Connor">
+                </div>
+                <div class="modal-form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="editEmail" name="email" class="modal-input" required>
+                </div>
+                <div class="modal-form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="editPhone" name="phone" class="modal-input" placeholder="+8801700000000">
+                </div>
+                <div class="modal-form-group">
+                    <label>User Role</label>
+                    <select id="editRole" name="role" class="modal-input" style="cursor: pointer;">
+                        <option value="owner">Pet Owner</option>
+                        <option value="shelter_staff">Shelter Staff</option>
+                        <option value="seller">Pet Product Seller</option>
+                        <option value="doctor">Veterinary Doctor</option>
+                        <option value="admin">System Admin</option>
+                    </select>
+                </div>
+                <div class="modal-form-group">
+                    <label>Account Status</label>
+                    <select id="editStatus" name="is_active" class="modal-input" style="cursor: pointer;">
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                </div>
+                <div class="modal-form-group">
+                    <label>New Password (Optional, leave blank to keep unchanged)</label>
+                    <input type="password" id="editNewPassword" name="password" class="modal-input" placeholder="••••••••">
+                </div>
+
+                <div class="modal-actions-footer">
+                    <button type="button" class="btn-modal-cancel" onclick="closeEditUserModal()">Cancel</button>
+                    <button type="submit" id="confirmEditBtn" class="btn-modal-submit" style="background: #3b82f6;">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── Delete User Confirmation Modal ── -->
+    <div id="deleteModal" class="modal-backdrop" onclick="if(event.target === this) closeDeleteModal()">
+        <div class="modal-shell">
+            <div class="modal-icon-bubble red">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3>Delete User Account?</h3>
+            <p>Are you sure you want to permanently delete <strong id="deleteUserEmail">...</strong>? All associated records, bookings and permissions will be revoked.</p>
+            <div class="modal-actions-footer" style="justify-content: center;">
+                <button type="button" class="btn-modal-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" id="confirmDeleteBtn" class="btn-modal-submit btn-modal-danger" onclick="confirmDeleteUser()">Delete Account</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast-bubble">
+        <i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 1.1rem;"></i>
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/admin/js/table_markings.js?v=12.0"></script>
+    <script src="/static/admin/js/universal_export.js?v=20260906_2"></script>
+
+    <script>
+        var userIdToDelete = null;
+
+        function getCsrfToken() {
+            const input = document.querySelector('[name=csrfmiddlewaretoken]');
+            if (input && input.value) return input.value;
+            const cookieVal = document.cookie.match('(^|;) ?csrftoken=([^;]*)(;|$)');
+            return (cookieVal && cookieVal[2]) ? decodeURIComponent(cookieVal[2]) : 'PXeg19ApVzBPJVmYIoSaodtbAUhmIFPiD84N1CtHMpXDNGLhh9MB0h2yXtnSrhqV';
+        }
+
+        window.openDeleteModal = function(id, email) {
+            userIdToDelete = id;
+            const emailEl = document.getElementById('deleteUserEmail');
+            if (emailEl) emailEl.textContent = email;
+            const modal = document.getElementById('deleteModal');
+            if (modal) modal.classList.add('show');
+            document.body.classList.add('ph-modal-open');
+        };
+
+        window.closeDeleteModal = function() {
+            const modal = document.getElementById('deleteModal');
+            if (modal) modal.classList.remove('show');
+            document.body.classList.remove('ph-modal-open');
+            userIdToDelete = null;
+            const btn = document.getElementById('confirmDeleteBtn');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = 'Delete Account';
+            }
+        };
+
+        window.confirmDeleteUser = function() {
+            if (!userIdToDelete) return;
+
+            const btn = document.getElementById('confirmDeleteBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Deleting...';
+            }
+
+            fetch(`/admin/premium-users/${userIdToDelete}/delete/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCsrfToken(),
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(async response => {
+                const data = await response.json();
+                if (!response.ok && !data.success && !data.ok) throw new Error(data.error || data.message || 'Failed to delete user');
+                return data;
+            })
+            .then(data => {
+                if (data.success || data.ok) {
+                    const row = document.getElementById(`user-row-${userIdToDelete}`);
+                    if (row) {
+                        row.style.transition = 'all 0.35s ease';
+                        row.style.opacity = '0';
+                        row.style.transform = 'scale(0.97) translateX(24px)';
+                        setTimeout(() => row.remove(), 350);
+                    }
+                    window.closeDeleteModal();
+                    showToast(data.message || 'User deleted successfully.');
+                } else {
+                    alert(data.error || data.message || 'Could not delete user.');
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = 'Delete Account';
+                    }
+                }
+            })
+            .catch(err => {
+                alert('Delete failed: ' + err.message);
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = 'Delete Account';
+                }
+            });
+        };
+
+        window.openAddModal = function() {
+            document.getElementById('addModal').classList.add('show');
+            document.body.classList.add('ph-modal-open');
+        };
+
+        window.closeAddModal = function() {
+            document.getElementById('addModal').classList.remove('show');
+            document.body.classList.remove('ph-modal-open');
+            document.getElementById('addUserForm').reset();
+        };
+
+        window.openEditUserModal = function(id, firstName, lastName, email, phone, role, isActive) {
+            document.getElementById('editUserId').value = id;
+            document.getElementById('editFirstName').value = firstName || '';
+            document.getElementById('editLastName').value = lastName || '';
+            document.getElementById('editEmail').value = email || '';
+            document.getElementById('editPhone').value = phone || '';
+            document.getElementById('editRole').value = role || 'owner';
+            document.getElementById('editStatus').value = isActive ? 'true' : 'false';
+            document.getElementById('editNewPassword').value = '';
+            document.getElementById('editModal').classList.add('show');
+            document.body.classList.add('ph-modal-open');
+        };
+
+        window.closeEditUserModal = function() {
+            document.getElementById('editModal').classList.remove('show');
+            document.body.classList.remove('ph-modal-open');
+            document.getElementById('editUserForm').reset();
+        };
+
+        window.submitEditUser = function(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const btn = document.getElementById('confirmEditBtn');
+            const form = document.getElementById('editUserForm');
+            if (!form) return;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            const id = data.id;
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+            }
+
+            fetch(`/admin/premium-users/${id}/edit/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCsrfToken(),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(async response => {
+                const resData = await response.json();
+                if (!response.ok) throw new Error(resData.error || 'Update failed');
+                return resData;
+            })
+            .then(resData => {
+                window.closeEditUserModal();
+                showToast('User modified successfully! Updating view...');
+                setTimeout(() => location.reload(), 600);
+            })
+            .catch(err => {
+                alert('Update Failed: ' + err.message);
+            })
+            .finally(() => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'Save Changes';
+                }
+            });
+        };
+
+        window.submitAddUser = function(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const btn = document.getElementById('confirmAddBtn');
+            const form = document.getElementById('addUserForm');
+            if (!form) return;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating...';
+            }
+
+            fetch('/admin/premium-users/add/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCsrfToken(),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(async response => {
+                const resData = await response.json();
+                if (!response.ok) throw new Error(resData.error || 'Creation failed');
+                return resData;
+            })
+            .then(resData => {
+                window.closeAddModal();
+                showToast('User registered successfully! Refreshing...');
+                setTimeout(() => location.reload(), 800);
+            })
+            .catch(err => {
+                alert('Account Creation Failed: ' + err.message);
+            })
+            .finally(() => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'Create Account';
+                }
+            });
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        // Live search clear button & Enter key handler
+        const searchInput = document.getElementById('userSearchInput');
+        const clearBtn = document.getElementById('userSearchClear');
+        const userForm = document.getElementById('userFilterToolbarForm');
+        if (searchInput && clearBtn && userForm) {
+            searchInput.addEventListener('input', () => {
+                clearBtn.classList.toggle('visible', searchInput.value.length > 0);
+            });
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                clearBtn.classList.remove('visible');
+                if (userForm.requestSubmit) userForm.requestSubmit();
+                else userForm.submit();
+            });
+            searchInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (userForm.requestSubmit) userForm.requestSubmit();
+                    else userForm.submit();
+                }
+            });
+        }
+
+        // Select all checkbox functionality
+        const selectAll = document.getElementById('selectAllCheckbox');
+        if (selectAll) {
+            selectAll.addEventListener('change', function() {
+                document.querySelectorAll('.row-select-checkbox').forEach(cb => {
+                    cb.checked = selectAll.checked;
+                });
+            });
+        }
+    </script>
+</body>
+
+</html>

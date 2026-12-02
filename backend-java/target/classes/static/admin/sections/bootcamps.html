@@ -1,0 +1,3451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bootcamp Monitoring &amp; Management | PawHub Admin Command Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/admin/css/custom_admin.css?v=16.0">
+    <style>
+        :root {
+            --slate-50: #F8FAFC;
+            --slate-100: #F1F5F9;
+            --slate-200: #E2E8F0;
+            --slate-300: #CBD5E1;
+            --slate-400: #94A3B8;
+            --slate-500: #64748B;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1E293B;
+            --slate-900: #0F172A;
+            
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --primary-light: #eff6ff;
+            
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            
+            --warning: #f59e0b;
+            --warning-light: #fffbeb;
+            
+            --purple: #8b5cf6;
+            --purple-light: #f5f3ff;
+
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 14px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 12px 28px -4px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--slate-50);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.04) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.04) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--slate-800);
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 24px 28px 60px 28px;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        .page-wrap {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* ── Header Area ── */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .page-title h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: var(--slate-900);
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title p {
+            margin: 4px 0 0 0;
+            color: var(--slate-500);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-back {
+            background: #ffffff;
+            color: var(--slate-700);
+            border: 1.5px solid var(--slate-200);
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 0.88rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-back:hover {
+            background: var(--slate-100);
+            color: var(--slate-900);
+            border-color: var(--slate-300);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: #ffffff;
+            border: none;
+            padding: 11px 22px;
+            border-radius: var(--radius-md);
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.28);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.38);
+        }
+
+        /* ── Master Bootcamp Toggle Button ── */
+        .btn-toggle-all {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 18px;
+            border-radius: var(--radius-md);
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: 0.01em;
+            outline: none;
+            position: relative;
+        }
+
+        .btn-toggle-all.is-on {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 2px solid #10b981;
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-toggle-all.is-on:hover {
+            background: #d1fae5;
+            border-color: #059669;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-toggle-all.is-off {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+            box-shadow: 0 2px 10px rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-toggle-all.is-off:hover {
+            background: #fee2e2;
+            border-color: #dc2626;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-toggle-all .toggle-indicator {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+            transition: all 0.25s ease;
+        }
+
+        .btn-toggle-all.is-on .toggle-indicator {
+            background: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-toggle-all.is-off .toggle-indicator {
+            background: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+        }
+
+        .btn-toggle-all .toggle-icon {
+            font-size: 1.15rem;
+            line-height: 1;
+        }
+
+        .btn-toggle-all.is-on .toggle-icon {
+            color: #10b981;
+        }
+
+        .btn-toggle-all.is-off .toggle-icon {
+            color: #ef4444;
+        }
+
+        /* ── Admin Paused Alert Banner ── */
+        .bootcamp-admin-alert {
+            background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+            border: 1.5px solid #fecdd3;
+            border-left: 5px solid #e11d48;
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: var(--shadow-sm);
+            animation: fadeInAlert 0.3s ease-out;
+        }
+
+        @keyframes fadeInAlert {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bootcamp-admin-alert .alert-icon-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #ffe4e6;
+            color: #e11d48;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .bootcamp-admin-alert .alert-content {
+            flex: 1;
+        }
+
+        .bootcamp-admin-alert .alert-content strong {
+            display: block;
+            color: #9f1239;
+            font-size: 0.95rem;
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+
+        .bootcamp-admin-alert .alert-content p {
+            margin: 0;
+            color: #881337;
+            font-size: 0.84rem;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .bootcamp-admin-alert .alert-resume-btn {
+            background: #e11d48;
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 800;
+            font-size: 0.82rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .bootcamp-admin-alert .alert-resume-btn:hover {
+            background: #be123c;
+            transform: translateY(-1px);
+        }
+
+        /* ── KPI Stats Grid ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #ffffff !important;
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            border: 1.5px solid var(--slate-200) !important;
+            box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.04) !important;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #cbd5e1;
+            transition: width 0.2s ease;
+        }
+
+        .stat-card:nth-child(1)::before { background: #8b5cf6; }
+        .stat-card:nth-child(2)::before { background: #f97316; }
+        .stat-card:nth-child(3)::before { background: #10b981; }
+        .stat-card:nth-child(4)::before { background: #06b6d4; }
+        .stat-card:nth-child(5)::before { background: #ec4899; }
+        .stat-card:nth-child(6)::before { background: #f59e0b; }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--slate-300);
+        }
+
+        .stat-info h4 {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--slate-500);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-info .stat-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.7rem;
+            font-weight: 900;
+            color: var(--slate-900);
+            line-height: 1.1;
+        }
+
+        .stat-info .stat-sub {
+            font-size: 0.75rem;
+            color: var(--slate-400);
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .stat-icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        /* ── Timeline Navigation Tabs ── */
+        .timeline-tabs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 6px;
+            border-radius: var(--radius-lg);
+            border: 1.5px solid var(--slate-200);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .timeline-tab {
+            padding: 9px 18px;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 0.86rem;
+            text-decoration: none;
+            color: var(--slate-600);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+
+        .timeline-tab:hover {
+            color: var(--slate-900);
+            background: var(--slate-100);
+        }
+
+        .timeline-tab.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+            border-color: var(--slate-200);
+        }
+
+        .timeline-tab.active.tab-running {
+            color: #059669;
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+        }
+
+        .timeline-tab.active.tab-upcoming {
+            color: #2563eb;
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+        .timeline-tab.active.tab-previous {
+            color: #475569;
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            display: inline-block;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse-green 1.8s infinite;
+        }
+
+        @keyframes pulse-green {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* ── Filters Card ── */
+        .filter-panel {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            border: 1.5px solid var(--slate-200);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+
+        .form-select, .form-input {
+            padding: 9px 14px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--slate-200);
+            font-family: inherit;
+            font-size: 0.86rem;
+            color: var(--slate-800);
+            outline: none;
+            background: var(--slate-50);
+            transition: all 0.2s ease;
+        }
+
+        .form-select:focus, .form-input:focus {
+            background: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .search-box {
+            position: relative;
+            min-width: 260px;
+            flex: 1;
+            max-width: 380px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding-left: 36px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--slate-400);
+            font-size: 0.88rem;
+        }
+
+        /* ── Table Container ── */
+        .table-container {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1.5px solid var(--slate-200);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .data-table th {
+            background: #f8fafc;
+            padding: 14px 18px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--slate-500);
+            font-weight: 800;
+            border-bottom: 1.5px solid var(--slate-200);
+        }
+
+        .data-table td {
+            padding: 16px 18px;
+            font-size: 0.88rem;
+            color: var(--slate-700);
+            border-bottom: 1px solid var(--slate-100);
+            vertical-align: middle;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover td {
+            background: #fbfcfe;
+        }
+
+        /* ── Badges ── */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .status-badge.running {
+            background: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+        }
+
+        .status-badge.upcoming {
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+        }
+
+        .status-badge.previous {
+            background: #f1f5f9;
+            color: #64748b;
+            border: 1px solid #cbd5e1;
+        }
+
+        .type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            background: #f8fafc;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* ── Action Buttons ── */
+        .actions-cell {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-action {
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-sm);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--slate-200);
+            background: #ffffff;
+            color: var(--slate-600);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+        }
+
+        .btn-action:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .btn-action.btn-participants:hover {
+            border-color: #8b5cf6;
+            color: #8b5cf6;
+            background: #f5f3ff;
+        }
+
+        .btn-action.btn-delete:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+            background: var(--danger-light);
+        }
+
+        /* ── Modal Dialogs ── */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-backdrop.show {
+            display: flex;
+        }
+
+        .modal-dialog {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--slate-200);
+            animation: modalPop 0.2s ease-out;
+        }
+
+        .modal-dialog::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+
+        .modal-dialog.modal-lg {
+            max-width: 800px;
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 18px 24px;
+            border-bottom: 1.5px solid var(--slate-100);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--slate-900);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            color: var(--slate-400);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .modal-close:hover {
+            color: var(--slate-700);
+            background: var(--slate-100);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1.5px solid var(--slate-100);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            background: var(--slate-50);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group-full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--slate-700);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--slate-200);
+            font-family: inherit;
+            font-size: 0.88rem;
+            color: var(--slate-800);
+            background: #ffffff;
+            outline: none;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        /* Empty State */
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--slate-500);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--slate-300);
+            margin-bottom: 12px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+
+    <!-- 1. Page Header  -->
+    <div class="page-header">
+        <div class="page-title">
+            <h1>
+                <i class="fa-solid fa-graduation-cap" style="color:#3b82f6;"></i>
+                Bootcamp Command Center
+            </h1>
+            <p>Monitor, schedule, and maintain previous, running, and upcoming shelter bootcamps &amp; training workshops.</p>
+        </div>
+        <div class="header-actions">
+            <!-- Master Bootcamp ON/OFF Button -->
+            <button id="masterBootcampToggleBtn" 
+                    type="button" 
+                    class="btn-toggle-all is-on" 
+                    onclick="toggleAllBootcamps()"
+                    title="Click to toggle all bootcamps ON or OFF across the platform">
+                <span class="toggle-indicator"></span>
+                <i class="fa-solid fa-toggle-on toggle-icon"></i>
+                <span class="toggle-label">
+                    Bootcamps: <strong class="status-text">ON</strong>
+                </span>
+            </button>
+
+            <a href="/admin/" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i>
+                Dashboard
+            </a>
+            <button class="btn-add" onclick="openAddModal()">
+                <i class="fa-solid fa-plus"></i>
+                Create Bootcamp
+            </button>
+        </div>
+    </div>
+
+    <!-- Master Disabled Notification Banner (Admin View) -->
+    <div id="bootcampDisabledAdminBanner" class="bootcamp-admin-alert" style="display: none;">
+        <div class="alert-icon-box">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div class="alert-content">
+            <strong>All Platform Bootcamps are Currently OFF (Paused)</strong>
+            <p>Users visiting the public calendar page are currently seeing an admin pause notice. No public bookings or sessions can be registered until turned back on.</p>
+        </div>
+        <button type="button" class="alert-resume-btn" onclick="toggleAllBootcamps(true)">
+            <i class="fa-solid fa-bolt"></i> Turn All ON
+        </button>
+    </div>
+
+    <!-- 2. KPI Metrics Grid  -->
+    <div class="stats-grid">
+        <a href="/admin/premium-bootcamps/?" class="stat-card" style="text-decoration:none;color:inherit;cursor:pointer;border-color: var(--primary);box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);">
+            <div class="stat-info">
+                <h4>Total Bootcamps</h4>
+                <div class="stat-value">500</div>
+                <div class="stat-sub">Across all partner shelters</div>
+            </div>
+            <div class="stat-icon-wrap" style="background:#eff6ff;color:#3b82f6;">
+                <i class="fa-solid fa-campground"></i>
+            </div>
+        </a>
+
+        <a href="/admin/premium-bootcamps/?status=running" class="stat-card" style="text-decoration:none;color:inherit;cursor:pointer;">
+            <div class="stat-info">
+                <h4>Running Bootcamps</h4>
+                <div class="stat-value" style="color:#059669;">4</div>
+                <div class="stat-sub"><span class="pulse-dot"></span> Active right now</div>
+            </div>
+            <div class="stat-icon-wrap" style="background:#ecfdf5;color:#10b981;">
+                <i class="fa-solid fa-bolt-lightning"></i>
+            </div>
+        </a>
+
+        <a href="/admin/premium-bootcamps/?status=upcoming" class="stat-card" style="text-decoration:none;color:inherit;cursor:pointer;">
+            <div class="stat-info">
+                <h4>Upcoming Sessions</h4>
+                <div class="stat-value" style="color:#2563eb;">1</div>
+                <div class="stat-sub">Scheduled on calendar</div>
+            </div>
+            <div class="stat-icon-wrap" style="background:#eff6ff;color:#2563eb;">
+                <i class="fa-solid fa-calendar-plus"></i>
+            </div>
+        </a>
+
+        <a href="/admin/premium-bootcamps/?status=previous" class="stat-card" style="text-decoration:none;color:inherit;cursor:pointer;">
+            <div class="stat-info">
+                <h4>Previous / Completed</h4>
+                <div class="stat-value" style="color:#64748b;">495</div>
+                <div class="stat-sub">Past event archive</div>
+            </div>
+            <div class="stat-icon-wrap" style="background:#f1f5f9;color:#64748b;">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+        </a>
+
+        <div class="stat-card">
+            <div class="stat-info">
+                <h4>Total Participants</h4>
+                <div class="stat-value" style="color:#d97706;">8071</div>
+                <div class="stat-sub">Enrolled pet owners</div>
+            </div>
+            <div class="stat-icon-wrap" style="background:#fffbeb;color:#f59e0b;">
+                <i class="fa-solid fa-users"></i>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-info">
+                <h4>Platform Revenue</h4>
+                <div class="stat-value" style="color:#7c3aed;">৳746300.0</div>
+                <div class="stat-sub">Paid bootcamp bookings</div>
+            </div>
+            <div class="stat-icon-wrap" style="background:#f5f3ff;color:#8b5cf6;">
+                <i class="fa-solid fa-sack-dollar"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Search & Filters Panel  -->
+    <form method="GET" action="/admin/premium-bootcamps/" class="filter-panel" id="filterForm">
+        
+        <div class="filter-group">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" name="q" id="bootcampSearchInput" value="" placeholder="Search title, location, or shelter..." class="form-input">
+            </div>
+
+            <select name="type" class="form-select" onchange="document.getElementById('filterForm').submit()">
+                <option value="">All Event Types</option>
+                
+                    <option value="training" >Pet Training</option>
+                
+                    <option value="breeding" >Breeding Program</option>
+                
+                    <option value="vaccination" >Vaccination Drive</option>
+                
+                    <option value="adoption" >Adoption Drive</option>
+                
+                    <option value="health" >Health Checkup Camp</option>
+                
+                    <option value="workshop" >Pet Care Workshop</option>
+                
+                    <option value="playdate" >Pet Playdate</option>
+                
+                    <option value="seminar" >Educational Seminar</option>
+                
+                    <option value="other" >Other Event</option>
+                
+            </select>
+
+            <select name="shelter" class="form-select" onchange="document.getElementById('filterForm').submit()">
+                <option value="">All Partner Shelters</option>
+                
+                    <option value="28" >Angel Paws Rescue</option>
+                
+                    <option value="196" >Apex Animal Animal Shelter (Dhaka #144)</option>
+                
+                    <option value="96" >Apex Animal Animal Shelter (Kushtia #44)</option>
+                
+                    <option value="246" >Apex Animal Animal Shelter (Mymensingh #194)</option>
+                
+                    <option value="146" >Apex Animal Animal Shelter (Sylhet #94)</option>
+                
+                    <option value="221" >Apex Animal Boarding House (Bogura #169)</option>
+                
+                    <option value="71" >Apex Animal Boarding House (Cox&#x27;s Bazar #19)</option>
+                
+                    <option value="121" >Apex Animal Boarding House (Feni #69)</option>
+                
+                    <option value="171" >Apex Animal Boarding House (Rangpur #119)</option>
+                
+                    <option value="166" >Bay Sanctuary Animal Shelter (Barishal #114)</option>
+                
+                    <option value="66" >Bay Sanctuary Animal Shelter (Chattogram #14)</option>
+                
+                    <option value="216" >Bay Sanctuary Animal Shelter (Moulvibazar #164)</option>
+                
+                    <option value="116" >Bay Sanctuary Animal Shelter (Tangail #64)</option>
+                
+                    <option value="141" >Bay Sanctuary Boarding House (Cox&#x27;s Bazar #89)</option>
+                
+                    <option value="191" >Bay Sanctuary Boarding House (Dhaka #139)</option>
+                
+                    <option value="91" >Bay Sanctuary Boarding House (Khulna #39)</option>
+                
+                    <option value="241" >Bay Sanctuary Boarding House (Rangpur #189)</option>
+                
+                    <option value="20" >Brave Tails Shelter</option>
+                
+                    <option value="209" >Breeze Valley Animal Oasis (Cox&#x27;s Bazar #157)</option>
+                
+                    <option value="59" >Breeze Valley Animal Oasis (Dhaka #7)</option>
+                
+                    <option value="109" >Breeze Valley Animal Oasis (Gazipur #57)</option>
+                
+                    <option value="159" >Breeze Valley Animal Oasis (Khulna #107)</option>
+                
+                    <option value="84" >Breeze Valley Refuge (Bogura #32)</option>
+                
+                    <option value="134" >Breeze Valley Refuge (Chattogram #82)</option>
+                
+                    <option value="184" >Breeze Valley Refuge (Cumilla #132)</option>
+                
+                    <option value="234" >Breeze Valley Refuge (Kushtia #182)</option>
+                
+                    <option value="15" >Care For Paws Foundation</option>
+                
+                    <option value="99" >Caring Hands Animal Oasis (Barishal #47)</option>
+                
+                    <option value="199" >Caring Hands Animal Oasis (Dhaka #147)</option>
+                
+                    <option value="249" >Caring Hands Animal Oasis (Gazipur #197)</option>
+                
+                    <option value="149" >Caring Hands Animal Oasis (Rajshahi #97)</option>
+                
+                    <option value="124" >Caring Hands Refuge (Dhaka #72)</option>
+                
+                    <option value="174" >Caring Hands Refuge (Dinajpur #122)</option>
+                
+                    <option value="224" >Caring Hands Refuge (Pabna #172)</option>
+                
+                    <option value="74" >Caring Hands Refuge (Sylhet #22)</option>
+                
+                    <option value="18" >Chittagong Pet Haven</option>
+                
+                    <option value="11" >City Animal Rescue</option>
+                
+                    <option value="207" >Compassion Care Center (Chattogram #155)</option>
+                
+                    <option value="57" >Compassion Care Center (Dhaka #5)</option>
+                
+                    <option value="157" >Compassion Care Center (Khulna #105)</option>
+                
+            </select>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+            <button type="submit" class="btn-back" style="background:#f8fafc;">
+                <i class="fa-solid fa-filter"></i> Apply
+            </button>
+            
+        </div>
+    </form>
+
+    <!-- 5. Data Table  -->
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Bootcamp Session</th>
+                    <th>Shelter &amp; Location</th>
+                    <th>Event Dates</th>
+                    <th>Price / Fee</th>
+                    <th>Enrollment &amp; Seats</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+                    
+                    <tr id="bc-row-172">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Pet Nutrition, Weight Management &amp; Allergy Diagnostic Clinic — Session #105</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Health Checkup Camp</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Kindred Paws Shelter</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Baridhara Diplomatic Enclave Pet Recreation Center, Dhaka</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 17, 2026 9:04 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 20, 2026 12:04 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 2d 3h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳750.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>16 / 20 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">4 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:80%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge upcoming"><i class="fa-solid fa-clock"></i> UPCOMING</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(172)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(172)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(172, 'Pet Nutrition, Weight Management \u0026 Allergy Diagnostic Clinic — Session #105')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-355">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">New Pet Parent Bootcamp: 101 Essentials — Session #38</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Pet Care Workshop</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Helping Hospital</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Khulna Sonadanga Community Park, Khulna</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 17, 2026 7:46 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 19, 2026 11:46 PM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 2d 4h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳900.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>14 / 80 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">66 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:18%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge running"><span class="pulse-dot"></span> RUNNING</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(355)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(355)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(355, 'New Pet Parent Bootcamp: 101 Essentials — Session #38')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-369">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Pet Nutrition Masterclass: Homemade Balanced Diets — Session #52</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Pet Care Workshop</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Green Valley Pet Shelter</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Mirpur Central Botanical Garden Open Lawn, Mirpur-1, Dhaka</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 15, 2026 10:46 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 20, 2026 6:46 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 4d 8h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳1250.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>25 / 40 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">15 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:62%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge running"><span class="pulse-dot"></span> RUNNING</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(369)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(369)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(369, 'Pet Nutrition Masterclass: Homemade Balanced Diets — Session #52')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-183">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Small Paws Play Session: Pomeranians, Shih Tzus &amp; Poodles — Session #116</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Pet Playdate</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Brave Tails Shelter</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Zindabazar Animal Welfare Community Hall, Sylhet</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 15, 2026 10:04 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 20, 2026 5:04 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 4d 7h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳450.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>18 / 40 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">22 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:45%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge running"><span class="pulse-dot"></span> RUNNING</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(183)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(183)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(183, 'Small Paws Play Session: Pomeranians, Shih Tzus \u0026 Poodles — Session #116')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-324">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Kitten Palooza: Springtime Adoption &amp; Cuddle Event</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Adoption Drive</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Care For Paws Foundation</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Khulna Sonadanga Community Park, Khulna</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 15, 2026 12:46 AM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 16, 2026 4:46 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 1d 4h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span style="background:#ecfdf5;color:#059669;border:1px solid #a7f3d0;padding:2px 8px;border-radius:6px;font-weight:800;font-size:0.72rem;">FREE</span>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>16 / 30 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">14 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:53%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(324)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(324)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(324, 'Kitten Palooza: Springtime Adoption \u0026 Cuddle Event')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-198">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Foster-to-Adopt Open House &amp; Shelter Tour — Session #131</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Adoption Drive</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Little Friends Animal Rescue</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Agrabad Commercial Area Pet Arena, Agrabad, Chittagong</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 14, 2026 7:04 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 17, 2026 10:04 PM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 3d 3h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span style="background:#ecfdf5;color:#059669;border:1px solid #a7f3d0;padding:2px 8px;border-radius:6px;font-weight:800;font-size:0.72rem;">FREE</span>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>4 / 25 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">21 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:16%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge running"><span class="pulse-dot"></span> RUNNING</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(198)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(198)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(198, 'Foster\u002Dto\u002DAdopt Open House \u0026 Shelter Tour — Session #131')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-108">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Indoor Feline Enrichment &amp; Behavior Correction — Session #41</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Pet Training</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Golden Paws Sanctuary</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Rajshahi Padma Riverfront Eco Lawn, Rajshahi</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 12, 2026 9:04 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 16, 2026 4:04 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 3d 7h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳950.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>4 / 40 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">36 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:10%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(108)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(108)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(108, 'Indoor Feline Enrichment \u0026 Behavior Correction — Session #41')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-425">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Advanced Canine Agility &amp; Obstacle Course Mastery — Session #108</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Pet Training</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Happy Paws Shelter</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Uttara Sector 11 Community Ground, Uttara, Dhaka</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 12, 2026 6:46 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 15, 2026 12:46 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 2d 6h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳1800.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>5 / 25 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">20 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:20%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(425)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(425)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(425, 'Advanced Canine Agility \u0026 Obstacle Course Mastery — Session #108')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-176">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Pet Nutrition Masterclass: Homemade Balanced Diets — Session #109</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Pet Care Workshop</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Loving Hearts Pet Shelter</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Khulna Sonadanga Community Park, Khulna</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 11, 2026 8:04 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 14, 2026 1:04 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 2d 5h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳1250.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>11 / 30 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">19 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:37%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(176)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(176)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(176, 'Pet Nutrition Masterclass: Homemade Balanced Diets — Session #109')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-118">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Urban Dog Etiquette: Cafe &amp; Public Space Training — Session #51</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Pet Training</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Grace Animal Sanctuary</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Rajshahi Padma Riverfront Eco Lawn, Rajshahi</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 11, 2026 3:04 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 12, 2026 8:04 PM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 1d 5h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳1400.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>19 / 40 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">21 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:48%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(118)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(118)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(118, 'Urban Dog Etiquette: Cafe \u0026 Public Space Training — Session #51')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-399">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Pet Nutrition Masterclass: Homemade Balanced Diets — Session #82</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Pet Care Workshop</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Guardian Paws Shelter</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Dhanmondi Lakefront Pet Field, Road 8/A, Dhanmondi, Dhaka</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 10, 2026 10:46 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 14, 2026 4:46 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 3d 6h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳1250.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>16 / 25 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">9 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:64%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(399)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(399)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(399, 'Pet Nutrition Masterclass: Homemade Balanced Diets — Session #82')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-89">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Indoor Feline Enrichment &amp; Behavior Correction</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Pet Training</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Angel Paws Rescue</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Baridhara Diplomatic Enclave Pet Recreation Center, Dhaka</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 10, 2026 7:04 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 12, 2026 1:04 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 1d 6h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳950.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>11 / 50 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">39 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:22%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(89)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(89)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(89, 'Indoor Feline Enrichment \u0026 Behavior Correction')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-349">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Cardiac &amp; Ultrasound Screening Camp — Session #32</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Health Checkup Camp</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">City Animal Rescue</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Barishal Riverview Open Arena, Barishal</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 09, 2026 8:46 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 12, 2026 4:46 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 2d 8h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳2200.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>16 / 60 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">44 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:27%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(349)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(349)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(349, 'Cardiac \u0026 Ultrasound Screening Camp — Session #32')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-114">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Foster-to-Adopt Open House &amp; Shelter Tour — Session #47</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Adoption Drive</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Golden Paws Sanctuary</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Mirpur Central Botanical Garden Open Lawn, Mirpur-1, Dhaka</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 09, 2026 7:04 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 11, 2026 3:04 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 1d 8h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span style="background:#ecfdf5;color:#059669;border:1px solid #a7f3d0;padding:2px 8px;border-radius:6px;font-weight:800;font-size:0.72rem;">FREE</span>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>29 / 100 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">71 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:29%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(114)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(114)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(114, 'Foster\u002Dto\u002DAdopt Open House \u0026 Shelter Tour — Session #47')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-174">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Urban Dog Etiquette: Cafe &amp; Public Space Training — Session #107</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Pet Training</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Care For Paws Foundation</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Gulshan Society Lake Park Green Lawn, Gulshan-2, Dhaka</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 08, 2026 6:04 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 09, 2026 10:04 PM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 1d 4h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳1400.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>9 / 60 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">51 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:15%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(174)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(174)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(174, 'Urban Dog Etiquette: Cafe \u0026 Public Space Training — Session #107')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-403">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Annual Equine &amp; Farm Pet Tetanus Vaccination Camp — Session #86</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Vaccination Drive</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Grace Animal Sanctuary</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 GEC Circle Community Center, Nasirabad, Chittagong</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 08, 2026 4:46 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 11, 2026 9:46 PM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 3d 5h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span style="background:#ecfdf5;color:#059669;border:1px solid #a7f3d0;padding:2px 8px;border-radius:6px;font-weight:800;font-size:0.72rem;">FREE</span>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>17 / 50 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">33 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:34%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(403)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(403)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(403, 'Annual Equine \u0026 Farm Pet Tetanus Vaccination Camp — Session #86')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-362">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Monsoon Parasite Prevention &amp; Tick-Flea Treatment Drive — Session #45</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Vaccination Drive</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Angel Paws Rescue</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Khulna Sonadanga Community Park, Khulna</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 07, 2026 5:46 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 10, 2026 11:46 PM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 3d 6h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳350.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>26 / 60 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">34 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:43%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(362)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(362)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(362, 'Monsoon Parasite Prevention \u0026 Tick\u002DFlea Treatment Drive — Session #45')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-408">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Golden Retrievers &amp; Labradors Splash &amp; Fetch Playdate — Session #91</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Pet Playdate</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Noah&#x27;s Ark Bangladesh</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Zindabazar Animal Welfare Community Hall, Sylhet</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 06, 2026 9:46 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 09, 2026 12:46 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 2d 3h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳500.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>30 / 60 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">30 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:50%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(408)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(408)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(408, 'Golden Retrievers \u0026 Labradors Splash \u0026 Fetch Playdate — Session #91')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-367">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">New Pet Parent Bootcamp: 101 Essentials — Session #50</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Pet Care Workshop</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Happy Paws Shelter</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Rangpur Town Hall Green Ground, Rangpur</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 05, 2026 8:46 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 10, 2026 4:46 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 4d 8h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳900.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>14 / 100 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">86 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:14%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(367)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(367)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(367, 'New Pet Parent Bootcamp: 101 Essentials — Session #50')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-71">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Annual Equine &amp; Farm Pet Tetanus Vaccination Camp</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Vaccination Drive</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Noah&#x27;s Ark Bangladesh</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Gulshan Society Lake Park Green Lawn, Gulshan-2, Dhaka</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 05, 2026 4:04 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 07, 2026 9:04 PM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 2d 5h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span style="background:#ecfdf5;color:#059669;border:1px solid #a7f3d0;padding:2px 8px;border-radius:6px;font-weight:800;font-size:0.72rem;">FREE</span>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>9 / 25 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">16 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:36%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(71)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(71)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(71, 'Annual Equine \u0026 Farm Pet Tetanus Vaccination Camp')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-111">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Pet Nutrition, Weight Management &amp; Allergy Diagnostic Clinic — Session #44</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Health Checkup Camp</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Purrs &amp; Paws Care Shelter</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Rajshahi Padma Riverfront Eco Lawn, Rajshahi</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 04, 2026 9:04 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 08, 2026 3:04 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 3d 6h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳750.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>15 / 25 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">10 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:60%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(111)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(111)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(111, 'Pet Nutrition, Weight Management \u0026 Allergy Diagnostic Clinic — Session #44')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-168">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">New Pet Parent Bootcamp: 101 Essentials — Session #101</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Pet Care Workshop</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Kindred Paws Shelter</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Baridhara Diplomatic Enclave Pet Recreation Center, Dhaka</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 04, 2026 7:04 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 09, 2026 12:04 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 4d 5h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳900.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>6 / 50 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">44 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:12%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(168)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(168)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(168, 'New Pet Parent Bootcamp: 101 Essentials — Session #101')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-147">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">Indoor Feline Enrichment &amp; Behavior Correction — Session #80</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Pet Training</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">Happy Paws Shelter</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 Agrabad Commercial Area Pet Arena, Agrabad, Chittagong</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 03, 2026 11:04 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 06, 2026 5:04 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 2d 6h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳950.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>19 / 40 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">21 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:48%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(147)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(147)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(147, 'Indoor Feline Enrichment \u0026 Behavior Correction — Session #80')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr id="bc-row-123">
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:3px;">
+                                <strong style="font-size:0.92rem;color:var(--slate-900);">French Bulldog &amp; Pug Short-Nose Social Hour — Session #56</strong>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="type-badge">🎓 Pet Playdate</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.86rem;color:var(--slate-800);">City Animal Rescue</strong>
+                                <span style="font-size:0.75rem;color:var(--slate-500);">📍 GEC Circle Community Center, Nasirabad, Chittagong</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;">
+                                <strong style="font-size:0.82rem;color:var(--slate-800);">Nov 03, 2026 8:04 PM</strong>
+                                <span style="font-size:0.74rem;color:var(--slate-500);">to Nov 07, 2026 3:04 AM</span>
+                                <span style="font-size:0.70rem;color:#3b82f6;font-weight:700;margin-top:2px;">⏳ 3d 7h</span>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <div style="display:flex;flex-direction:column;">
+                                    <strong style="color:var(--slate-900);font-size:0.9rem;">৳650.00</strong>
+                                    <span style="font-size:0.70rem;color:#059669;font-weight:700;">PAID SESSION</span>
+                                </div>
+                            
+                        </td>
+                        <td>
+                            <div style="min-width:120px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                                    <span>19 / 30 Enrolled</span>
+                                    
+                                        <span style="color:#10b981;">11 left</span>
+                                    
+                                </div>
+                                <div style="width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                                    <div style="width:63%;height:100%;background:#10b981;border-radius:3px;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            
+                                <span class="status-badge previous"><i class="fa-solid fa-check"></i> PREVIOUS</span>
+                            
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="btn-action btn-participants" title="View Enrolled Participants" onclick="openParticipantsModal(123)">
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <button class="btn-action" title="Edit Bootcamp" onclick="openEditModal(123)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn-action btn-delete" title="Delete Bootcamp" onclick="openDeleteModal(123, 'French Bulldog \u0026 Pug Short\u002DNose Social Hour — Session #56')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                
+            </tbody>
+        </table>
+        
+<div class="pagination-bar" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid rgba(148, 163, 184, 0.2); background: rgba(15, 23, 42, 0.03); border-radius: 0 0 16px 16px; margin-top: 4px; flex-wrap: wrap; gap: 12px;">
+    <div style="font-size: 0.88rem; color: #64748b; font-weight: 500;">
+        Showing <strong style="color: #0f172a;">1</strong> to <strong style="color: #0f172a;">24</strong> of <strong style="color: #3b82f6;">500</strong> entries
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px;">
+        
+            <span style="padding: 6px 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #94a3b8; font-size: 0.85rem; font-weight: 600; cursor: not-allowed; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fa-solid fa-chevron-left"></i> Prev
+            </span>
+        
+
+        <span style="padding: 6px 14px; border-radius: 8px; background: #3b82f6; color: #ffffff; font-size: 0.85rem; font-weight: 700; box-shadow: 0 2px 6px rgba(59,130,246,0.3);">
+            1 / 21
+        </span>
+
+        
+            <a href="/admin/premium-bootcamps/?page=2" class="page-nav-btn" style="padding: 6px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;">
+                Next <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            <a href="/admin/premium-bootcamps/?page=21" class="page-nav-btn" style="padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.82rem; font-weight: 600; transition: all 0.2s;" title="Last Page">
+                <i class="fa-solid fa-angles-right"></i>
+            </a>
+        
+    </div>
+</div>
+
+
+    </div>
+
+</div>
+
+<!-- 6. Add Bootcamp Modal  -->
+<div class="modal-backdrop" id="addModal">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-circle-plus" style="color:#3b82f6;"></i> Create New Bootcamp</h3>
+            <button class="modal-close" onclick="closeModal('addModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="addBootcampForm" onsubmit="handleAddBootcamp(event)">
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group form-group-full">
+                        <label>Bootcamp Title *</label>
+                        <input type="text" name="title" required placeholder="e.g. Master Puppy Obedience Workshop">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Hosting Shelter *</label>
+                        <select name="shelter" required>
+                            <option value="">Select Shelter</option>
+                            
+                                <option value="28">Angel Paws Rescue</option>
+                            
+                                <option value="196">Apex Animal Animal Shelter (Dhaka #144)</option>
+                            
+                                <option value="96">Apex Animal Animal Shelter (Kushtia #44)</option>
+                            
+                                <option value="246">Apex Animal Animal Shelter (Mymensingh #194)</option>
+                            
+                                <option value="146">Apex Animal Animal Shelter (Sylhet #94)</option>
+                            
+                                <option value="221">Apex Animal Boarding House (Bogura #169)</option>
+                            
+                                <option value="71">Apex Animal Boarding House (Cox&#x27;s Bazar #19)</option>
+                            
+                                <option value="121">Apex Animal Boarding House (Feni #69)</option>
+                            
+                                <option value="171">Apex Animal Boarding House (Rangpur #119)</option>
+                            
+                                <option value="166">Bay Sanctuary Animal Shelter (Barishal #114)</option>
+                            
+                                <option value="66">Bay Sanctuary Animal Shelter (Chattogram #14)</option>
+                            
+                                <option value="216">Bay Sanctuary Animal Shelter (Moulvibazar #164)</option>
+                            
+                                <option value="116">Bay Sanctuary Animal Shelter (Tangail #64)</option>
+                            
+                                <option value="141">Bay Sanctuary Boarding House (Cox&#x27;s Bazar #89)</option>
+                            
+                                <option value="191">Bay Sanctuary Boarding House (Dhaka #139)</option>
+                            
+                                <option value="91">Bay Sanctuary Boarding House (Khulna #39)</option>
+                            
+                                <option value="241">Bay Sanctuary Boarding House (Rangpur #189)</option>
+                            
+                                <option value="20">Brave Tails Shelter</option>
+                            
+                                <option value="209">Breeze Valley Animal Oasis (Cox&#x27;s Bazar #157)</option>
+                            
+                                <option value="59">Breeze Valley Animal Oasis (Dhaka #7)</option>
+                            
+                                <option value="109">Breeze Valley Animal Oasis (Gazipur #57)</option>
+                            
+                                <option value="159">Breeze Valley Animal Oasis (Khulna #107)</option>
+                            
+                                <option value="84">Breeze Valley Refuge (Bogura #32)</option>
+                            
+                                <option value="134">Breeze Valley Refuge (Chattogram #82)</option>
+                            
+                                <option value="184">Breeze Valley Refuge (Cumilla #132)</option>
+                            
+                                <option value="234">Breeze Valley Refuge (Kushtia #182)</option>
+                            
+                                <option value="15">Care For Paws Foundation</option>
+                            
+                                <option value="99">Caring Hands Animal Oasis (Barishal #47)</option>
+                            
+                                <option value="199">Caring Hands Animal Oasis (Dhaka #147)</option>
+                            
+                                <option value="249">Caring Hands Animal Oasis (Gazipur #197)</option>
+                            
+                                <option value="149">Caring Hands Animal Oasis (Rajshahi #97)</option>
+                            
+                                <option value="124">Caring Hands Refuge (Dhaka #72)</option>
+                            
+                                <option value="174">Caring Hands Refuge (Dinajpur #122)</option>
+                            
+                                <option value="224">Caring Hands Refuge (Pabna #172)</option>
+                            
+                                <option value="74">Caring Hands Refuge (Sylhet #22)</option>
+                            
+                                <option value="18">Chittagong Pet Haven</option>
+                            
+                                <option value="11">City Animal Rescue</option>
+                            
+                                <option value="207">Compassion Care Center (Chattogram #155)</option>
+                            
+                                <option value="57">Compassion Care Center (Dhaka #5)</option>
+                            
+                                <option value="157">Compassion Care Center (Khulna #105)</option>
+                            
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Bootcamp Type *</label>
+                        <select name="bootcamp_type" required>
+                            
+                                <option value="training">Pet Training</option>
+                            
+                                <option value="breeding">Breeding Program</option>
+                            
+                                <option value="vaccination">Vaccination Drive</option>
+                            
+                                <option value="adoption">Adoption Drive</option>
+                            
+                                <option value="health">Health Checkup Camp</option>
+                            
+                                <option value="workshop">Pet Care Workshop</option>
+                            
+                                <option value="playdate">Pet Playdate</option>
+                            
+                                <option value="seminar">Educational Seminar</option>
+                            
+                                <option value="other">Other Event</option>
+                            
+                        </select>
+                    </div>
+
+                    <div class="form-group form-group-full">
+                        <label>Location / Venue</label>
+                        <input type="text" name="location" placeholder="e.g. Dhanmondi Lake Park or Shelter Campus">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Start Date &amp; Time *</label>
+                        <input type="datetime-local" name="start_date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>End Date &amp; Time *</label>
+                        <input type="datetime-local" name="end_date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Seat Capacity</label>
+                        <input type="number" name="capacity" value="25" min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Price (BDT ৳)</label>
+                        <input type="number" name="price" value="0" min="0" step="0.01">
+                    </div>
+
+                    <div class="form-group form-group-full" style="display:flex;align-items:center;gap:8px;">
+                        <input type="checkbox" name="is_paid" id="add_is_paid" style="width:auto;">
+                        <label for="add_is_paid" style="margin:0;cursor:pointer;">This is a Paid Bootcamp / Workshop</label>
+                    </div>
+
+                    <div class="form-group form-group-full">
+                        <label>Description &amp; Agenda</label>
+                        <textarea name="description" rows="3" placeholder="Describe the curriculum, requirements, and benefits..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-back" onclick="closeModal('addModal')">Cancel</button>
+                <button type="submit" class="btn-add">Save &amp; Publish Bootcamp</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 7. Edit Bootcamp Modal  -->
+<div class="modal-backdrop" id="editModal">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-pen-to-square" style="color:#3b82f6;"></i> Edit Bootcamp Details</h3>
+            <button class="modal-close" onclick="closeModal('editModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="editBootcampForm" onsubmit="handleEditBootcamp(event)">
+            <input type="hidden" id="edit_bootcamp_id" name="bootcamp_id">
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group form-group-full">
+                        <label>Bootcamp Title *</label>
+                        <input type="text" id="edit_title" name="title" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Hosting Shelter *</label>
+                        <select id="edit_shelter" name="shelter" required>
+                            
+                                <option value="28">Angel Paws Rescue</option>
+                            
+                                <option value="196">Apex Animal Animal Shelter (Dhaka #144)</option>
+                            
+                                <option value="96">Apex Animal Animal Shelter (Kushtia #44)</option>
+                            
+                                <option value="246">Apex Animal Animal Shelter (Mymensingh #194)</option>
+                            
+                                <option value="146">Apex Animal Animal Shelter (Sylhet #94)</option>
+                            
+                                <option value="221">Apex Animal Boarding House (Bogura #169)</option>
+                            
+                                <option value="71">Apex Animal Boarding House (Cox&#x27;s Bazar #19)</option>
+                            
+                                <option value="121">Apex Animal Boarding House (Feni #69)</option>
+                            
+                                <option value="171">Apex Animal Boarding House (Rangpur #119)</option>
+                            
+                                <option value="166">Bay Sanctuary Animal Shelter (Barishal #114)</option>
+                            
+                                <option value="66">Bay Sanctuary Animal Shelter (Chattogram #14)</option>
+                            
+                                <option value="216">Bay Sanctuary Animal Shelter (Moulvibazar #164)</option>
+                            
+                                <option value="116">Bay Sanctuary Animal Shelter (Tangail #64)</option>
+                            
+                                <option value="141">Bay Sanctuary Boarding House (Cox&#x27;s Bazar #89)</option>
+                            
+                                <option value="191">Bay Sanctuary Boarding House (Dhaka #139)</option>
+                            
+                                <option value="91">Bay Sanctuary Boarding House (Khulna #39)</option>
+                            
+                                <option value="241">Bay Sanctuary Boarding House (Rangpur #189)</option>
+                            
+                                <option value="20">Brave Tails Shelter</option>
+                            
+                                <option value="209">Breeze Valley Animal Oasis (Cox&#x27;s Bazar #157)</option>
+                            
+                                <option value="59">Breeze Valley Animal Oasis (Dhaka #7)</option>
+                            
+                                <option value="109">Breeze Valley Animal Oasis (Gazipur #57)</option>
+                            
+                                <option value="159">Breeze Valley Animal Oasis (Khulna #107)</option>
+                            
+                                <option value="84">Breeze Valley Refuge (Bogura #32)</option>
+                            
+                                <option value="134">Breeze Valley Refuge (Chattogram #82)</option>
+                            
+                                <option value="184">Breeze Valley Refuge (Cumilla #132)</option>
+                            
+                                <option value="234">Breeze Valley Refuge (Kushtia #182)</option>
+                            
+                                <option value="15">Care For Paws Foundation</option>
+                            
+                                <option value="99">Caring Hands Animal Oasis (Barishal #47)</option>
+                            
+                                <option value="199">Caring Hands Animal Oasis (Dhaka #147)</option>
+                            
+                                <option value="249">Caring Hands Animal Oasis (Gazipur #197)</option>
+                            
+                                <option value="149">Caring Hands Animal Oasis (Rajshahi #97)</option>
+                            
+                                <option value="124">Caring Hands Refuge (Dhaka #72)</option>
+                            
+                                <option value="174">Caring Hands Refuge (Dinajpur #122)</option>
+                            
+                                <option value="224">Caring Hands Refuge (Pabna #172)</option>
+                            
+                                <option value="74">Caring Hands Refuge (Sylhet #22)</option>
+                            
+                                <option value="18">Chittagong Pet Haven</option>
+                            
+                                <option value="11">City Animal Rescue</option>
+                            
+                                <option value="207">Compassion Care Center (Chattogram #155)</option>
+                            
+                                <option value="57">Compassion Care Center (Dhaka #5)</option>
+                            
+                                <option value="157">Compassion Care Center (Khulna #105)</option>
+                            
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Bootcamp Type *</label>
+                        <select id="edit_bootcamp_type" name="bootcamp_type" required>
+                            
+                                <option value="training">Pet Training</option>
+                            
+                                <option value="breeding">Breeding Program</option>
+                            
+                                <option value="vaccination">Vaccination Drive</option>
+                            
+                                <option value="adoption">Adoption Drive</option>
+                            
+                                <option value="health">Health Checkup Camp</option>
+                            
+                                <option value="workshop">Pet Care Workshop</option>
+                            
+                                <option value="playdate">Pet Playdate</option>
+                            
+                                <option value="seminar">Educational Seminar</option>
+                            
+                                <option value="other">Other Event</option>
+                            
+                        </select>
+                    </div>
+
+                    <div class="form-group form-group-full">
+                        <label>Location / Venue</label>
+                        <input type="text" id="edit_location" name="location">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Start Date &amp; Time *</label>
+                        <input type="datetime-local" id="edit_start_date" name="start_date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>End Date &amp; Time *</label>
+                        <input type="datetime-local" id="edit_end_date" name="end_date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Seat Capacity</label>
+                        <input type="number" id="edit_capacity" name="capacity" min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Price (BDT ৳)</label>
+                        <input type="number" id="edit_price" name="price" min="0" step="0.01">
+                    </div>
+
+                    <div class="form-group form-group-full" style="display:flex;align-items:center;gap:8px;">
+                        <input type="checkbox" id="edit_is_paid" name="is_paid" style="width:auto;">
+                        <label for="edit_is_paid" style="margin:0;cursor:pointer;">This is a Paid Bootcamp / Workshop</label>
+                    </div>
+
+                    <div class="form-group form-group-full">
+                        <label>Description &amp; Agenda</label>
+                        <textarea id="edit_description" name="description" rows="3"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-back" onclick="closeModal('editModal')">Cancel</button>
+                <button type="submit" class="btn-add">Update Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 8. Participants Inspector Modal  -->
+<div class="modal-backdrop" id="participantsModal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-users-viewfinder" style="color:#8b5cf6;"></i> Enrolled Participants</h3>
+            <button class="modal-close" onclick="closeModal('participantsModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <div id="participantMeta" style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <h4 id="pmTitle" style="font-weight:800;color:var(--slate-900);">—</h4>
+                    <span id="pmShelter" style="font-size:0.8rem;color:var(--slate-500);">—</span>
+                </div>
+                <div id="pmSeats" style="font-weight:800;color:#3b82f6;font-size:0.9rem;">
+                    —
+                </div>
+            </div>
+
+            <div style="max-height:350px;overflow-y:auto;border:1px solid var(--slate-200);border-radius:10px;">
+                <table class="data-table" style="font-size:0.85rem;">
+                    <thead>
+                        <tr>
+                            <th>User Name</th>
+                            <th>Email Address</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Registration Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="participantsTableBody">
+                        <tr>
+                            <td colspan="5" style="text-align:center;padding:24px;">Loading participants...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-back" onclick="closeModal('participantsModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- 9. Delete Confirmation Modal  -->
+<div class="modal-backdrop" id="deleteModal">
+    <div class="modal-dialog" style="max-width:440px;">
+        <div class="modal-header">
+            <h3 style="color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Delete Bootcamp</h3>
+            <button class="modal-close" onclick="closeModal('deleteModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <p style="font-size:0.92rem;color:var(--slate-700);line-height:1.5;">
+                Are you sure you want to remove <strong id="deleteBootcampName">this bootcamp</strong>? All participant bookings and history tied to this session will be affected.
+            </p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-back" onclick="closeModal('deleteModal')">Cancel</button>
+            <button type="button" class="btn-add" style="background:#ef4444;" onclick="confirmDelete()">Confirm Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- 10. Master Bootcamp Toggle Confirmation Modal  -->
+<div class="modal-backdrop" id="toggleBootcampsModal">
+    <div class="modal-dialog" style="max-width: 490px; border-radius: 20px; overflow: hidden; border: 1px solid rgba(226, 232, 240, 0.9); box-shadow: 0 25px 60px -15px rgba(0,0,0,0.25);">
+        
+        <!-- Dynamic Header with Glow -->
+        <div id="toggleModalHeader" style="padding: 24px 26px 18px 26px; border-bottom: 1.5px solid var(--slate-100); display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <div id="toggleModalIconBox" style="width: 50px; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; transition: all 0.25s ease;">
+                    <i id="toggleModalIcon" class="fa-solid fa-power-off"></i>
+                </div>
+                <div>
+                    <span id="toggleModalBadge" style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 9px; border-radius: 20px; display: inline-block; margin-bottom: 4px;">
+                        SYSTEM-WIDE STATUS
+                    </span>
+                    <h3 id="toggleModalTitle" style="font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 900; color: var(--slate-900); margin: 0; line-height: 1.2;">
+                        Pause All Platform Bootcamps?
+                    </h3>
+                </div>
+            </div>
+            <button class="modal-close" onclick="closeModal('toggleBootcampsModal')" style="padding: 6px; border-radius: 8px;">
+                <i class="fa-solid fa-xmark" style="font-size: 1.15rem;"></i>
+            </button>
+        </div>
+
+        <!-- Body with Action Explanations -->
+        <div class="modal-body" style="padding: 22px 26px;">
+            <p id="toggleModalLead" style="font-size: 0.92rem; color: var(--slate-600); line-height: 1.5; margin-bottom: 16px;">
+                You are about to change the availability of all shelter workshops and bootcamp events across PawHub.
+            </p>
+
+            <div id="toggleModalDetails" style="display: flex; flex-direction: column; gap: 10px;">
+                <!-- Content injected dynamically -->
+            </div>
+        </div>
+
+        <!-- Footer Buttons -->
+        <div class="modal-footer" style="padding: 16px 26px; background: var(--slate-50); display: flex; justify-content: flex-end; gap: 10px;">
+            <button type="button" class="btn-back" onclick="closeModal('toggleBootcampsModal')" style="padding: 10px 18px; border-radius: 10px;">
+                Cancel
+            </button>
+            <button type="button" id="toggleModalConfirmBtn" onclick="executeToggleAllBootcamps()" style="padding: 10px 22px; border-radius: 10px; font-weight: 800; font-family: 'Outfit', sans-serif; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
+                <span id="toggleModalConfirmText">Confirm Action</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Toast Notification -->
+<div id="phToastNotification" style="position: fixed; bottom: 28px; right: 28px; z-index: 99999; display: none; align-items: center; gap: 12px; padding: 14px 20px; border-radius: 14px; font-family: 'Outfit', sans-serif; font-size: 0.88rem; font-weight: 700; box-shadow: 0 16px 36px -4px rgba(0,0,0,0.25); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); transform: translateY(16px); opacity: 0; pointer-events: auto;">
+    <i id="phToastIcon" class="fa-solid fa-circle-check" style="font-size: 1.25rem;"></i>
+    <span id="phToastMessage">Action completed successfully.</span>
+</div>
+
+<script>
+    let activeDeleteId = null;
+
+    function openModal(id) {
+        document.getElementById(id).classList.add('show');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('show');
+    }
+
+    function openAddModal() {
+        document.getElementById('addBootcampForm').reset();
+        openModal('addModal');
+    }
+
+    async function openEditModal(id) {
+        try {
+            const res = await fetch(`/admin/premium-bootcamps/get/${id}/`, { credentials: 'include' });
+            const data = await res.json();
+            if (data.ok) {
+                document.getElementById('edit_bootcamp_id').value = data.id;
+                document.getElementById('edit_title').value = data.title;
+                document.getElementById('edit_shelter').value = data.shelter_id;
+                document.getElementById('edit_bootcamp_type').value = data.bootcamp_type;
+                document.getElementById('edit_location').value = data.location;
+                document.getElementById('edit_start_date').value = data.start_date ? data.start_date.substring(0, 16) : '';
+                document.getElementById('edit_end_date').value = data.end_date ? data.end_date.substring(0, 16) : '';
+                document.getElementById('edit_capacity').value = data.capacity;
+                document.getElementById('edit_price').value = data.price;
+                document.getElementById('edit_is_paid').checked = data.is_paid;
+                document.getElementById('edit_description').value = data.description;
+                openModal('editModal');
+            } else {
+                alert(data.error || 'Failed to fetch bootcamp details.');
+            }
+        } catch (e) {
+            alert('Failed to load bootcamp details: ' + e.message);
+        }
+    }
+
+    async function openParticipantsModal(id) {
+        openModal('participantsModal');
+        const tbody = document.getElementById('participantsTableBody');
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;">Loading participants...</td></tr>';
+        
+        try {
+            const res = await fetch(`/admin/premium-bootcamps/participants/${id}/`, { credentials: 'include' });
+            const data = await res.json();
+            if (data.ok) {
+                document.getElementById('pmTitle').textContent = data.bootcamp.title;
+                document.getElementById('pmShelter').textContent = `${data.bootcamp.shelter_name} • ${data.bootcamp.is_paid ? '৳' + data.bootcamp.price : 'Free'}`;
+                document.getElementById('pmSeats').textContent = `${data.bootcamp.enrolled_count} / ${data.bootcamp.capacity} Seats Enrolled`;
+
+                if (data.participants && data.participants.length > 0) {
+                    tbody.innerHTML = data.participants.map(p => `
+                        <tr>
+                            <td><strong>${p.full_name}</strong> <span style="font-size:0.75rem;color:#64748b;">(@${p.username})</span></td>
+                            <td>${p.email}</td>
+                            <td>${p.phone}</td>
+                            <td><span style="background:#eff6ff;color:#2563eb;padding:2px 8px;border-radius:4px;font-weight:700;font-size:0.75rem;text-transform:uppercase;">${p.status}</span></td>
+                            <td>${p.date}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#64748b;">No users enrolled in this bootcamp yet.</td></tr>';
+                }
+            }
+        } catch (e) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#ef4444;padding:24px;">Error loading participants: ${e.message}</td></tr>`;
+        }
+    }
+
+    function openDeleteModal(id, title) {
+        activeDeleteId = id;
+        document.getElementById('deleteBootcampName').textContent = `"${title}"`;
+        openModal('deleteModal');
+    }
+
+    async function handleAddBootcamp(e) {
+        e.preventDefault();
+        const form = document.getElementById('addBootcampForm');
+        const formData = new FormData(form);
+
+        try {
+            const res = await fetch('/admin/premium-bootcamps/add/', {
+                method: 'POST',
+                credentials: 'include',
+                body: formData
+            });
+            const data = await res.json();
+            if (data.ok) {
+                window.location.reload();
+            } else {
+                alert(data.error || 'Failed to create bootcamp.');
+            }
+        } catch (err) {
+            alert('Error creating bootcamp: ' + err.message);
+        }
+    }
+
+    async function handleEditBootcamp(e) {
+        e.preventDefault();
+        const form = document.getElementById('editBootcampForm');
+        const id = document.getElementById('edit_bootcamp_id').value;
+        const formData = new FormData(form);
+
+        try {
+            const res = await fetch(`/admin/premium-bootcamps/update/${id}/`, {
+                method: 'POST',
+                credentials: 'include',
+                body: formData
+            });
+            const data = await res.json();
+            if (data.ok) {
+                window.location.reload();
+            } else {
+                alert(data.error || 'Failed to update bootcamp.');
+            }
+        } catch (err) {
+            alert('Error updating bootcamp: ' + err.message);
+        }
+    }
+
+    async function confirmDelete() {
+        if (!activeDeleteId) return;
+        const targetId = activeDeleteId;
+        const deleteBtn = document.querySelector('#deleteModal .btn-add');
+        if (deleteBtn) {
+            deleteBtn.disabled = true;
+            deleteBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Deleting...';
+        }
+
+        try {
+            const res = await fetch(`/admin/premium-bootcamps/delete/${targetId}/`, {
+                method: 'POST'
+            });
+            const data = await res.json();
+            if (data && data.ok) {
+                closeModal('deleteModal');
+
+                // Animate and remove the row immediately without reloading the page
+                const row = document.getElementById(`bc-row-${targetId}`);
+                if (row) {
+                    row.style.transition = 'all 0.3s ease';
+                    row.style.opacity = '0';
+                    row.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        row.remove();
+                        const tbody = document.querySelector('.data-table tbody');
+                        if (tbody && tbody.querySelectorAll('tr[id^="bc-row-"]').length === 0) {
+                            tbody.innerHTML = `
+                                <tr>
+                                    <td colspan="7">
+                                        <div class="empty-state">
+                                            <i class="fa-solid fa-campground"></i>
+                                            <h3>No bootcamps found</h3>
+                                            <p>No bootcamp events match your selected timeline or filters.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }
+                    }, 300);
+                }
+
+                // Decrement total count in KPI cards if present
+                const totalCardVal = document.querySelector('.stat-card .stat-value');
+                if (totalCardVal) {
+                    const currentVal = parseInt(totalCardVal.textContent.trim(), 10);
+                    if (!isNaN(currentVal) && currentVal > 0) {
+                        totalCardVal.textContent = currentVal - 1;
+                    }
+                }
+
+                // Invalidate portal cache so future navigations get fresh data
+                if (window.portalCache) {
+                    window.portalCache.clear();
+                }
+                try {
+                    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+                        const k = sessionStorage.key(i);
+                        if (k && (k.startsWith('ph_p_') || k.startsWith('ph_p2_'))) sessionStorage.removeItem(k);
+                    }
+                } catch (_) {}
+
+                if (typeof window.notifyAdminMutation === 'function') {
+                    window.notifyAdminMutation('bootcamp_delete');
+                }
+            } else {
+                alert((data && data.error) || 'Failed to delete bootcamp.');
+            }
+        } catch (err) {
+            alert('Error deleting bootcamp: ' + err.message);
+        } finally {
+            if (deleteBtn) {
+                deleteBtn.disabled = false;
+                deleteBtn.innerHTML = 'Confirm Delete';
+            }
+        }
+    }
+
+    // ── Toast Notification System ──
+    function showAdminToast(message, isSuccess = true) {
+        const toast = document.getElementById('phToastNotification');
+        const msgEl = document.getElementById('phToastMessage');
+        const iconEl = document.getElementById('phToastIcon');
+        if (!toast || !msgEl || !iconEl) return;
+
+        msgEl.textContent = message;
+        if (isSuccess) {
+            toast.style.background = '#0F172A';
+            toast.style.color = '#FFFFFF';
+            toast.style.border = '1px solid rgba(16, 185, 129, 0.5)';
+            iconEl.className = 'fa-solid fa-circle-check';
+            iconEl.style.color = '#10B981';
+        } else {
+            toast.style.background = '#0F172A';
+            toast.style.color = '#FFFFFF';
+            toast.style.border = '1px solid rgba(239, 68, 68, 0.5)';
+            iconEl.className = 'fa-solid fa-circle-exclamation';
+            iconEl.style.color = '#EF4444';
+        }
+
+        toast.style.display = 'flex';
+        requestAnimationFrame(() => {
+            toast.style.transform = 'translateY(0)';
+            toast.style.opacity = '1';
+        });
+
+        clearTimeout(window._phToastTimer);
+        window._phToastTimer = setTimeout(() => {
+            toast.style.transform = 'translateY(16px)';
+            toast.style.opacity = '0';
+            setTimeout(() => { toast.style.display = 'none'; }, 300);
+        }, 4000);
+    }
+
+    let pendingToggleTargetState = null;
+
+    function toggleAllBootcamps(forceState) {
+        const btn = document.getElementById('masterBootcampToggleBtn');
+        if (!btn) return;
+
+        const currentState = btn.classList.contains('is-on');
+        const targetState = forceState !== undefined ? forceState : !currentState;
+        pendingToggleTargetState = targetState;
+
+        const modalIconBox = document.getElementById('toggleModalIconBox');
+        const modalIcon = document.getElementById('toggleModalIcon');
+        const modalBadge = document.getElementById('toggleModalBadge');
+        const modalTitle = document.getElementById('toggleModalTitle');
+        const modalLead = document.getElementById('toggleModalLead');
+        const modalDetails = document.getElementById('toggleModalDetails');
+        const confirmBtn = document.getElementById('toggleModalConfirmBtn');
+        const confirmText = document.getElementById('toggleModalConfirmText');
+
+        if (targetState) {
+            // Turning ON
+            modalIconBox.style.background = '#ECFDF5';
+            modalIconBox.style.color = '#10B981';
+            modalIcon.className = 'fa-solid fa-bolt';
+            modalBadge.style.background = '#D1FAE5';
+            modalBadge.style.color = '#065F46';
+            modalBadge.textContent = 'ACTIVATE PLATFORM';
+            modalTitle.textContent = 'Resume All Bootcamps?';
+            modalLead.textContent = 'Turning bootcamps ON will immediately reactivate the community event schedule across PawHub.';
+
+            modalDetails.innerHTML = `
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 12px;">
+                    <i class="fa-solid fa-calendar-check" style="color: #10B981; margin-top: 3px; font-size: 1rem;"></i>
+                    <div>
+                        <strong style="display: block; font-size: 0.85rem; color: #0F172A; margin-bottom: 2px;">User Calendar Resumed</strong>
+                        <span style="font-size: 0.8rem; color: #64748B; line-height: 1.4; display: block;">The pause notice banner will disappear, and all active bootcamps will be visible on the calendar.</span>
+                    </div>
+                </div>
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 12px;">
+                    <i class="fa-solid fa-ticket" style="color: #3B82F6; margin-top: 3px; font-size: 1rem;"></i>
+                    <div>
+                        <strong style="display: block; font-size: 0.85rem; color: #0F172A; margin-bottom: 2px;">Enrollment & Bookings Open</strong>
+                        <span style="font-size: 0.8rem; color: #64748B; line-height: 1.4; display: block;">Users will be able to register and enroll for workshops and training sessions again.</span>
+                    </div>
+                </div>
+            `;
+
+            confirmBtn.style.background = 'linear-gradient(135deg, #10B981 0%, #059669 100%)';
+            confirmBtn.style.color = '#FFFFFF';
+            confirmBtn.style.boxShadow = '0 4px 14px rgba(16, 185, 129, 0.35)';
+            confirmText.textContent = 'Turn All ON';
+        } else {
+            // Turning OFF
+            modalIconBox.style.background = '#FEF2F2';
+            modalIconBox.style.color = '#EF4444';
+            modalIcon.className = 'fa-solid fa-pause';
+            modalBadge.style.background = '#FEE2E2';
+            modalBadge.style.color = '#991B1B';
+            modalBadge.textContent = 'PAUSE PLATFORM';
+            modalTitle.textContent = 'Pause All Bootcamps?';
+            modalLead.textContent = 'Turning bootcamps OFF will temporarily suspend all public bootcamp events and workshops across PawHub.';
+
+            modalDetails.innerHTML = `
+                <div style="background: #FFF1F2; border: 1px solid #FECDD3; border-radius: 12px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 12px;">
+                    <i class="fa-solid fa-triangle-exclamation" style="color: #E11D48; margin-top: 3px; font-size: 1rem;"></i>
+                    <div>
+                        <strong style="display: block; font-size: 0.85rem; color: #9F1239; margin-bottom: 2px;">Public Notice Displayed</strong>
+                        <span style="font-size: 0.8rem; color: #881337; line-height: 1.4; display: block;">Users visiting the calendar page will see an informative pause banner explaining that workshops are offline.</span>
+                    </div>
+                </div>
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 12px;">
+                    <i class="fa-solid fa-shield-halved" style="color: #64748B; margin-top: 3px; font-size: 1rem;"></i>
+                    <div>
+                        <strong style="display: block; font-size: 0.85rem; color: #0F172A; margin-bottom: 2px;">Safe & Reversible</strong>
+                        <span style="font-size: 0.8rem; color: #64748B; line-height: 1.4; display: block;">Existing bootcamp data, attendees, and settings are preserved. You can resume anytime with 1 click.</span>
+                    </div>
+                </div>
+            `;
+
+            confirmBtn.style.background = 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)';
+            confirmBtn.style.color = '#FFFFFF';
+            confirmBtn.style.boxShadow = '0 4px 14px rgba(239, 68, 68, 0.35)';
+            confirmText.textContent = 'Turn All OFF';
+        }
+
+        openModal('toggleBootcampsModal');
+    }
+
+    async function executeToggleAllBootcamps() {
+        const btn = document.getElementById('masterBootcampToggleBtn');
+        const banner = document.getElementById('bootcampDisabledAdminBanner');
+        const confirmBtn = document.getElementById('toggleModalConfirmBtn');
+        if (!btn || pendingToggleTargetState === null) return;
+
+        const targetState = pendingToggleTargetState;
+
+        if (confirmBtn) {
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+        }
+
+        try {
+            const formData = new FormData();
+            formData.append('is_enabled', targetState ? 'true' : 'false');
+
+            const res = await fetch('/admin/premium-bootcamps/toggle-all/', {
+                method: 'POST',
+                credentials: 'include',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            const data = await res.json();
+            if (data && data.ok) {
+                closeModal('toggleBootcampsModal');
+                const isEnabled = data.is_enabled;
+                if (isEnabled) {
+                    btn.className = 'btn-toggle-all is-on';
+                    btn.innerHTML = `
+                        <span class="toggle-indicator"></span>
+                        <i class="fa-solid fa-toggle-on toggle-icon"></i>
+                        <span class="toggle-label">Bootcamps: <strong class="status-text">ON</strong></span>
+                    `;
+                    if (banner) banner.style.display = 'none';
+                } else {
+                    btn.className = 'btn-toggle-all is-off';
+                    btn.innerHTML = `
+                        <span class="toggle-indicator"></span>
+                        <i class="fa-solid fa-toggle-off toggle-icon"></i>
+                        <span class="toggle-label">Bootcamps: <strong class="status-text">OFF</strong></span>
+                    `;
+                    if (banner) banner.style.display = 'flex';
+                }
+
+                // Invalidate any portal template caches
+                if (window.portalCache) window.portalCache.clear();
+                try {
+                    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+                        const k = sessionStorage.key(i);
+                        if (k && (k.startsWith('ph_p_') || k.startsWith('ph_p2_') || k.startsWith('ph_p3_'))) sessionStorage.removeItem(k);
+                    }
+                } catch (_) {}
+
+                showAdminToast(data.toast || `All bootcamps successfully turned ${isEnabled ? 'ON' : 'OFF'}.`, true);
+            } else {
+                showAdminToast((data && data.error) || 'Failed to toggle bootcamps status.', false);
+            }
+        } catch (err) {
+            showAdminToast('Network error while toggling bootcamps: ' + err.message, false);
+        } finally {
+            if (confirmBtn) {
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = `<span id="toggleModalConfirmText">${targetState ? 'Turn All ON' : 'Turn All OFF'}</span>`;
+            }
+        }
+    }
+</script>
+<script src="/static/admin/js/search_auto_suggest.js?v=11.0"></script>
+</body>
+</html>

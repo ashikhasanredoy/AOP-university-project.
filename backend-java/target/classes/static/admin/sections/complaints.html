@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaints &amp; Support Tickets | PawHub Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/admin/css/custom_admin.css?v=16.0">
+    <style>
+        :root {
+            --slate-50: #F8FAFC;
+            --slate-100: #F1F5F9;
+            --slate-200: #E2E8F0;
+            --slate-300: #CBD5E1;
+            --slate-400: #94A3B8;
+            --slate-500: #64748B;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1E293B;
+            --slate-900: #0F172A;
+            
+            --primary: #ef4444;
+            --primary-hover: #dc2626;
+            --primary-light: #fef2f2;
+            
+            --success: #10b981;
+            --warning: #f59e0b;
+            --blue: #3b82f6;
+            
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 14px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 12px 28px -4px rgba(0, 0, 0, 0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--slate-50);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(239, 68, 68, 0.03) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.03) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--slate-800);
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 24px 28px 60px 28px;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .page-wrap { width: 100%; max-width: 100%; margin: 0 auto; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .page-title h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: var(--slate-900);
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-title p {
+            margin: 4px 0 0 0;
+            color: var(--slate-500);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* ── Frosted Glassmorphic Search Bar ── */
+        .search-wrapper {
+            position: relative;
+            display: inline-flex;
+            width: 380px;
+            max-width: 100%;
+            z-index: 100;
+        }
+
+        .search-container {
+            display: inline-flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            height: 48px !important;
+            background: rgba(255, 255, 255, 0.75) !important;
+            backdrop-filter: blur(20px) saturate(190%) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+            border-radius: 9999px !important;
+            box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.02), inset 0 1.5px 1.5px rgba(255, 255, 255, 1) !important;
+            padding: 0 16px 0 18px !important;
+            gap: 12px !important;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-sizing: border-box !important;
+            margin: 0 !important;
+            position: relative !important;
+        }
+
+        .search-container:hover {
+            background: rgba(255, 255, 255, 0.92) !important;
+            border-color: #ffffff !important;
+            box-shadow: 0 14px 34px -4px rgba(0, 0, 0, 0.09), 0 3px 8px rgba(0, 0, 0, 0.03), inset 0 1.5px 1.5px rgba(255, 255, 255, 1) !important;
+        }
+
+        .search-container:focus-within {
+            background: #ffffff !important;
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.16), 0 16px 36px -4px rgba(239, 68, 68, 0.12) !important;
+        }
+
+        .search-icon-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: var(--slate-400) !important;
+            font-size: 1.05rem !important;
+            flex-shrink: 0 !important;
+            line-height: 1 !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .search-container:focus-within .search-icon-wrap {
+            color: var(--primary) !important;
+            transform: scale(1.1) !important;
+        }
+
+        .search-input {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            outline: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            font-size: 0.94rem !important;
+            font-weight: 450 !important;
+            color: var(--slate-800) !important;
+            font-family: inherit !important;
+            box-shadow: none !important;
+            -webkit-appearance: none !important;
+            appearance: none !important;
+        }
+
+        .search-input::placeholder {
+            color: var(--slate-400) !important;
+            font-weight: 350 !important;
+            opacity: 0.95 !important;
+            letter-spacing: -0.01em !important;
+        }
+
+        .search-clear-btn {
+            display: none;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 22px !important;
+            height: 22px !important;
+            border-radius: 50% !important;
+            background: var(--slate-100) !important;
+            border: none !important;
+            color: var(--slate-500) !important;
+            font-size: 0.72rem !important;
+            cursor: pointer !important;
+            transition: all 0.18s ease !important;
+            padding: 0 !important;
+            flex-shrink: 0 !important;
+        }
+
+        .search-clear-btn:hover {
+            background: var(--slate-200) !important;
+            color: var(--slate-800) !important;
+            transform: scale(1.08) !important;
+        }
+
+        .search-kbd-hint {
+            display: inline-flex !important;
+            align-items: center !important;
+            flex-shrink: 0 !important;
+            pointer-events: none !important;
+        }
+
+        .search-kbd-hint kbd {
+            display: inline-block !important;
+            padding: 2px 6px !important;
+            font-size: 0.72rem !important;
+            font-weight: 600 !important;
+            color: var(--slate-400) !important;
+            background: var(--slate-50) !important;
+            border: 1px solid var(--slate-200) !important;
+            border-radius: 6px !important;
+            font-family: inherit !important;
+            line-height: 1.2 !important;
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+
+        .filter-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            background: #ffffff;
+            border: 1.5px solid var(--slate-200);
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--slate-600);
+            cursor: pointer;
+            transition: all 0.18s;
+            white-space: nowrap;
+            box-shadow: var(--shadow-sm);
+            font-family: inherit;
+            user-select: none;
+        }
+
+        .filter-pill:hover { background: var(--slate-100); color: var(--slate-900); }
+        .filter-pill.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 3px 10px rgba(239, 68, 68, 0.3);
+        }
+
+        .table-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--slate-200);
+            box-shadow: var(--shadow-md);
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            background: var(--slate-50);
+            border-bottom: 1.5px solid var(--slate-200);
+        }
+
+        th {
+            padding: 14px 20px !important;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--slate-500);
+            vertical-align: middle;
+        }
+
+        td {
+            padding: 14px 20px !important;
+            font-size: 0.88rem;
+            border-bottom: 1px solid var(--slate-100);
+            vertical-align: middle;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: #fafcff; }
+
+        .user-cell { display: flex; align-items: center; gap: 10px; }
+        .user-avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: #fee2e2; color: #dc2626;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.82rem; flex-shrink: 0;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .status-PENDING { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+        .status-RESOLVED { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+        .status-DONE { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+
+        .category-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.70rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 3px;
+            width: fit-content;
+        }
+        .category-bug { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .category-order { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+        .category-shelter { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+        .category-doctor { background: #f0f9ff; color: #0284c7; border: 1px solid #bae6fd; }
+        .category-general { background: #f5f3ff; color: #7c3aed; border: 1px solid #ddd6fe; }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            display: inline-block;
+        }
+
+        .reply-box {
+            background: #f0fdf4;
+            border-left: 3px solid #10b981;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 0.78rem;
+            color: #065f46;
+            margin-top: 4px;
+        }
+
+        .action-group { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+        .btn-reply {
+            background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe;
+            padding: 5px 12px; border-radius: 6px; font-weight: 700; font-size: 0.75rem;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+        }
+        .btn-reply:hover { background: #2563eb; color: #fff; }
+
+        .action-btn {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            border: none; cursor: pointer; transition: all 0.18s;
+            text-decoration: none;
+        }
+        .btn-view { background: #e0f2fe; color: #0284c7; }
+        .btn-delete { background: #fef2f2; color: #ef4444; }
+
+        /* Reply Modal */
+        .modal-backdrop {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(15, 23, 42, 0.6) !important;
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999 !important;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+            padding: 16px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        .modal-backdrop.show { opacity: 1; visibility: visible; display: flex !important; }
+        .modal-content {
+            background: #ffffff; width: 100%; max-width: 580px; max-height: 90vh;
+            border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .modal-header {
+            padding: 18px 24px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #ffffff; display: flex; align-items: center; justify-content: space-between;
+        }
+        .modal-header h3 { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .btn-modal-close { background: rgba(255, 255, 255, 0.15); border: none; color: #ffffff; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; }
+        .modal-body { padding: 22px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--slate-600); }
+        .form-control { width: 100%; padding: 9px 13px; background: #f8fafc; border: 1.5px solid var(--slate-200); border-radius: 9px; font-size: 0.88rem; outline: none; }
+        .modal-footer { padding: 16px 24px; background: var(--slate-50); border-top: 1px solid var(--slate-200); display: flex; justify-content: flex-end; gap: 12px; }
+        .btn { padding: 10px 22px; border-radius: 9px; font-weight: 800; font-size: 0.88rem; cursor: pointer; border: none; }
+        .btn-cancel { background: var(--slate-100); color: var(--slate-600); }
+        .btn-submit-reply { background: #2563eb; color: #ffffff; }
+
+        .toast-notify {
+            position: fixed; bottom: 28px; right: 28px; background: #0f172a; color: #ffffff;
+            padding: 12px 22px; border-radius: 12px; font-size: 0.86rem; font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); display: flex; align-items: center; gap: 10px;
+            z-index: 3000; opacity: 0; transform: translateY(20px); pointer-events: none; transition: all 0.25s;
+        }
+        .toast-notify.show { opacity: 1; transform: translateY(0); }
+        .empty-state { padding: 60px 20px; text-align: center; color: var(--slate-400); }
+    </style>
+</head>
+<body data-export-module="complaints">
+
+<div class="page-wrap">
+
+    <!--  PAGE HEADER  -->
+    <header class="page-header">
+        <div class="page-title">
+            <h1><i class="fa-solid fa-headset" style="color: #ef4444;"></i> Complaints &amp; Support</h1>
+            <p>Review customer reports, issues, dispute resolutions, and send replies</p>
+        </div>
+
+        <div class="header-actions">
+            <div class="export-dropdown-wrapper" data-module="complaints">
+                <button type="button" class="btn-export-dropdown" id="complaintExportBtn">
+                    <i class="fa-solid fa-file-export"></i> <span>Export Data</span> <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="export-menu">
+                    <div class="export-menu-header"><i class="fa-solid fa-download"></i> Format Options</div>
+                    <button type="button" class="export-menu-item" data-format="pdf">
+                        <div class="export-item-icon pdf"><i class="fa-solid fa-file-pdf"></i></div>
+                        <div class="export-item-info">
+                            <strong>PDF Report (.pdf)</strong>
+                            <small>Formatted print-ready document</small>
+                        </div>
+                    </button>
+                    <button type="button" class="export-menu-item" data-format="excel">
+                        <div class="export-item-icon excel"><i class="fa-solid fa-file-excel"></i></div>
+                        <div class="export-item-info">
+                            <strong>Excel Sheet (.xls)</strong>
+                            <small>Microsoft Excel spreadsheet</small>
+                        </div>
+                    </button>
+                    <button type="button" class="export-menu-item" data-format="csv">
+                        <div class="export-item-icon csv"><i class="fa-solid fa-file-csv"></i></div>
+                        <div class="export-item-info">
+                            <strong>CSV File (.csv)</strong>
+                            <small>Comma-separated dataset</small>
+                        </div>
+                    </button>
+                    <div class="export-menu-divider"></div>
+                    <button type="button" class="export-menu-item" data-format="print">
+                        <div class="export-item-icon print"><i class="fa-solid fa-print"></i></div>
+                        <div class="export-item-info">
+                            <strong>Print / Quick PDF</strong>
+                            <small>Open system print dialog</small>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <form method="GET" action="/admin/premium-complaints/" class="search-wrapper" style="margin: 0;">
+                
+                <div class="search-container">
+                    <span class="search-icon-wrap"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input type="text" name="q" id="complaintSearchInput" value="" class="search-input" placeholder="Find complaints, users, subjects..." autocomplete="off">
+                    
+                    <span class="search-kbd-hint"><kbd>↵</kbd></span>
+                </div>
+                <div class="search-suggestions-panel" id="complaintSuggestionsPanel"></div>
+            </form>
+        </div>
+    </header>
+
+    <!--  FILTER PILLS (Server-Side Paginated Filtering)  -->
+    <div class="filter-bar" id="complaintFilterBar">
+        <a href="/admin/premium-complaints/" class="filter-pill active" data-filter="all">
+            All Complaints (303)
+        </a>
+        <a href="/admin/premium-complaints/?status=PENDING" class="filter-pill " data-filter="PENDING">
+            Pending (130)
+        </a>
+        <a href="/admin/premium-complaints/?status=RESOLVED" class="filter-pill " data-filter="RESOLVED">
+            Resolved (113)
+        </a>
+        <a href="/admin/premium-complaints/?status=DONE" class="filter-pill " data-filter="DONE">
+            Done (60)
+        </a>
+    </div>
+
+    <!--  TABLE CARD  -->
+    <div class="table-card">
+        
+        <table>
+            <thead>
+                <tr>
+                    <th class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" id="selectAllCheckbox" title="Select all complaints">
+                        </label>
+                    </th>
+                    <th style="width: 21%;">Complainant</th>
+                    <th style="width: 31%;">Subject &amp; Issue Details</th>
+                    <th style="width: 14%;">Date</th>
+                    <th style="width: 14%;">Status</th>
+                    <th style="width: 16%; text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="complaintsTableBody">
+                
+                <tr id="complaint-row-83" class="complaint-row-item" data-status="PENDING" data-category="shelter" data-search-text="volunteer orientation webinar link was broken on registration day signed up for the monthly animal welfare volunteer drive, but the zoom meeting link gave an &#x27;invalid meeting id&#x27; error. seller_kazi_44 seller_44@pawhub.demo kazi ahmed shelter / adoption issue shelter  sep 03, 2026 september 03, 2026 2026-09-03">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="83">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">S</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Kazi Ahmed</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">seller_44@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-shelter">
+                                🏠 Shelter & Adoption
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Volunteer orientation webinar link was broken on registration day</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Signed up for the monthly animal welfare volunteer drive, but the Zoom meeting link …</span>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 03, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-PENDING" id="status-badge-83">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-83">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(83, 'Volunteer orientation webinar link was broken on registration day', '')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/83/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(83, 'Volunteer orientation webinar link was broken on registration day')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-233" class="complaint-row-item" data-status="DONE" data-category="shelter" data-search-text="volunteer orientation webinar link was broken on registration day signed up for the monthly animal welfare volunteer drive, but the zoom meeting link gave an &#x27;invalid meeting id&#x27; error. staff_adnan_23 shelter_staff_23@pawhub.demo adnan ali shelter / adoption issue shelter we rescheduled the orientation webinar with dedicated youtube live stream backup and emailed all registered volunteers. (case closed by senior support administration after customer verification). sep 03, 2026 september 03, 2026 2026-09-03">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="233">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">S</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Adnan Ali</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">shelter_staff_23@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-shelter">
+                                🏠 Shelter & Adoption
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Volunteer orientation webinar link was broken on registration day</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Signed up for the monthly animal welfare volunteer drive, but the Zoom meeting link …</span>
+                            
+                                <div class="reply-box" id="reply-box-233">
+                                    <strong>Admin Reply:</strong> We rescheduled the orientation webinar with dedicated YouTube live st…
+                                </div>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 03, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-DONE" id="status-badge-233">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-233">Done</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(233, 'Volunteer orientation webinar link was broken on registration day', 'We rescheduled the orientation webinar with dedicated YouTube live stream backup and emailed all registered volunteers. (Case closed by senior support administration after customer verification).')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/233/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(233, 'Volunteer orientation webinar link was broken on registration day')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-72" class="complaint-row-item" data-status="PENDING" data-category="order" data-search-text="customer support phone line was busy during order query tried calling helpline regarding delayed medicine delivery, but call disconnected after 10 minutes on hold. tanvir rahman tanvir.rahman@gmail.com order &amp; marketplace problem order  sep 03, 2026 september 03, 2026 2026-09-03">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="72">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">T</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Tanvir Rahman</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">tanvir.rahman@gmail.com</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-order">
+                                🛍️ Order Issue
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Customer support phone line was busy during order query</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Tried calling helpline regarding delayed medicine delivery, but call disconnected af…</span>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 03, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-PENDING" id="status-badge-72">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-72">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(72, 'Customer support phone line was busy during order query', '')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/72/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(72, 'Customer support phone line was busy during order query')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-160" class="complaint-row-item" data-status="RESOLVED" data-category="bug" data-search-text="search filter resets to default when changing page numbers on the pet adoption catalog, when i select &#x27;cats&#x27; and &#x27;dhaka&#x27; and then click page 2, the filters reset and show all dogs across bangladesh instead. staff_rifat_12 shelter_staff_12@pawhub.demo rifat uddin bug report / technical issue bug fixed in the latest frontend build. url query parameters now properly persist across pagination clicks. sep 03, 2026 september 03, 2026 2026-09-03">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="160">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">S</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Rifat Uddin</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">shelter_staff_12@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-bug">
+                                🐛 Technical Bug
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Search filter resets to default when changing page numbers</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">On the Pet Adoption Catalog, when I select &#x27;Cats&#x27; and &#x27;Dhaka&#x27; and then click Page 2,…</span>
+                            
+                                <div class="reply-box" id="reply-box-160">
+                                    <strong>Admin Reply:</strong> Fixed in the latest frontend build. URL query parameters now properly…
+                                </div>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 03, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-RESOLVED" id="status-badge-160">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-160">Resolved</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(160, 'Search filter resets to default when changing page numbers', 'Fixed in the latest frontend build. URL query parameters now properly persist across pagination clicks.')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/160/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(160, 'Search filter resets to default when changing page numbers')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-21" class="complaint-row-item" data-status="RESOLVED" data-category="bug" data-search-text="profile avatar crop tool distorts aspect ratio on wide monitor uploading a 1920x1080 banner image stretches my user avatar horizontally instead of maintaining a 1:1 circular crop. user_rashed_0061 owner_0061@pawhub.demo rashed talukder bug report / technical issue bug integrated a fixed aspect ratio (1:1) circular canvas cropper for all user avatars. sep 03, 2026 september 03, 2026 2026-09-03">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="21">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Rashed Talukder</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0061@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-bug">
+                                🐛 Technical Bug
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Profile avatar crop tool distorts aspect ratio on wide monitor</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Uploading a 1920x1080 banner image stretches my user avatar horizontally instead of …</span>
+                            
+                                <div class="reply-box" id="reply-box-21">
+                                    <strong>Admin Reply:</strong> Integrated a fixed aspect ratio (1:1) circular canvas cropper for all…
+                                </div>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 03, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-RESOLVED" id="status-badge-21">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-21">Resolved</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(21, 'Profile avatar crop tool distorts aspect ratio on wide monitor', 'Integrated a fixed aspect ratio (1:1) circular canvas cropper for all user avatars.')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/21/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(21, 'Profile avatar crop tool distorts aspect ratio on wide monitor')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-204" class="complaint-row-item" data-status="DONE" data-category="order" data-search-text="electronic pet feeder wifi module fails to pair with 5ghz network the smart feeder manual did not specify that the unit only supports 2.4ghz wifi networks, making initial setup impossible. user_munir_0034 owner_0034@pawhub.demo munir rahman order &amp; marketplace problem order we updated the product specification sheet to highlight 2.4ghz requirement and offered a free return if your router is incompatible. (case closed by senior support administration after customer verification). sep 03, 2026 september 03, 2026 2026-09-03">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="204">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Munir Rahman</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0034@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-order">
+                                🛍️ Order Issue
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Electronic pet feeder WiFi module fails to pair with 5GHz network</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">The smart feeder manual did not specify that the unit only supports 2.4GHz WiFi netw…</span>
+                            
+                                <div class="reply-box" id="reply-box-204">
+                                    <strong>Admin Reply:</strong> We updated the product specification sheet to highlight 2.4GHz requir…
+                                </div>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 03, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-DONE" id="status-badge-204">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-204">Done</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(204, 'Electronic pet feeder WiFi module fails to pair with 5GHz network', 'We updated the product specification sheet to highlight 2.4GHz requirement and offered a free return if your router is incompatible. (Case closed by senior support administration after customer verification).')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/204/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(204, 'Electronic pet feeder WiFi module fails to pair with 5GHz network')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-168" class="complaint-row-item" data-status="PENDING" data-category="bug" data-search-text="nagad payment fails with error 502 bad gateway during peak hours attempted to pay for veterinary consultation slot via nagad online payment, but received a 502 server error. dr_anika_02 doctor_02@pawhub.demo anika chowdhury bug report / technical issue bug  sep 03, 2026 september 03, 2026 2026-09-03">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="168">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">D</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Anika Chowdhury</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">doctor_02@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-bug">
+                                🐛 Technical Bug
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Nagad payment fails with Error 502 Bad Gateway during peak hours</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Attempted to pay for veterinary consultation slot via Nagad online payment, but rece…</span>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 03, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-PENDING" id="status-badge-168">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-168">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(168, 'Nagad payment fails with Error 502 Bad Gateway during peak hours', '')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/168/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(168, 'Nagad payment fails with Error 502 Bad Gateway during peak hours')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-15" class="complaint-row-item" data-status="PENDING" data-category="bug" data-search-text="password reset link says token expired immediately upon receipt requested a password reset link to my registered email. clicked it within 30 seconds, but received &#x27;invalid or expired token&#x27; error. user_kazi_0054 owner_0054@pawhub.demo kazi kabir bug report / technical issue bug  sep 03, 2026 september 03, 2026 2026-09-03">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="15">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Kazi Kabir</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0054@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-bug">
+                                🐛 Technical Bug
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Password reset link says token expired immediately upon receipt</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Requested a password reset link to my registered email. Clicked it within 30 seconds…</span>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 03, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-PENDING" id="status-badge-15">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-15">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(15, 'Password reset link says token expired immediately upon receipt', '')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/15/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(15, 'Password reset link says token expired immediately upon receipt')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-154" class="complaint-row-item" data-status="RESOLVED" data-category="general" data-search-text="praise for ai assistant accuracy in triaging minor pet symptoms the ai correctly advised me to consult a vet immediately when my cat had lethargy, which caught an early kidney issue. user_nafis_0057 owner_0057@pawhub.demo nafis miah general feedback / suggestion general we are thrilled that our clinical triage guardrails helped protect your cat&#x27;s health! sep 03, 2026 september 03, 2026 2026-09-03">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="154">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Nafis Miah</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0057@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-general">
+                                💡 General Suggestion
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Praise for AI Assistant accuracy in triaging minor pet symptoms</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">The AI correctly advised me to consult a vet immediately when my cat had lethargy, w…</span>
+                            
+                                <div class="reply-box" id="reply-box-154">
+                                    <strong>Admin Reply:</strong> We are thrilled that our clinical triage guardrails helped protect yo…
+                                </div>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 03, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-RESOLVED" id="status-badge-154">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-154">Resolved</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(154, 'Praise for AI Assistant accuracy in triaging minor pet symptoms', 'We are thrilled that our clinical triage guardrails helped protect your cat\u0027s health!')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/154/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(154, 'Praise for AI Assistant accuracy in triaging minor pet symptoms')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-89" class="complaint-row-item" data-status="DONE" data-category="shelter" data-search-text="shelter boarding webcam stream offline for 48 hours during stay paid extra for the 24/7 live kennel camera feature, but the video feed was down for the entire weekend. staff_jannat_03 shelter_staff_03@pawhub.demo jannat islam shelter / adoption issue shelter we refunded the webcam monitoring surcharge and upgraded the shelter&#x27;s backup broadband connection. (case closed by senior support administration after customer verification). sep 02, 2026 september 02, 2026 2026-09-02">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="89">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">S</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Jannat Islam</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">shelter_staff_03@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-shelter">
+                                🏠 Shelter & Adoption
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Shelter boarding webcam stream offline for 48 hours during stay</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Paid extra for the 24/7 live kennel camera feature, but the video feed was down for …</span>
+                            
+                                <div class="reply-box" id="reply-box-89">
+                                    <strong>Admin Reply:</strong> We refunded the webcam monitoring surcharge and upgraded the shelter&#x27;…
+                                </div>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 02, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-DONE" id="status-badge-89">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-89">Done</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(89, 'Shelter boarding webcam stream offline for 48 hours during stay', 'We refunded the webcam monitoring surcharge and upgraded the shelter\u0027s backup broadband connection. (Case closed by senior support administration after customer verification).')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/89/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(89, 'Shelter boarding webcam stream offline for 48 hours during stay')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-199" class="complaint-row-item" data-status="PENDING" data-category="order" data-search-text="glass aquarium heater arrived cracked despite fragile label opened package for order #ph-7719 and found the 100w submersible glass heater shattered into pieces. staff_nabil_06 shelter_staff_06@pawhub.demo nabil mahmud order &amp; marketplace problem order  sep 02, 2026 september 02, 2026 2026-09-02">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="199">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">S</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Nabil Mahmud</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">shelter_staff_06@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-order">
+                                🛍️ Order Issue
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Glass aquarium heater arrived cracked despite fragile label</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Opened package for Order #PH-7719 and found the 100W submersible glass heater shatte…</span>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 02, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-PENDING" id="status-badge-199">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-199">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(199, 'Glass aquarium heater arrived cracked despite fragile label', '')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/199/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(199, 'Glass aquarium heater arrived cracked despite fragile label')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-292" class="complaint-row-item" data-status="RESOLVED" data-category="general" data-search-text="suggestion to organize quarterly physical pet adoption fairs in dhaka hosting in-person adoption events in dhanmondi or gulshan parks would help hundreds of shelter animals find loving homes faster. farhan ahmed farhan.ahmed@gmail.com general feedback / suggestion general we are partnering with local animal welfare organizations to host the &#x27;pawhub mega adoption fest&#x27; this winter. sep 02, 2026 september 02, 2026 2026-09-02">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="292">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">F</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Farhan Ahmed</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">farhan.ahmed@gmail.com</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-general">
+                                💡 General Suggestion
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Suggestion to organize quarterly physical pet adoption fairs in Dhaka</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Hosting in-person adoption events in Dhanmondi or Gulshan parks would help hundreds …</span>
+                            
+                                <div class="reply-box" id="reply-box-292">
+                                    <strong>Admin Reply:</strong> We are partnering with local animal welfare organizations to host the…
+                                </div>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 02, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-RESOLVED" id="status-badge-292">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-292">Resolved</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(292, 'Suggestion to organize quarterly physical pet adoption fairs in Dhaka', 'We are partnering with local animal welfare organizations to host the \u0027PawHub Mega Adoption Fest\u0027 this winter.')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/292/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(292, 'Suggestion to organize quarterly physical pet adoption fairs in Dhaka')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-130" class="complaint-row-item" data-status="PENDING" data-category="doctor" data-search-text="veterinary diet plan instructions were unclear regarding portion grams prescription recommends weight-loss diet, but does not state how many grams of kibble per meal. staff_zahid_21 shelter_staff_21@pawhub.demo zahid gazi doctor / vet service issue doctor  sep 02, 2026 september 02, 2026 2026-09-02">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="130">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">S</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Zahid Gazi</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">shelter_staff_21@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-doctor">
+                                🩺 Vet & Doctor Service
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Veterinary diet plan instructions were unclear regarding portion grams</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Prescription recommends weight-loss diet, but does not state how many grams of kibbl…</span>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 02, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-PENDING" id="status-badge-130">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-130">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(130, 'Veterinary diet plan instructions were unclear regarding portion grams', '')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/130/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(130, 'Veterinary diet plan instructions were unclear regarding portion grams')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-73" class="complaint-row-item" data-status="RESOLVED" data-category="order" data-search-text="item out of stock notification received 3 days after ordering ordered specialty renal diet food on monday, only to be told on thursday that it cannot be fulfilled. owner4 owner4@example.com  order &amp; marketplace problem order we synchronized real-time inventory counts with our warehouse partner to prevent delayed out-of-stock notices. sep 02, 2026 september 02, 2026 2026-09-02">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="73">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">O</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">owner4</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner4@example.com</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-order">
+                                🛍️ Order Issue
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Item out of stock notification received 3 days after ordering</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Ordered specialty renal diet food on Monday, only to be told on Thursday that it can…</span>
+                            
+                                <div class="reply-box" id="reply-box-73">
+                                    <strong>Admin Reply:</strong> We synchronized real-time inventory counts with our warehouse partner…
+                                </div>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 02, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-RESOLVED" id="status-badge-73">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-73">Resolved</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(73, 'Item out of stock notification received 3 days after ordering', 'We synchronized real\u002Dtime inventory counts with our warehouse partner to prevent delayed out\u002Dof\u002Dstock notices.')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/73/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(73, 'Item out of stock notification received 3 days after ordering')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-153" class="complaint-row-item" data-status="RESOLVED" data-category="general" data-search-text="proposal for animal rescue ambulance volunteer dispatch network a community dispatch network where volunteer drivers can transport injured strays to emergency clinics. user_sadia_0019 owner_0019@pawhub.demo sadia molla general feedback / suggestion general we are piloting the &#x27;pawhub volunteer rescue fleet&#x27; in dhaka and chittagong metro areas. sep 02, 2026 september 02, 2026 2026-09-02">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="153">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Sadia Molla</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0019@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-general">
+                                💡 General Suggestion
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Proposal for animal rescue ambulance volunteer dispatch network</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">A community dispatch network where volunteer drivers can transport injured strays to…</span>
+                            
+                                <div class="reply-box" id="reply-box-153">
+                                    <strong>Admin Reply:</strong> We are piloting the &#x27;PawHub Volunteer Rescue Fleet&#x27; in Dhaka and Chit…
+                                </div>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 02, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-RESOLVED" id="status-badge-153">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-153">Resolved</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(153, 'Proposal for animal rescue ambulance volunteer dispatch network', 'We are piloting the \u0027PawHub Volunteer Rescue Fleet\u0027 in Dhaka and Chittagong metro areas.')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/153/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(153, 'Proposal for animal rescue ambulance volunteer dispatch network')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-61" class="complaint-row-item" data-status="RESOLVED" data-category="order" data-search-text="slow delivery to sylhet region taking over 8 days standard delivery to sylhet sadar usually takes 3 days, but my order #ph-4421 has taken over a week. humaira hossain shelter_staff_26@pawhub.demo order &amp; marketplace problem order severe weather conditions temporarily blocked the highway route. your package is out for delivery today. sep 02, 2026 september 02, 2026 2026-09-02">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="61">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">H</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Humaira Hossain</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">shelter_staff_26@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-order">
+                                🛍️ Order Issue
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Slow delivery to Sylhet region taking over 8 days</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Standard delivery to Sylhet Sadar usually takes 3 days, but my order #PH-4421 has ta…</span>
+                            
+                                <div class="reply-box" id="reply-box-61">
+                                    <strong>Admin Reply:</strong> Severe weather conditions temporarily blocked the highway route. Your…
+                                </div>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 02, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-RESOLVED" id="status-badge-61">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-61">Resolved</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(61, 'Slow delivery to Sylhet region taking over 8 days', 'Severe weather conditions temporarily blocked the highway route. Your package is out for delivery today.')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/61/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(61, 'Slow delivery to Sylhet region taking over 8 days')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-289" class="complaint-row-item" data-status="RESOLVED" data-category="general" data-search-text="praise for seamless adoption experience with serenity pet haven just wanted to thank the pawhub team! adopted our golden retriever puppy &#x27;peanut&#x27; last week and the digital contract and medical history transfer was flawless. user_tanvir_0024 owner_0024@pawhub.demo tanvir ahmed general feedback / suggestion general thank you so much for your heartwarming feedback! we have shared your message with the team at serenity pet haven. sep 02, 2026 september 02, 2026 2026-09-02">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="289">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Tanvir Ahmed</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0024@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-general">
+                                💡 General Suggestion
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Praise for seamless adoption experience with Serenity Pet Haven</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Just wanted to thank the PawHub team! Adopted our golden retriever puppy &#x27;Peanut&#x27; la…</span>
+                            
+                                <div class="reply-box" id="reply-box-289">
+                                    <strong>Admin Reply:</strong> Thank you so much for your heartwarming feedback! We have shared your…
+                                </div>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 02, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-RESOLVED" id="status-badge-289">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-289">Resolved</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(289, 'Praise for seamless adoption experience with Serenity Pet Haven', 'Thank you so much for your heartwarming feedback! We have shared your message with the team at Serenity Pet Haven.')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/289/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(289, 'Praise for seamless adoption experience with Serenity Pet Haven')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-208" class="complaint-row-item" data-status="PENDING" data-category="order" data-search-text="product color does not match website pictures (received orange instead of teal) the luxury velvet cat bed shown on the store was emerald teal, but the item delivered is bright orange. user_humaira_0031 owner_0031@pawhub.demo humaira khan order &amp; marketplace problem order  sep 02, 2026 september 02, 2026 2026-09-02">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="208">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Humaira Khan</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0031@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-order">
+                                🛍️ Order Issue
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Product color does not match website pictures (Received orange instead of teal)</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">The luxury velvet cat bed shown on the store was emerald teal, but the item delivere…</span>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 02, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-PENDING" id="status-badge-208">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-208">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(208, 'Product color does not match website pictures (Received orange instead of teal)', '')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/208/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(208, 'Product color does not match website pictures (Received orange instead of teal)')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-35" class="complaint-row-item" data-status="RESOLVED" data-category="bug" data-search-text="live chat drawer scrollbar disappears on windows chromium when scrolling up to view past ai consultation messages on windows 11 edge, the scrollbar thumb is invisible. dr_shakib_21 doctor_21@pawhub.demo shakib das bug report / technical issue bug added explicit custom webkit scrollbar styling with high-contrast thumb for windows browsers. sep 01, 2026 september 01, 2026 2026-09-01">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="35">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">D</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Shakib Das</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">doctor_21@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-bug">
+                                🐛 Technical Bug
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Live chat drawer scrollbar disappears on Windows Chromium</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">When scrolling up to view past AI consultation messages on Windows 11 Edge, the scro…</span>
+                            
+                                <div class="reply-box" id="reply-box-35">
+                                    <strong>Admin Reply:</strong> Added explicit custom WebKit scrollbar styling with high-contrast thu…
+                                </div>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 01, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-RESOLVED" id="status-badge-35">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-35">Resolved</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(35, 'Live chat drawer scrollbar disappears on Windows Chromium', 'Added explicit custom WebKit scrollbar styling with high\u002Dcontrast thumb for Windows browsers.')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/35/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(35, 'Live chat drawer scrollbar disappears on Windows Chromium')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-266" class="complaint-row-item" data-status="RESOLVED" data-category="doctor" data-search-text="tele-health audio quality was choppy during physical exam diagnosis the doctor&#x27;s microphone was cutting out every few seconds, making it difficult to understand the medication schedule. gm_1_member1 shadow_gm_1_member1@gmail.com ashik (user) doctor / vet service issue doctor we provided high-definition noise-canceling headsets to our verified partner veterinary clinics. sep 01, 2026 september 01, 2026 2026-09-01">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="266">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">G</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">ashik (user)</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">shadow_gm_1_member1@gmail.com</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-doctor">
+                                🩺 Vet & Doctor Service
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Tele-health audio quality was choppy during physical exam diagnosis</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">The doctor&#x27;s microphone was cutting out every few seconds, making it difficult to un…</span>
+                            
+                                <div class="reply-box" id="reply-box-266">
+                                    <strong>Admin Reply:</strong> We provided high-definition noise-canceling headsets to our verified …
+                                </div>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 01, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-RESOLVED" id="status-badge-266">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-266">Resolved</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(266, 'Tele\u002Dhealth audio quality was choppy during physical exam diagnosis', 'We provided high\u002Ddefinition noise\u002Dcanceling headsets to our verified partner veterinary clinics.')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/266/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(266, 'Tele\u002Dhealth audio quality was choppy during physical exam diagnosis')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-193" class="complaint-row-item" data-status="RESOLVED" data-category="order" data-search-text="incorrect harness size delivered (sent small instead of large) i ordered a large reflective tactical harness for my golden retriever in order #ph-8104, but received a small size that does not fit. staff1 shelter1@example.com  order &amp; marketplace problem order our return pickup team will collect the small harness tomorrow and deliver the correct large size directly to your doorstep. sep 01, 2026 september 01, 2026 2026-09-01">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="193">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">S</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">staff1</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">shelter1@example.com</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-order">
+                                🛍️ Order Issue
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Incorrect harness size delivered (Sent Small instead of Large)</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">I ordered a Large Reflective Tactical Harness for my Golden Retriever in Order #PH-8…</span>
+                            
+                                <div class="reply-box" id="reply-box-193">
+                                    <strong>Admin Reply:</strong> Our return pickup team will collect the Small harness tomorrow and de…
+                                </div>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 01, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-RESOLVED" id="status-badge-193">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-193">Resolved</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(193, 'Incorrect harness size delivered (Sent Small instead of Large)', 'Our return pickup team will collect the Small harness tomorrow and deliver the correct Large size directly to your doorstep.')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/193/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(193, 'Incorrect harness size delivered (Sent Small instead of Large)')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-140" class="complaint-row-item" data-status="PENDING" data-category="general" data-search-text="suggestion to add bengali language toggle across the entire web platform many pet parents in rural areas and older family members would benefit greatly from a full bangla interface option. seller_humaira_21 seller_21@pawhub.demo humaira ali general feedback / suggestion general  sep 01, 2026 september 01, 2026 2026-09-01">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="140">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">S</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Humaira Ali</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">seller_21@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-general">
+                                💡 General Suggestion
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Suggestion to add Bengali language toggle across the entire web platform</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Many pet parents in rural areas and older family members would benefit greatly from …</span>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 01, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-PENDING" id="status-badge-140">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-140">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(140, 'Suggestion to add Bengali language toggle across the entire web platform', '')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/140/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(140, 'Suggestion to add Bengali language toggle across the entire web platform')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-129" class="complaint-row-item" data-status="PENDING" data-category="doctor" data-search-text="doctor cancelled appointment 10 minutes prior to consultation took time off work for my pet&#x27;s consultation, only for it to be cancelled at the last minute. user_arif_0048 owner_0048@pawhub.demo arif ahmed doctor / vet service issue doctor  sep 01, 2026 september 01, 2026 2026-09-01">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="129">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Arif Ahmed</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0048@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-doctor">
+                                🩺 Vet & Doctor Service
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Doctor cancelled appointment 10 minutes prior to consultation</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Took time off work for my pet&#x27;s consultation, only for it to be cancelled at the las…</span>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 01, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-PENDING" id="status-badge-129">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-129">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(129, 'Doctor cancelled appointment 10 minutes prior to consultation', '')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/129/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(129, 'Doctor cancelled appointment 10 minutes prior to consultation')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-103" class="complaint-row-item" data-status="RESOLVED" data-category="shelter" data-search-text="shelter boarding staff fed wrong food brand to allergic pet provided 2 bags of hypoallergenic veterinary food, but staff fed standard shelter kibble causing an allergic flare-up. staff_sabrina_13 shelter_staff_13@pawhub.demo sabrina bhuiyan shelter / adoption issue shelter we covered the allergy treatment vet bill and installed prominent dietary restriction tags on all boarding enclosures. sep 01, 2026 september 01, 2026 2026-09-01">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="103">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">S</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">Sabrina Bhuiyan</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">shelter_staff_13@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-shelter">
+                                🏠 Shelter & Adoption
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Shelter boarding staff fed wrong food brand to allergic pet</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Provided 2 bags of hypoallergenic veterinary food, but staff fed standard shelter ki…</span>
+                            
+                                <div class="reply-box" id="reply-box-103">
+                                    <strong>Admin Reply:</strong> We covered the allergy treatment vet bill and installed prominent die…
+                                </div>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 01, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-RESOLVED" id="status-badge-103">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-103">Resolved</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(103, 'Shelter boarding staff fed wrong food brand to allergic pet', 'We covered the allergy treatment vet bill and installed prominent dietary restriction tags on all boarding enclosures.')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/103/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(103, 'Shelter boarding staff fed wrong food brand to allergic pet')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="complaint-row-219" class="complaint-row-item" data-status="PENDING" data-category="order" data-search-text="electric nail grinder missing usb charging cable in sealed packaging the box had the grinder and replacement heads, but the proprietary charging wire was missing from inside tray. shelter4 shelter4@gmail.com shelter order &amp; marketplace problem order  sep 01, 2026 september 01, 2026 2026-09-01">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="219">
+                        </label>
+                    </td>
+                    <!-- Complainant -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">S</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">shelter</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">shelter4@gmail.com</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Subject & Description -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 3px;">
+                            <span class="category-pill category-order">
+                                🛍️ Order Issue
+                                
+                            </span>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Electric nail grinder missing USB charging cable in sealed packaging</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">The box had the grinder and replacement heads, but the proprietary charging wire was…</span>
+                            
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 01, 2026
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="status-badge status-PENDING" id="status-badge-219">
+                            <span class="pulse-dot"></span>
+                            <span id="status-text-219">Pending</span>
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <button type="button" class="btn-reply" onclick="openReplyModal(219, 'Electric nail grinder missing USB charging cable in sealed packaging', '')">
+                                <i class="fa-solid fa-reply"></i> Reply
+                            </button>
+                            <a href="/admin/complaints/complaint/219/change/" class="action-btn btn-view" title="Edit Ticket">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteComplaintModal(219, 'Electric nail grinder missing USB charging cable in sealed packaging')" title="Delete Ticket">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+            </tbody>
+        </table>
+        
+<div class="pagination-bar" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid rgba(148, 163, 184, 0.2); background: rgba(15, 23, 42, 0.03); border-radius: 0 0 16px 16px; margin-top: 4px; flex-wrap: wrap; gap: 12px;">
+    <div style="font-size: 0.88rem; color: #64748b; font-weight: 500;">
+        Showing <strong style="color: #0f172a;">1</strong> to <strong style="color: #0f172a;">25</strong> of <strong style="color: #3b82f6;">303</strong> entries
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px;">
+        
+            <span style="padding: 6px 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #94a3b8; font-size: 0.85rem; font-weight: 600; cursor: not-allowed; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fa-solid fa-chevron-left"></i> Prev
+            </span>
+        
+
+        <span style="padding: 6px 14px; border-radius: 8px; background: #3b82f6; color: #ffffff; font-size: 0.85rem; font-weight: 700; box-shadow: 0 2px 6px rgba(59,130,246,0.3);">
+            1 / 13
+        </span>
+
+        
+            <a href="/admin/premium-complaints/?page=2" class="page-nav-btn" style="padding: 6px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;">
+                Next <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            <a href="/admin/premium-complaints/?page=13" class="page-nav-btn" style="padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.82rem; font-weight: 600; transition: all 0.2s;" title="Last Page">
+                <i class="fa-solid fa-angles-right"></i>
+            </a>
+        
+    </div>
+</div>
+
+
+        <div id="noComplaintsMatchState" class="empty-state" style="display: none;">
+            <i class="fa-solid fa-headset" style="font-size: 2.8rem; opacity: 0.3; margin-bottom: 12px;"></i>
+            <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.2rem; color: var(--slate-800); margin-bottom: 6px;">No Matching Complaints</h3>
+            <p style="font-size: 0.88rem;">No customer tickets match your selected filter or search query.</p>
+        </div>
+        
+    </div>
+
+</div>
+
+<!--  REPLY MODAL  -->
+<div class="modal-backdrop" id="replyModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-reply"></i> Admin Response</h3>
+            <button type="button" class="btn-modal-close" onclick="closeReplyModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <form id="replyForm" onsubmit="handleReplySubmit(event)">
+            <input type="hidden" name="csrfmiddlewaretoken" value="7CKHnfMLp7izxsNEHLzzn5E5MCh2E9vgVNAenIF3gXEnBdcXgwt0Z9ds9bnynL6T">
+            <div class="modal-body">
+                <p style="font-size: 0.88rem; color: var(--slate-600);">
+                    Replying to: <strong id="modalComplaintSubject" style="color: var(--slate-900);">Subject</strong>
+                </p>
+                <div class="form-group">
+                    <label>Response Message *</label>
+                    <textarea name="admin_reply" id="modalReplyText" class="form-control" rows="4" placeholder="Type your official reply/solution here..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Update Status</label>
+                    <select name="status" id="modalReplyStatus" class="form-control">
+                        <option value="RESOLVED" selected>Resolved</option>
+                        <option value="DONE">Done / Closed</option>
+                        <option value="PENDING">Keep as Pending</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" onclick="closeReplyModal()">Cancel</button>
+                <button type="submit" class="btn btn-submit-reply" id="btnSubmitReply">
+                    <i class="fa-solid fa-paper-plane"></i> Send Reply
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!--  DELETE CONFIRMATION MODAL  -->
+<div class="modal-backdrop" id="deleteComplaintModal">
+    <div class="modal-content" style="max-width: 420px; text-align: center; padding: 30px;">
+        <div style="width: 56px; height: 56px; background: #fee2e2; color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 16px;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--slate-900); margin-bottom: 8px;">Delete Complaint</h3>
+        <p style="color: var(--slate-500); font-size: 0.88rem; margin-bottom: 22px;">
+            Are you sure you want to permanently remove complaint <strong id="deleteComplaintSubject">Subject</strong>?
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <button type="button" class="btn btn-cancel" onclick="closeDeleteComplaintModal()">Cancel</button>
+            <button type="button" class="btn btn-confirm-delete" id="btnConfirmDeleteComplaint" onclick="confirmDeleteComplaintAction()">
+                <i class="fa-solid fa-trash-can"></i> Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+<!--  TOAST NOTIFICATION  -->
+<div class="toast-notify" id="complaintToast">
+    <i class="fa-solid fa-circle-check" style="color: #10b981;"></i>
+    <span id="complaintToastMessage">Action completed successfully</span>
+</div>
+
+<script src="/static/admin/js/search_auto_suggest.js?v=10.0"></script>
+<script src="/static/admin/js/table_markings.js?v=10.0"></script>
+<script src="/static/admin/js/universal_export.js?v=10.0"></script>
+
+<script>
+    let activeComplaintId = null;
+    let currentComplaintFilter = 'all';
+
+    function getCsrfToken() {
+        const input = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (input && input.value) return input.value;
+        const cookieVal = document.cookie.match('(^|;) ?csrftoken=([^;]*)(;|$)');
+        return cookieVal ? cookieVal[2] : '7CKHnfMLp7izxsNEHLzzn5E5MCh2E9vgVNAenIF3gXEnBdcXgwt0Z9ds9bnynL6T';
+    }
+
+    function applyComplaintFilter(filterKey, btnEl) {
+        currentComplaintFilter = filterKey;
+        document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        filterComplaintTable();
+
+        const url = new URL(window.location);
+        if (filterKey === 'all') {
+            url.searchParams.delete('status');
+        } else {
+            url.searchParams.set('status', filterKey);
+        }
+        window.history.replaceState({}, '', url);
+    }
+
+    function filterComplaintTable() {
+        const query = (document.getElementById('complaintSearchInput')?.value || '').toLowerCase().trim();
+        const rows = document.querySelectorAll('.complaint-row-item');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const st = row.getAttribute('data-status');
+            const searchText = row.getAttribute('data-search-text') || '';
+
+            const matchesFilter = (currentComplaintFilter === 'all') || (st === currentComplaintFilter);
+            const matchesSearch = window.AdminAutoSuggest ? AdminAutoSuggest.matchesRow(row, query) : (!query || (row.innerText || '').toLowerCase().includes(query.toLowerCase()));
+
+            if (matchesFilter && matchesSearch) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        const emptyEl = document.getElementById('noComplaintsMatchState');
+        if (emptyEl) {
+            emptyEl.style.display = (visibleCount === 0) ? '' : 'none';
+        }
+    }
+
+    function openReplyModal(id, subject, currentReply) {
+        activeComplaintId = id;
+        document.getElementById('modalComplaintSubject').textContent = subject;
+        document.getElementById('modalReplyText').value = currentReply || '';
+        const modal = document.getElementById('replyModal');
+        if (modal) modal.classList.add('show');
+    }
+
+    function closeReplyModal() {
+        activeComplaintId = null;
+        const modal = document.getElementById('replyModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function handleReplySubmit(e) {
+        e.preventDefault();
+        if (!activeComplaintId) return;
+
+        const form = document.getElementById('replyForm');
+        const formData = new FormData(form);
+        const submitBtn = document.getElementById('btnSubmitReply');
+        if (submitBtn) submitBtn.disabled = true;
+
+        fetch(`/admin/premium-complaints/reply/${activeComplaintId}/`, {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() },
+            body: formData
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                const badge = document.getElementById(`status-badge-${activeComplaintId}`);
+                const text = document.getElementById(`status-text-${activeComplaintId}`);
+                const row = document.getElementById(`complaint-row-${activeComplaintId}`);
+                if (row) row.setAttribute('data-status', res.status);
+                if (badge && text) {
+                    badge.className = `status-badge status-${res.status}`;
+                    text.textContent = res.status_display;
+                }
+                closeReplyModal();
+                showToast(res.message);
+                filterComplaintTable();
+            } else {
+                alert(res.error || 'Failed to send reply.');
+            }
+        })
+        .finally(() => { if (submitBtn) submitBtn.disabled = false; });
+    }
+
+    function openDeleteComplaintModal(id, subject) {
+        activeComplaintId = id;
+        document.getElementById('deleteComplaintSubject').textContent = `"${subject}"`;
+        const modal = document.getElementById('deleteComplaintModal');
+        if (modal) modal.classList.add('show');
+    }
+
+    function closeDeleteComplaintModal() {
+        activeComplaintId = null;
+        const modal = document.getElementById('deleteComplaintModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('complaintToast');
+        const msgEl = document.getElementById('complaintToastMessage');
+        if (!toast || !msgEl) return;
+        msgEl.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function confirmDeleteComplaintAction() {
+        if (!activeComplaintId) return;
+        const btn = document.getElementById('btnConfirmDeleteComplaint');
+        if (btn) btn.disabled = true;
+
+        fetch(`/admin/premium-complaints/delete/${activeComplaintId}/`, {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() }
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                const row = document.getElementById(`complaint-row-${activeComplaintId}`);
+                if (row) {
+                    row.style.transition = 'all 0.3s';
+                    row.style.opacity = '0';
+                    setTimeout(() => {
+                        row.remove();
+                        filterComplaintTable();
+                    }, 300);
+                }
+                closeDeleteComplaintModal();
+                showToast(res.message);
+            } else {
+                alert(res.error || 'Failed to delete complaint.');
+            }
+        })
+        .finally(() => { if (btn) btn.disabled = false; });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialStatus = urlParams.get('status');
+        const initialQ = urlParams.get('q');
+
+        if (initialQ && document.getElementById('complaintSearchInput')) {
+            document.getElementById('complaintSearchInput').value = initialQ;
+        }
+
+        if (initialStatus) {
+            const btn = document.querySelector(`.filter-pill[data-filter="${initialStatus}"]`);
+            if (btn) applyComplaintFilter(initialStatus, btn);
+            else filterComplaintTable();
+        } else {
+            filterComplaintTable();
+        }
+
+        // Initialize Complaint Auto-Suggestions
+        if (window.AdminAutoSuggest) {
+            new AdminAutoSuggest({
+                wrapper: '.search-wrapper',
+                input: '#complaintSearchInput',
+                panel: '#complaintSuggestionsPanel',
+                clearBtn: '#complaintSearchClear',
+                rowSelector: '.complaint-row-item',
+                itemType: 'complaint',
+                placeholder: 'Find complaints, users, subjects...',
+                quickFilters: [
+                    { label: '⏳ Pending', value: 'PENDING' },
+                    { label: '🔍 Under Review', value: 'REVIEWING' },
+                    { label: '✅ Resolved', value: 'RESOLVED' },
+                    { label: '🎉 Done', value: 'DONE' }
+                ],
+                onFilter: (query) => {
+                    filterComplaintTable();
+                },
+                extractItem: (row) => {
+                    const subjectEl = row.querySelector('td:nth-child(2) strong, .complaint-subject');
+                    const userEl = row.querySelector('td:nth-child(1) strong, .user-name');
+                    const dateEl = row.querySelector('td:nth-child(3)');
+                    const badgeEl = row.querySelector('.status-badge');
+                    const dateText = dateEl ? dateEl.textContent.trim().replace(/\s+/g, ' ') : '';
+
+                    return {
+                        title: subjectEl ? subjectEl.textContent.trim() : 'Complaint',
+                        sub: (dateText ? '📅 ' + dateText + ' • ' : '') + (userEl ? userEl.textContent.trim() + ' • ' : '') + (row.getAttribute('data-search-text') || ''),
+                        image: null,
+                        tag: badgeEl ? badgeEl.textContent.trim() : '',
+                        searchText: ((row.getAttribute('data-search-text') || '') + ' ' + (row.innerText || '')).toLowerCase()
+                    };
+                }
+            });
+        }
+
+        // Initialize Markings & Bulk Delete System
+        if (window.AdminMarkings) {
+            new AdminMarkings({
+                entityType: 'complaints',
+                entityLabel: 'Complaints',
+                tableSelector: 'table',
+                rowSelector: '.complaint-row-item',
+                selectAllSelector: '#selectAllCheckbox',
+                checkboxSelector: '.row-select-checkbox'
+            });
+        }
+    });
+</script>
+</body>
+</html>

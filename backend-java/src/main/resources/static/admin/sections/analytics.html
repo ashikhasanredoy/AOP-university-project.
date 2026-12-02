@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Analytics & Intelligence | PawHub Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --primary-hover: #6d28d9;
+            --primary-light: #ede9fe;
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-light: #fffbeb;
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-300: #cbd5e1;
+            --slate-400: #94a3b8;
+            --slate-500: #64748b;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #0f172a;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+            background-color: var(--slate-50);
+            color: var(--slate-800);
+            margin: 0;
+            padding: 24px 28px 60px 28px;
+            line-height: 1.5;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .analytics-container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            box-sizing: border-box;
+            font-size: 0.875rem;
+        }
+
+        /* ── Header ── */
+        .analytics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        .analytics-title h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--slate-800);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .analytics-title p {
+            color: var(--slate-500);
+            font-size: 0.88rem;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* ── Controls ── */
+        .controls-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            padding: 5px 8px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--slate-200);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+
+        .range-btn {
+            border: none;
+            background: transparent;
+            color: var(--slate-500);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .range-btn:hover {
+            background: var(--slate-100);
+            color: var(--slate-800);
+        }
+
+        .range-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(124, 58, 237, 0.25);
+        }
+
+        .refresh-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: var(--slate-500);
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .refresh-btn:hover {
+            color: var(--primary);
+        }
+
+        /* ── Summary KPI Cards ── */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 1300px) {
+            .kpi-row {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .kpi-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--slate-200);
+            padding: 12px 14px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            overflow: hidden;
+            box-sizing: border-box;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .kpi-card > div:last-child {
+            min-width: 0;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        .kpi-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-val {
+            font-size: clamp(1.05rem, 1.15vw, 1.25rem);
+            font-weight: 800;
+            color: var(--slate-800);
+            font-family: 'Outfit', sans-serif;
+            line-height: 1.15;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            display: block;
+        }
+
+        .kpi-lbl {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--slate-400);
+            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+
+        /* ── Category Filter Navigation ── */
+        .category-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            padding: 6px;
+            background: var(--slate-100);
+            border-radius: 14px;
+        }
+
+        .cat-tab {
+            border: none;
+            background: transparent;
+            color: var(--slate-500);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-family: inherit;
+        }
+
+        .cat-tab:hover {
+            background: var(--slate-200);
+            color: var(--slate-800);
+        }
+
+        .cat-tab.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        /* ── Analytics Grid ── */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        .chart-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--slate-200);
+            padding: 22px;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.07);
+        }
+
+        .chart-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .chart-card-header h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--slate-800);
+            font-family: 'Outfit', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-card-header p {
+            margin: 3px 0 0 0;
+            font-size: 0.76rem;
+            color: var(--slate-400);
+            font-weight: 500;
+        }
+
+        .chart-badge {
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 99px;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 270px;
+            min-height: 270px;
+            flex: 1;
+        }
+
+        @media (max-width: 1080px) {
+            .chart-card {
+                grid-column: span 12 !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="analytics-container">
+        <!-- Header -->
+        <header class="analytics-header">
+            <div class="analytics-title">
+                <h1>
+                    <span
+                        style="display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; background:#ede9fe; color:#7c3aed; border-radius:12px; font-size:1.2rem;">📊</span>
+                    Platform Analytics &amp; Intelligence
+                </h1>
+                <p>Real-time database analytics across users, pets, adoptions, commerce, veterinary care, shelters &amp;
+                    security logs</p>
+            </div>
+
+            <div class="controls-group">
+                <span
+                    style="font-size: 0.72rem; font-weight: 700; color: #94a3b8; padding: 0 6px; text-transform: uppercase;">Range:</span>
+                <button type="button" class="range-btn" data-period="30d" onclick="filterCharts('30d', this)">30
+                    Days</button>
+                <button type="button" class="range-btn active" data-period="6m" onclick="filterCharts('6m', this)">6
+                    Months</button>
+                <button type="button" class="range-btn" data-period="1y" onclick="filterCharts('1y', this)">1
+                    Year</button>
+                <button type="button" class="range-btn" data-period="all" onclick="filterCharts('all', this)">All
+                    Time</button>
+                <button type="button" class="refresh-btn" id="btnRefresh" onclick="refreshCharts()"
+                    title="Refresh telemetry">
+                    <i class="fas fa-sync-alt" id="refreshIcon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Top KPI Highlights -->
+        <section class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #eff6ff; color: #3b82f6;"><i class="fas fa-users"></i></div>
+                <div>
+                    <div class="kpi-val" id="kpiUsers">11002</div>
+                    <div class="kpi-lbl">Total Users</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #ecfdf5; color: #10b981;"><i
+                        class="fas fa-money-bill-wave"></i></div>
+                <div>
+                    <div class="kpi-val" id="kpiRevenue">৳6235103</div>
+                    <div class="kpi-lbl">Total Revenue</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #fffbeb; color: #f59e0b;"><i class="fas fa-paw"></i></div>
+                <div>
+                    <div class="kpi-val" id="kpiPets">753</div>
+                    <div class="kpi-lbl">Active Pets</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #fdf2f8; color: #ec4899;"><i class="fas fa-calendar-check"></i>
+                </div>
+                <div>
+                    <div class="kpi-val" id="kpiBookings">602</div>
+                    <div class="kpi-lbl">Bookings</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #f0fdfa; color: #0d9488;"><i class="fas fa-stethoscope"></i>
+                </div>
+                <div>
+                    <div class="kpi-val" id="kpiAppointments">190</div>
+                    <div class="kpi-lbl">Doctor Visits</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #f5f3ff; color: #8b5cf6;"><i class="fas fa-shopping-bag"></i>
+                </div>
+                <div>
+                    <div class="kpi-val" id="kpiOrders">296</div>
+                    <div class="kpi-lbl">Orders Placed</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #e0f2fe; color: #0284c7;"><i class="fas fa-hotel"></i></div>
+                <div>
+                    <div class="kpi-val" id="kpiShelters">231</div>
+                    <div class="kpi-lbl">Active Shelters</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category Filter Tabs -->
+        <nav class="category-nav">
+            <button type="button" class="cat-tab active" data-cat="all" onclick="switchCategory('all', this)">
+                <i class="fas fa-th-large"></i> All Analytics (12)
+            </button>
+            <button type="button" class="cat-tab" data-cat="users" onclick="switchCategory('users', this)">
+                <i class="fas fa-users"></i> Users &amp; Growth
+            </button>
+            <button type="button" class="cat-tab" data-cat="pets" onclick="switchCategory('pets', this)">
+                <i class="fas fa-paw"></i> Pets &amp; Adoptions
+            </button>
+            <button type="button" class="cat-tab" data-cat="shop" onclick="switchCategory('shop', this)">
+                <i class="fas fa-shopping-bag"></i> Shop &amp; Revenue
+            </button>
+            <button type="button" class="cat-tab" data-cat="medical" onclick="switchCategory('medical', this)">
+                <i class="fas fa-stethoscope"></i> Medical &amp; Shelters
+            </button>
+            <button type="button" class="cat-tab" data-cat="security" onclick="switchCategory('security', this)">
+                <i class="fas fa-shield-alt"></i> Security &amp; Logs
+            </button>
+        </nav>
+
+        <!-- 12-Chart Grid -->
+        <section class="charts-grid" id="chartsGrid">
+            <!-- 1. User Growth (7 cols) -->
+            <div class="chart-card" data-category="users" style="grid-column: span 7;">
+                <div class="chart-card-header">
+                    <div>
+                        <h3>👥 User Registrations &amp; Growth by Role</h3>
+                        <p>Monthly registration trajectory per user category</p>
+                    </div>
+                </div>
+                <div class="canvas-wrapper" style="min-height: 270px;">
+                    <canvas id="chartUserGrowth"></canvas>
+                </div>
+            </div>
+
+            <!-- 2. Role Distribution (5 cols) -->
+            <div class="chart-card" data-category="users" style="grid-column: span 5;">
+                <div class="chart-card-header">
+                    <div>
+                        <h3>🎭 Community Role Distribution</h3>
+                        <p>Active account proportion by user role</p>
+                    </div>
+                    <span class="chart-badge" id="badgeUsers" style="background: #eff6ff; color: #2563eb;">26
+                        Users</span>
+                </div>
+                <div class="canvas-wrapper" style="min-height: 270px;">
+                    <canvas id="chartUserRoles"></canvas>
+                </div>
+            </div>
+
+            <!-- 3. Operations Matrix (6 cols) -->
+            <div class="chart-card" data-category="users" style="grid-column: span 6;">
+                <div class="chart-card-header">
+                    <div>
+                        <h3>⚡ Cross-User Activity Matrix</h3>
+                        <p>Operations performed across platform modules</p>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="chartActivityMatrix"></canvas>
+                </div>
+            </div>
+
+            <!-- 4. Revenue & Transactions (6 cols) -->
+            <div class="chart-card" data-category="shop" style="grid-column: span 6;">
+                <div class="chart-card-header">
+                    <div>
+                        <h3>💳 Revenue Stream &amp; Completed Orders</h3>
+                        <p>Monthly platform earnings &amp; transaction count</p>
+                    </div>
+                    <span class="chart-badge" id="badgeRevenue" style="background: #ecfdf5; color: #059669;">৳0</span>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="chartRevenueTrend"></canvas>
+                </div>
+            </div>
+
+            <!-- 5. Pet Species (6 cols) -->
+            <div class="chart-card" data-category="pets" style="grid-column: span 6;">
+                <div class="chart-card-header">
+                    <div>
+                        <h3>🐾 Pet Species Breakdown</h3>
+                        <p>Registered animals cataloged by species</p>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="chartPetSpecies"></canvas>
+                </div>
+            </div>
+
+            <!-- 6. Adoption Pipeline (6 cols) -->
+            <div class="chart-card" data-category="pets" style="grid-column: span 6;">
+                <div class="chart-card-header">
+                    <div>
+                        <h3>💖 Adoption Pipeline Conversion</h3>
+                        <p>Application status flow from pending to accepted</p>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="chartAdoptionPipeline"></canvas>
+                </div>
+            </div>
+
+            <!-- 7. Doctor Appointments (6 cols) -->
+            <div class="chart-card" data-category="medical" style="grid-column: span 6;">
+                <div class="chart-card-header">
+                    <div>
+                        <h3>🩺 Doctor Appointments &amp; Care Status</h3>
+                        <p>Veterinary consultations distribution by status</p>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="chartDoctorAppointments"></canvas>
+                </div>
+            </div>
+
+            <!-- 8. Order Pipeline (6 cols) -->
+            <div class="chart-card" data-category="shop" style="grid-column: span 6;">
+                <div class="chart-card-header">
+                    <div>
+                        <h3>📦 Order Fulfillment Pipeline</h3>
+                        <p>Shop order progression (Pending, Delivered, Cancelled)</p>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="chartOrderPipeline"></canvas>
+                </div>
+            </div>
+
+            <!-- 9. Product Categories (6 cols) -->
+            <div class="chart-card" data-category="shop" style="grid-column: span 6;">
+                <div class="chart-card-header">
+                    <div>
+                        <h3>🏷️ Product Catalog by Category</h3>
+                        <p>Active shop products categorized by category</p>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="chartProductCategories"></canvas>
+                </div>
+            </div>
+
+            <!-- 10. Shelter Status (6 cols) -->
+            <div class="chart-card" data-category="medical" style="grid-column: span 6;">
+                <div class="chart-card-header">
+                    <div>
+                        <h3>🏡 Shelter Verification &amp; Operational Health</h3>
+                        <p>Shelters verified vs pending verification</p>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="chartShelterStatus"></canvas>
+                </div>
+            </div>
+
+            <!-- 11. Complaints (6 cols) -->
+            <div class="chart-card" data-category="security" style="grid-column: span 6;">
+                <div class="chart-card-header">
+                    <div>
+                        <h3>⚠️ User Complaints &amp; Resolution</h3>
+                        <p>Support ticket resolution status</p>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="chartComplaintStatus"></canvas>
+                </div>
+            </div>
+
+            <!-- 12. Activity Logs (6 cols) -->
+            <div class="chart-card" data-category="security" style="grid-column: span 6;">
+                <div class="chart-card-header">
+                    <div>
+                        <h3>📋 Audit Activity Logs by Module</h3>
+                        <p>System activity volume recorded across modules</p>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="chartActivityLogs"></canvas>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Initial Chart Data Payload -->
+    <script id="chartDataPayload" type="application/json">
+{"period": "6m", "summary": {"total_users": 11002, "total_revenue": 6235103.28, "active_pets": 753, "completed_bookings": 602, "completed_appointments": 190, "total_products": 628, "total_orders": 296, "total_shelters": 231}, "user_roles": {"labels": ["Pet Owners", "Shelter Staff", "Sellers", "Veterinarians", "Admins", "User"], "counts": [9082, 1231, 652, 32, 4, 1], "colors": ["#4680ff", "#10b981", "#ffb547", "#0d9488", "#e11d48", "#64748b"], "total": 11002}, "user_growth": {"labels": ["Aug 2026", "Sep 2026", "Nov 2026"], "datasets": [{"role": "owner", "label": "Pet Owners", "color": "#4680ff", "data": [0, 9066, 6]}, {"role": "shelter_staff", "label": "Shelter Staff", "color": "#10b981", "data": [0, 1225, 0]}, {"role": "seller", "label": "Sellers", "color": "#ffb547", "data": [0, 648, 0]}, {"role": "doctor", "label": "Veterinarians", "color": "#0d9488", "data": [0, 30, 0]}, {"role": "admin", "label": "Admins", "color": "#e11d48", "data": [1, 0, 0]}]}, "pet_growth": {"labels": ["Aug 2026", "Sep 2026", "Nov 2026"], "counts": [0, 1384, 0]}, "activity_breakdown": {"labels": ["\ud83d\udc3e Pets Listed", "\ud83d\udc96 Adoptions", "\ud83d\udcc5 Bookings", "\ud83e\ude7a Appointments", "\ud83d\udecd\ufe0f Products", "\ud83d\uded2 Orders Placed", "\u26a0\ufe0f Complaints"], "counts": [1384, 3956, 1437, 373, 620, 245, 299], "colors": ["#3b82f6", "#ec4899", "#8b5cf6", "#10b981", "#f59e0b", "#06b6d4", "#ef4444"]}, "revenue_trend": {"labels": ["Aug 2026", "Sep 2026", "Nov 2026"], "revenue": [1855.0, 6218748.89, 0.0], "transactions": [3, 2185, 0]}, "pet_species": {"labels": ["Dog", "Cat", "Bird", "Rabbit", "Hamster", "Fish", "Reptile", "Other"], "counts": [478, 428, 180, 119, 76, 54, 36, 27], "colors": ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#64748b"]}, "adoption_pipeline": {"labels": ["Pending", "Accepted", "Rejected", "Cancelled"], "counts": [1813, 1352, 620, 171], "percentages": [45.8, 34.2, 15.7, 4.3], "colors": ["#f59e0b", "#10b981", "#ef4444", "#94a3b8"]}, "doctor_appointments": {"labels": ["Confirmed", "Completed", "Pending", "Cancelled"], "counts": [94, 190, 85, 9], "colors": ["#10b981", "#3b82f6", "#f59e0b", "#ef4444"]}, "order_pipeline": {"labels": ["Pending", "Processing", "Delivered", "Cancelled"], "counts": [54, 0, 183, 14], "colors": ["#f59e0b", "#3b82f6", "#10b981", "#ef4444"]}, "product_categories": {"labels": ["Food", "Accessories"], "counts": [362, 266], "colors": ["#f59e0b", "#3b82f6"]}, "shelter_status": {"labels": ["Verified & Active", "Pending Verification", "Inactive / Paused"], "counts": [159, 70, 2], "colors": ["#10b981", "#f59e0b", "#94a3b8"]}, "complaint_status": {"labels": ["Resolved", "Pending", "Under Review"], "counts": [173, 130, 0], "colors": ["#10b981", "#ef4444", "#f59e0b"]}, "activity_logs": {"labels": ["Other", "Vet", "\ud83d\udecd\ufe0f Products", "\ud83d\udcc5 Bookings", "\ud83c\udfe1 Shelters", "\ud83d\udd10 Auth & Access", "Profile"], "counts": [5630, 3619, 2582, 1547, 1024, 788, 695], "colors": ["#3b82f6", "#8b5cf6", "#10b981", "#f59e0b", "#ec4899", "#06b6d4", "#e11d48"]}}
+</script>
+
+    <script>
+        let chartInstances = {};
+        let currentPeriod = '6m';
+        let currentCategory = 'all';
+
+        function initAnalytics() {
+            let payloadData = null;
+            const payloadScript = document.getElementById('chartDataPayload');
+            if (payloadScript && payloadScript.textContent.trim()) {
+                try {
+                    payloadData = JSON.parse(payloadScript.textContent);
+                } catch (e) {
+                    console.error('Failed to parse analytics payload:', e);
+                }
+            }
+            if (payloadData && !payloadData.error && payloadData.user_roles) {
+                renderCharts(payloadData);
+            } else {
+                fetch('/admin/dashboard/analytics-data/?period=' + currentPeriod, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                    .then(r => r.json())
+                    .then(d => renderCharts(d))
+                    .catch(err => console.error('Fetch analytics fallback error:', err));
+            }
+        }
+
+        function renderCharts(data) {
+            if (!data || data.error) return;
+
+            // KPI Badges
+            if (data.summary) {
+                const elUsers = document.getElementById('kpiUsers');
+                if (elUsers) {
+                    const uVal = Number(data.summary.total_users || 0);
+                    elUsers.textContent = uVal.toLocaleString();
+                    elUsers.title = uVal.toLocaleString();
+                }
+                const elRev = document.getElementById('kpiRevenue');
+                if (elRev) {
+                    const rVal = Number(data.summary.total_revenue || 0);
+                    const formattedRev = `৳${rVal.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+                    elRev.textContent = formattedRev;
+                    elRev.title = formattedRev;
+                }
+                const elPets = document.getElementById('kpiPets');
+                if (elPets) {
+                    const pVal = Number(data.summary.active_pets || 0);
+                    elPets.textContent = pVal.toLocaleString();
+                    elPets.title = pVal.toLocaleString();
+                }
+                const elBk = document.getElementById('kpiBookings');
+                if (elBk) {
+                    const bVal = Number(data.summary.completed_bookings || 0);
+                    elBk.textContent = bVal.toLocaleString();
+                    elBk.title = bVal.toLocaleString();
+                }
+                const elApt = document.getElementById('kpiAppointments');
+                if (elApt) {
+                    const aVal = Number(data.summary.completed_appointments || 0);
+                    elApt.textContent = aVal.toLocaleString();
+                    elApt.title = aVal.toLocaleString();
+                }
+                const elOrd = document.getElementById('kpiOrders');
+                if (elOrd) {
+                    const oVal = Number(data.summary.total_orders || 0);
+                    elOrd.textContent = oVal.toLocaleString();
+                    elOrd.title = oVal.toLocaleString();
+                }
+                const elSh = document.getElementById('kpiShelters');
+                if (elSh) {
+                    const sVal = Number(data.summary.total_shelters || 0);
+                    elSh.textContent = sVal.toLocaleString();
+                    elSh.title = sVal.toLocaleString();
+                }
+
+                const badgeRev = document.getElementById('badgeRevenue');
+                if (badgeRev) badgeRev.textContent = `৳${Number(data.summary.total_revenue || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+            }
+            if (data.user_roles) {
+                const badgeUsers = document.getElementById('badgeUsers');
+                if (badgeUsers) badgeUsers.textContent = `${data.user_roles.total || 0} Users`;
+            }
+
+            // 1. User Growth
+            const ctxGrowth = document.getElementById('chartUserGrowth');
+            if (ctxGrowth && data.user_growth) {
+                if (chartInstances.growth) chartInstances.growth.destroy();
+                const datasets = (data.user_growth.datasets || []).map(ds => ({
+                    label: ds.label,
+                    data: ds.data,
+                    borderColor: ds.color,
+                    backgroundColor: ds.color + '15',
+                    fill: true,
+                    tension: 0.35,
+                    borderWidth: 2.5,
+                    pointRadius: 3.5,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: ds.color,
+                }));
+                chartInstances.growth = new Chart(ctxGrowth, {
+                    type: 'line',
+                    data: { labels: data.user_growth.labels, datasets: datasets },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { position: 'top', labels: { boxWidth: 12, font: { family: 'Inter', size: 11, weight: '600' } } }
+                        },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } },
+                            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, font: { family: 'Inter', size: 11 } } }
+                        }
+                    }
+                });
+            }
+
+            // 2. User Roles
+            const ctxRoles = document.getElementById('chartUserRoles');
+            if (ctxRoles && data.user_roles) {
+                if (chartInstances.roles) chartInstances.roles.destroy();
+                chartInstances.roles = new Chart(ctxRoles, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.user_roles.labels,
+                        datasets: [{
+                            data: data.user_roles.counts,
+                            backgroundColor: data.user_roles.colors,
+                            borderWidth: 3,
+                            borderColor: '#ffffff',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { family: 'Inter', size: 11, weight: '600' } } }
+                        },
+                        cutout: '65%'
+                    }
+                });
+            }
+
+            // 3. Activity Matrix
+            const ctxActivity = document.getElementById('chartActivityMatrix');
+            if (ctxActivity && data.activity_breakdown) {
+                if (chartInstances.activity) chartInstances.activity.destroy();
+                chartInstances.activity = new Chart(ctxActivity, {
+                    type: 'bar',
+                    data: {
+                        labels: data.activity_breakdown.labels,
+                        datasets: [{
+                            label: 'Total Operations',
+                            data: data.activity_breakdown.counts,
+                            backgroundColor: data.activity_breakdown.colors,
+                            borderRadius: 8,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10, weight: '600' } } },
+                            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, font: { family: 'Inter', size: 11 } } }
+                        }
+                    }
+                });
+            }
+
+            // 4. Revenue Trend
+            const ctxRev = document.getElementById('chartRevenueTrend');
+            if (ctxRev && data.revenue_trend) {
+                if (chartInstances.rev) chartInstances.rev.destroy();
+                chartInstances.rev = new Chart(ctxRev, {
+                    data: {
+                        labels: data.revenue_trend.labels,
+                        datasets: [
+                            {
+                                type: 'line',
+                                label: 'Revenue (৳)',
+                                data: data.revenue_trend.revenue,
+                                borderColor: '#10b981',
+                                backgroundColor: '#10b98115',
+                                fill: true,
+                                tension: 0.35,
+                                borderWidth: 2.5,
+                                pointRadius: 4,
+                                pointBackgroundColor: '#10b981',
+                                yAxisID: 'yRevenue',
+                            },
+                            {
+                                type: 'bar',
+                                label: 'Transactions',
+                                data: data.revenue_trend.transactions,
+                                backgroundColor: '#3b82f640',
+                                borderColor: '#3b82f6',
+                                borderWidth: 1.5,
+                                borderRadius: 6,
+                                yAxisID: 'yTx',
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { position: 'top', labels: { boxWidth: 12, font: { family: 'Inter', size: 11, weight: '600' } } }
+                        },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } },
+                            yRevenue: {
+                                type: 'linear',
+                                position: 'left',
+                                beginAtZero: true,
+                                grid: { color: '#f1f5f9' },
+                                ticks: { callback: val => '৳' + Number(val).toLocaleString('en-US'), font: { family: 'Inter', size: 10 } }
+                            },
+                            yTx: {
+                                type: 'linear',
+                                position: 'right',
+                                beginAtZero: true,
+                                grid: { display: false },
+                                ticks: { stepSize: 1, font: { family: 'Inter', size: 10 } }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 5. Pet Species
+            const ctxPet = document.getElementById('chartPetSpecies');
+            if (ctxPet && data.pet_species) {
+                if (chartInstances.pets) chartInstances.pets.destroy();
+                chartInstances.pets = new Chart(ctxPet, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.pet_species.labels,
+                        datasets: [{
+                            data: data.pet_species.counts,
+                            backgroundColor: data.pet_species.colors,
+                            borderWidth: 3,
+                            borderColor: '#ffffff',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'right', labels: { boxWidth: 12, padding: 10, font: { family: 'Inter', size: 11, weight: '600' } } }
+                        },
+                        cutout: '60%'
+                    }
+                });
+            }
+
+            // 6. Adoption Pipeline
+            const ctxAdopt = document.getElementById('chartAdoptionPipeline');
+            if (ctxAdopt && data.adoption_pipeline) {
+                if (chartInstances.adopt) chartInstances.adopt.destroy();
+                chartInstances.adopt = new Chart(ctxAdopt, {
+                    type: 'bar',
+                    data: {
+                        labels: data.adoption_pipeline.labels,
+                        datasets: [{
+                            label: 'Adoptions',
+                            data: data.adoption_pipeline.counts,
+                            backgroundColor: data.adoption_pipeline.colors,
+                            borderRadius: 8,
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, font: { family: 'Inter', size: 10 } } },
+                            y: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11, weight: '600' } } }
+                        }
+                    }
+                });
+            }
+
+            // 7. Doctor Appointments
+            const ctxDoc = document.getElementById('chartDoctorAppointments');
+            if (ctxDoc && data.doctor_appointments) {
+                if (chartInstances.doc) chartInstances.doc.destroy();
+                chartInstances.doc = new Chart(ctxDoc, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.doctor_appointments.labels,
+                        datasets: [{
+                            data: data.doctor_appointments.counts,
+                            backgroundColor: data.doctor_appointments.colors,
+                            borderWidth: 3,
+                            borderColor: '#ffffff',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 10, font: { family: 'Inter', size: 11, weight: '600' } } }
+                        },
+                        cutout: '60%'
+                    }
+                });
+            }
+
+            // 8. Order Pipeline
+            const ctxOrd = document.getElementById('chartOrderPipeline');
+            if (ctxOrd && data.order_pipeline) {
+                if (chartInstances.order) chartInstances.order.destroy();
+                chartInstances.order = new Chart(ctxOrd, {
+                    type: 'bar',
+                    data: {
+                        labels: data.order_pipeline.labels,
+                        datasets: [{
+                            label: 'Orders',
+                            data: data.order_pipeline.counts,
+                            backgroundColor: data.order_pipeline.colors,
+                            borderRadius: 8,
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { stepSize: 5, font: { family: 'Inter', size: 10 } } },
+                            y: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11, weight: '600' } } }
+                        }
+                    }
+                });
+            }
+
+            // 9. Product Categories
+            const ctxProd = document.getElementById('chartProductCategories');
+            if (ctxProd && data.product_categories) {
+                if (chartInstances.prod) chartInstances.prod.destroy();
+                chartInstances.prod = new Chart(ctxProd, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.product_categories.labels,
+                        datasets: [{
+                            data: data.product_categories.counts,
+                            backgroundColor: data.product_categories.colors,
+                            borderWidth: 3,
+                            borderColor: '#ffffff',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'right', labels: { boxWidth: 12, padding: 10, font: { family: 'Inter', size: 11, weight: '600' } } }
+                        },
+                        cutout: '55%'
+                    }
+                });
+            }
+
+            // 10. Shelter Status
+            const ctxSh = document.getElementById('chartShelterStatus');
+            if (ctxSh && data.shelter_status) {
+                if (chartInstances.shelter) chartInstances.shelter.destroy();
+                chartInstances.shelter = new Chart(ctxSh, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.shelter_status.labels,
+                        datasets: [{
+                            data: data.shelter_status.counts,
+                            backgroundColor: data.shelter_status.colors,
+                            borderWidth: 3,
+                            borderColor: '#ffffff',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 10, font: { family: 'Inter', size: 11, weight: '600' } } }
+                        },
+                        cutout: '60%'
+                    }
+                });
+            }
+
+            // 11. Complaints Status
+            const ctxComp = document.getElementById('chartComplaintStatus');
+            if (ctxComp && data.complaint_status) {
+                if (chartInstances.comp) chartInstances.comp.destroy();
+                chartInstances.comp = new Chart(ctxComp, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.complaint_status.labels,
+                        datasets: [{
+                            data: data.complaint_status.counts,
+                            backgroundColor: data.complaint_status.colors,
+                            borderWidth: 3,
+                            borderColor: '#ffffff',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 10, font: { family: 'Inter', size: 11, weight: '600' } } }
+                        },
+                        cutout: '65%'
+                    }
+                });
+            }
+
+            // 12. Activity Logs
+            const ctxLogs = document.getElementById('chartActivityLogs');
+            if (ctxLogs && data.activity_logs) {
+                if (chartInstances.logs) chartInstances.logs.destroy();
+                chartInstances.logs = new Chart(ctxLogs, {
+                    type: 'bar',
+                    data: {
+                        labels: data.activity_logs.labels,
+                        datasets: [{
+                            label: 'Audit Events',
+                            data: data.activity_logs.counts,
+                            backgroundColor: data.activity_logs.colors,
+                            borderRadius: 8,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10, weight: '600' } } },
+                            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, font: { family: 'Inter', size: 10 } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function switchCategory(cat, btnEl) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+
+            const cards = document.querySelectorAll('.chart-card');
+            cards.forEach(card => {
+                const cardCat = card.getAttribute('data-category');
+                if (cat === 'all' || cardCat === cat) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function filterCharts(period, btnEl) {
+            currentPeriod = period;
+            document.querySelectorAll('.range-btn').forEach(btn => btn.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+
+            fetch(`/admin/dashboard/analytics-data/?period=${period}`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(r => r.json())
+                .then(data => {
+                    renderCharts(data);
+                    switchCategory(currentCategory, document.querySelector(`.cat-tab[data-cat="${currentCategory}"]`));
+                })
+                .catch(err => console.error('Failed to filter charts:', err));
+        }
+
+        function refreshCharts() {
+            const icon = document.getElementById('refreshIcon');
+            if (icon) icon.classList.add('fa-spin');
+
+            fetch(`/admin/dashboard/analytics-data/?period=${currentPeriod}`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(r => r.json())
+                .then(data => {
+                    renderCharts(data);
+                    switchCategory(currentCategory, document.querySelector(`.cat-tab[data-cat="${currentCategory}"]`));
+                })
+                .catch(err => console.error('Failed to refresh charts:', err))
+                .finally(() => {
+                    if (icon) icon.classList.remove('fa-spin');
+                });
+        }
+
+        function ensureChartJs(cb) {
+            if (typeof Chart !== 'undefined') {
+                cb();
+                return;
+            }
+            const existing = document.querySelector('script[src*="chart.js"]');
+            if (existing) {
+                existing.addEventListener('load', cb);
+                let checkCount = 0;
+                const poll = setInterval(() => {
+                    checkCount++;
+                    if (typeof Chart !== 'undefined') {
+                        clearInterval(poll);
+                        cb();
+                    } else if (checkCount > 40) {
+                        clearInterval(poll);
+                    }
+                }, 50);
+            } else {
+                const s = document.createElement('script');
+                s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+                s.onload = cb;
+                document.head.appendChild(s);
+            }
+        }
+
+        function bootAnalytics() {
+            ensureChartJs(() => {
+                setTimeout(initAnalytics, 60);
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootAnalytics);
+        } else {
+            bootAnalytics();
+        }
+    </script>
+</body>
+
+</html>

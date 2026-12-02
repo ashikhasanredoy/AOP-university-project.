@@ -1,0 +1,2690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Ratings &amp; Reviews Management | PawHub Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/admin/css/custom_admin.css?v=16.0">
+    <style>
+        :root {
+            --slate-50: #F8FAFC;
+            --slate-100: #F1F5F9;
+            --slate-200: #E2E8F0;
+            --slate-300: #CBD5E1;
+            --slate-400: #94A3B8;
+            --slate-500: #64748B;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1E293B;
+            --slate-900: #0F172A;
+            
+            --primary: #f59e0b;
+            --primary-hover: #d97706;
+            --primary-light: #fffbeb;
+            
+            --success: #10b981;
+            --danger: #ef4444;
+            --blue: #3b82f6;
+            
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 14px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 12px 28px -4px rgba(0, 0, 0, 0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--slate-50);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(245, 158, 11, 0.03) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.03) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--slate-800);
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 24px 28px 60px 28px;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .page-wrap { width: 100%; max-width: 100%; margin: 0 auto; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .page-title h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: var(--slate-900);
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-title p {
+            margin: 4px 0 0 0;
+            color: var(--slate-500);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* ── Frosted Glassmorphic Search Bar ── */
+        .search-wrapper {
+            position: relative;
+            display: inline-flex;
+            width: 380px;
+            max-width: 100%;
+            z-index: 100;
+        }
+
+        .search-container {
+            display: inline-flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            height: 48px !important;
+            background: rgba(255, 255, 255, 0.75) !important;
+            backdrop-filter: blur(20px) saturate(190%) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+            border-radius: 9999px !important;
+            box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.02), inset 0 1.5px 1.5px rgba(255, 255, 255, 1) !important;
+            padding: 0 16px 0 18px !important;
+            gap: 12px !important;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-sizing: border-box !important;
+            margin: 0 !important;
+            position: relative !important;
+        }
+
+        .search-container:hover {
+            background: rgba(255, 255, 255, 0.92) !important;
+            border-color: #ffffff !important;
+            box-shadow: 0 14px 34px -4px rgba(0, 0, 0, 0.09), 0 3px 8px rgba(0, 0, 0, 0.03), inset 0 1.5px 1.5px rgba(255, 255, 255, 1) !important;
+        }
+
+        .search-container:focus-within {
+            background: #ffffff !important;
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.16), 0 16px 36px -4px rgba(245, 158, 11, 0.12) !important;
+        }
+
+        .search-icon-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: var(--slate-400) !important;
+            font-size: 1.05rem !important;
+            flex-shrink: 0 !important;
+            line-height: 1 !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .search-container:focus-within .search-icon-wrap {
+            color: var(--primary) !important;
+            transform: scale(1.1) !important;
+        }
+
+        .search-input {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            outline: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            font-size: 0.94rem !important;
+            font-weight: 450 !important;
+            color: var(--slate-800) !important;
+            font-family: inherit !important;
+            box-shadow: none !important;
+            -webkit-appearance: none !important;
+            appearance: none !important;
+        }
+
+        .search-input::placeholder {
+            color: var(--slate-400) !important;
+            font-weight: 350 !important;
+            opacity: 0.95 !important;
+            letter-spacing: -0.01em !important;
+        }
+
+        .search-clear-btn {
+            display: none;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 22px !important;
+            height: 22px !important;
+            border-radius: 50% !important;
+            background: var(--slate-100) !important;
+            border: none !important;
+            color: var(--slate-500) !important;
+            font-size: 0.72rem !important;
+            cursor: pointer !important;
+            transition: all 0.18s ease !important;
+            padding: 0 !important;
+            flex-shrink: 0 !important;
+        }
+
+        .search-clear-btn:hover {
+            background: var(--slate-200) !important;
+            color: var(--slate-800) !important;
+            transform: scale(1.08) !important;
+        }
+
+        .search-kbd-hint {
+            display: inline-flex !important;
+            align-items: center !important;
+            flex-shrink: 0 !important;
+            pointer-events: none !important;
+        }
+
+        .search-kbd-hint kbd {
+            display: inline-block !important;
+            padding: 2px 6px !important;
+            font-size: 0.72rem !important;
+            font-weight: 600 !important;
+            color: var(--slate-400) !important;
+            background: var(--slate-50) !important;
+            border: 1px solid var(--slate-200) !important;
+            border-radius: 6px !important;
+            font-family: inherit !important;
+            line-height: 1.2 !important;
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+
+        .filter-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            background: #ffffff;
+            border: 1.5px solid var(--slate-200);
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--slate-600);
+            cursor: pointer;
+            transition: all 0.18s;
+            white-space: nowrap;
+            box-shadow: var(--shadow-sm);
+            font-family: inherit;
+            user-select: none;
+        }
+
+        .filter-pill:hover { background: var(--slate-100); color: var(--slate-900); }
+        .filter-pill.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3);
+        }
+
+        .table-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--slate-200);
+            box-shadow: var(--shadow-md);
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            background: var(--slate-50);
+            border-bottom: 1.5px solid var(--slate-200);
+        }
+
+        th {
+            padding: 14px 20px !important;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--slate-500);
+            vertical-align: middle;
+        }
+
+        td {
+            padding: 14px 20px !important;
+            font-size: 0.88rem;
+            border-bottom: 1px solid var(--slate-100);
+            vertical-align: middle;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: #fafcff; }
+
+        .star-rating { color: #f59e0b; font-size: 0.95rem; letter-spacing: 1px; }
+
+        .target-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: #f1f5f9;
+            color: var(--slate-700);
+        }
+
+        .verified-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 7px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .verified-yes { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+        .verified-no { background: #f1f5f9; color: #94a3b8; }
+
+        .user-cell { display: flex; align-items: center; gap: 10px; }
+        .user-avatar {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: #fef3c7; color: #b45309;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.8rem; flex-shrink: 0;
+        }
+
+        .action-group { display: flex; align-items: center; gap: 5px; justify-content: flex-end; }
+        .action-btn {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            border: none; cursor: pointer; transition: all 0.18s;
+            text-decoration: none;
+        }
+        .btn-view { background: #e0f2fe; color: #0284c7; }
+        .btn-delete { background: #fef2f2; color: #ef4444; }
+
+        /* Delete Modal */
+        .modal-backdrop {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(15, 23, 42, 0.6) !important;
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999 !important;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+            padding: 16px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        .modal-backdrop.show { opacity: 1; visibility: visible; display: flex !important; }
+        .modal-content {
+            background: #ffffff; width: 100%; max-width: 420px; max-height: 90vh;
+            border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+            display: flex; flex-direction: column; overflow: hidden;
+            text-align: center; padding: 30px;
+        }
+
+        .toast-notify {
+            position: fixed; bottom: 28px; right: 28px; background: #0f172a; color: #ffffff;
+            padding: 12px 22px; border-radius: 12px; font-size: 0.86rem; font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); display: flex; align-items: center; gap: 10px;
+            z-index: 3000; opacity: 0; transform: translateY(20px); pointer-events: none; transition: all 0.25s;
+        }
+        .toast-notify.show { opacity: 1; transform: translateY(0); }
+        .empty-state { padding: 60px 20px; text-align: center; color: var(--slate-400); }
+    </style>
+</head>
+<body data-export-module="reviews">
+
+<div class="page-wrap">
+
+    <!--  PAGE HEADER  -->
+    <header class="page-header">
+        <div class="page-title">
+            <h1><i class="fa-solid fa-star" style="color: #f59e0b;"></i> Reviews &amp; Ratings</h1>
+            <p>Monitor customer feedback, shelter reviews, doctor ratings, and testimonials</p>
+        </div>
+
+        <div class="header-actions">
+            <div class="export-dropdown-wrapper" data-module="reviews">
+                <button type="button" class="btn-export-dropdown" id="reviewExportBtn">
+                    <i class="fa-solid fa-file-export"></i> <span>Export Data</span> <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="export-menu">
+                    <div class="export-menu-header"><i class="fa-solid fa-download"></i> Format Options</div>
+                    <button type="button" class="export-menu-item" data-format="pdf">
+                        <div class="export-item-icon pdf"><i class="fa-solid fa-file-pdf"></i></div>
+                        <div class="export-item-info">
+                            <strong>PDF Report (.pdf)</strong>
+                            <small>Formatted print-ready document</small>
+                        </div>
+                    </button>
+                    <button type="button" class="export-menu-item" data-format="excel">
+                        <div class="export-item-icon excel"><i class="fa-solid fa-file-excel"></i></div>
+                        <div class="export-item-info">
+                            <strong>Excel Sheet (.xls)</strong>
+                            <small>Microsoft Excel spreadsheet</small>
+                        </div>
+                    </button>
+                    <button type="button" class="export-menu-item" data-format="csv">
+                        <div class="export-item-icon csv"><i class="fa-solid fa-file-csv"></i></div>
+                        <div class="export-item-info">
+                            <strong>CSV File (.csv)</strong>
+                            <small>Comma-separated dataset</small>
+                        </div>
+                    </button>
+                    <div class="export-menu-divider"></div>
+                    <button type="button" class="export-menu-item" data-format="print">
+                        <div class="export-item-icon print"><i class="fa-solid fa-print"></i></div>
+                        <div class="export-item-info">
+                            <strong>Print / Quick PDF</strong>
+                            <small>Open system print dialog</small>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <form method="GET" action="/admin/premium-reviews/" class="search-wrapper" style="margin: 0;">
+                
+                
+                <div class="search-container">
+                    <span class="search-icon-wrap"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input type="text" name="q" id="reviewSearchInput" value="" class="search-input" placeholder="Find reviews, reviewers, ratings..." autocomplete="off">
+                    
+                    <span class="search-kbd-hint"><kbd>↵</kbd></span>
+                </div>
+                <div class="search-suggestions-panel" id="reviewSuggestionsPanel"></div>
+            </form>
+        </div>
+    </header>
+
+    <!--  FILTER PILLS (Server-Side Paginated Filtering)  -->
+    <div class="filter-bar" id="reviewFilterBar">
+        <a href="/admin/premium-reviews/" class="filter-pill active" data-filter="all">
+            All (1647)
+        </a>
+        <a href="/admin/premium-reviews/?rating=5" class="filter-pill " data-filter="5">
+            5 Stars (1015)
+        </a>
+        <a href="/admin/premium-reviews/?rating=4" class="filter-pill " data-filter="4">
+            4 Stars (399)
+        </a>
+        <a href="/admin/premium-reviews/?rating=3" class="filter-pill " data-filter="3">
+            3 Stars (166)
+        </a>
+        <a href="/admin/premium-reviews/?rating=low" class="filter-pill " data-filter="low">
+            1-2 Stars (67)
+        </a>
+        <a href="/admin/premium-reviews/?review_type=shelter" class="filter-pill " data-filter="shelter">
+            Shelter Reviews (704)
+        </a>
+        <a href="/admin/premium-reviews/?review_type=doctor" class="filter-pill " data-filter="doctor">
+            Doctor Reviews (407)
+        </a>
+    </div>
+
+    <!--  TABLE CARD  -->
+    <div class="table-card">
+        
+        <table data-entity-type="reviews">
+            <thead>
+                <tr>
+                    <th class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" id="selectAllCheckbox" title="Select all reviews">
+                        </label>
+                    </th>
+                    <th style="width: 19%;">Reviewer</th>
+                    <th style="width: 15%;">Target / Entity</th>
+                    <th style="width: 14%;">Rating</th>
+                    <th style="width: 29%;">Comment &amp; Feedback</th>
+                    <th style="width: 11%;">Verified</th>
+                    <th style="width: 9%; text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="reviewsTableBody">
+                
+                <tr id="review-row-4259" class="review-row-item" data-rating="4" data-type="shelter" data-verified="true" data-search-text="smooth and transparent adoption process. thank you pawhub for helping us find our furry best friend! mustafiz_akter_6136 mustafiz.akter6136@pawhub.bd evergreen rehabilitation center (chattogram #150)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4259">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://randomuser.me/api/portraits/women/53.jpg" alt="mustafiz_akter_6136" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">M</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">mustafiz_akter_6136</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Evergreen Rehabilitation Center (Chattogram #150)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ☆
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">4.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Smooth and transparent adoption process. Thank you PawHub for helping us find our furry best friend!"
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4259" onclick="toggleReviewVerified(4259)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4259/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4259)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4258" class="review-row-item" data-rating="5" data-type="shelter" data-verified="true" data-search-text="wonderful shelter doing meaningful rescue work in bangladesh. proud to support them! sazzad_howlader_6130 sazzad.howlader6130@pawhub.bd second chance boarding house (chattogram #149)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4258">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://ui-avatars.com/api/?name=S+H&amp;background=3b82f6&amp;color=fff" alt="sazzad_howlader_6130" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">sazzad_howlader_6130</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Second Chance Boarding House (Chattogram #149)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">5.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Wonderful shelter doing meaningful rescue work in Bangladesh. Proud to support them!"
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4258" onclick="toggleReviewVerified(4258)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4258/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4258)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4257" class="review-row-item" data-rating="4" data-type="shelter" data-verified="true" data-search-text="great communication with photo and video updates throughout the entire stay. shahriar_sarkar_6124 shahriar.sarkar6124@pawhub.bd fur &amp; feather rescue home (dhaka #148)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4257">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://randomuser.me/api/portraits/women/41.jpg" alt="shahriar_sarkar_6124" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">shahriar_sarkar_6124</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Fur &amp; Feather Rescue Home (Dhaka #148)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ☆
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">4.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Great communication with photo and video updates throughout the entire stay."
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4257" onclick="toggleReviewVerified(4257)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4257/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4257)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4256" class="review-row-item" data-rating="4" data-type="shelter" data-verified="true" data-search-text="our dog came back happy, well-groomed, and relaxed. will definitely book again! sabbir_ali_6118 sabbir.ali6118@pawhub.bd caring hands animal oasis (dhaka #147)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4256">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://ui-avatars.com/api/?name=S+A&amp;background=8b5cf6&amp;color=fff" alt="sabbir_ali_6118" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">sabbir_ali_6118</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Caring Hands Animal Oasis (Dhaka #147)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ☆
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">4.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Our dog came back happy, well-groomed, and relaxed. Will definitely book again!"
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4256" onclick="toggleReviewVerified(4256)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4256/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4256)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4255" class="review-row-item" data-rating="5" data-type="shelter" data-verified="true" data-search-text="professional veterinary consultation. the doctor explained everything with great patience. tanvir_islam_6112 tanvir.islam6112@pawhub.bd homeward bound animal haven (dhaka #146)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4255">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://randomuser.me/api/portraits/women/29.jpg" alt="tanvir_islam_6112" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">T</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">tanvir_islam_6112</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Homeward Bound Animal Haven (Dhaka #146)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">5.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Professional veterinary consultation. The doctor explained everything with great patience."
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4255" onclick="toggleReviewVerified(4255)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4255/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4255)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4254" class="review-row-item" data-rating="4" data-type="shelter" data-verified="true" data-search-text="very clean, spacious cages, and loving caretakers. highly recommended for all pet parents! aditi_rahman_6106 aditi.rahman6106@pawhub.bd royal bengal care center (dhaka #145)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4254">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://ui-avatars.com/api/?name=A+R&amp;background=14b8a6&amp;color=fff" alt="aditi_rahman_6106" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">A</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">aditi_rahman_6106</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Royal Bengal Care Center (Dhaka #145)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ☆
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">4.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Very clean, spacious cages, and loving caretakers. Highly recommended for all pet parents!"
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4254" onclick="toggleReviewVerified(4254)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4254/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4254)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4253" class="review-row-item" data-rating="4" data-type="shelter" data-verified="true" data-search-text="exceptional facility! the staff took outstanding care of our pet during boarding. rupa_poddar_6100 rupa.poddar6100@pawhub.bd apex animal animal shelter (dhaka #144)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4253">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://randomuser.me/api/portraits/women/17.jpg" alt="rupa_poddar_6100" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">R</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">rupa_poddar_6100</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Apex Animal Animal Shelter (Dhaka #144)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ☆
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">4.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Exceptional facility! The staff took outstanding care of our pet during boarding."
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4253" onclick="toggleReviewVerified(4253)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4253/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4253)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4252" class="review-row-item" data-rating="5" data-type="shelter" data-verified="true" data-search-text="smooth and transparent adoption process. thank you pawhub for helping us find our furry best friend! sharmin_bhattacharjee_6094 sharmin.bhattacharjee6094@pawhub.bd heritage pet hub (dhaka #143)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4252">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://ui-avatars.com/api/?name=S+B&amp;background=f97316&amp;color=fff" alt="sharmin_bhattacharjee_6094" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">sharmin_bhattacharjee_6094</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Heritage Pet Hub (Dhaka #143)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">5.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Smooth and transparent adoption process. Thank you PawHub for helping us find our furry best friend!"
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4252" onclick="toggleReviewVerified(4252)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4252/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4252)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4251" class="review-row-item" data-rating="5" data-type="shelter" data-verified="true" data-search-text="wonderful shelter doing meaningful rescue work in bangladesh. proud to support them! anika_biswas_6088 anika.biswas6088@pawhub.bd warm hearts refuge (dhaka #142)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4251">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://randomuser.me/api/portraits/women/5.jpg" alt="anika_biswas_6088" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">A</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">anika_biswas_6088</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Warm Hearts Refuge (Dhaka #142)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">5.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Wonderful shelter doing meaningful rescue work in Bangladesh. Proud to support them!"
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4251" onclick="toggleReviewVerified(4251)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4251/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4251)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4250" class="review-row-item" data-rating="5" data-type="shelter" data-verified="true" data-search-text="great communication with photo and video updates throughout the entire stay. tasnim_banik_6082 tasnim.banik6082@pawhub.bd kindred spirits pet sanctuary (dhaka #141)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4250">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://ui-avatars.com/api/?name=T+B&amp;background=10b981&amp;color=fff" alt="tasnim_banik_6082" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">T</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">tasnim_banik_6082</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Kindred Spirits Pet Sanctuary (Dhaka #141)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">5.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Great communication with photo and video updates throughout the entire stay."
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4250" onclick="toggleReviewVerified(4250)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4250/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4250)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4249" class="review-row-item" data-rating="5" data-type="shelter" data-verified="true" data-search-text="our dog came back happy, well-groomed, and relaxed. will definitely book again! rishad_das_6076 rishad.das6076@pawhub.bd peaceful paws rehabilitation center (dhaka #140)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4249">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://randomuser.me/api/portraits/women/92.jpg" alt="rishad_das_6076" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">R</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">rishad_das_6076</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Peaceful Paws Rehabilitation Center (Dhaka #140)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">5.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Our dog came back happy, well-groomed, and relaxed. Will definitely book again!"
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4249" onclick="toggleReviewVerified(4249)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4249/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4249)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4248" class="review-row-item" data-rating="5" data-type="shelter" data-verified="true" data-search-text="professional veterinary consultation. the doctor explained everything with great patience. zubair_paul_6070 zubair.paul6070@pawhub.bd bay sanctuary boarding house (dhaka #139)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4248">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://ui-avatars.com/api/?name=Z+P&amp;background=ec4899&amp;color=fff" alt="zubair_paul_6070" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">Z</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">zubair_paul_6070</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Bay Sanctuary Boarding House (Dhaka #139)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">5.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Professional veterinary consultation. The doctor explained everything with great patience."
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4248" onclick="toggleReviewVerified(4248)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4248/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4248)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4247" class="review-row-item" data-rating="3" data-type="shelter" data-verified="true" data-search-text="very clean, spacious cages, and loving caretakers. highly recommended for all pet parents! mustafiz_jahan_6064 mustafiz.jahan6064@pawhub.bd sundarbans rescue home (feni #138)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4247">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://randomuser.me/api/portraits/women/80.jpg" alt="mustafiz_jahan_6064" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">M</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">mustafiz_jahan_6064</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Sundarbans Rescue Home (Feni #138)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ☆
+                            
+                                ☆
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">3.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Very clean, spacious cages, and loving caretakers. Highly recommended for all pet parents!"
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4247" onclick="toggleReviewVerified(4247)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4247/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4247)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4246" class="review-row-item" data-rating="5" data-type="shelter" data-verified="true" data-search-text="exceptional facility! the staff took outstanding care of our pet during boarding. sazzad_akter_6058 sazzad.akter6058@pawhub.bd padma river animal oasis (brahmanbaria #137)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4246">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://ui-avatars.com/api/?name=S+A&amp;background=6366f1&amp;color=fff" alt="sazzad_akter_6058" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">sazzad_akter_6058</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Padma River Animal Oasis (Brahmanbaria #137)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">5.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Exceptional facility! The staff took outstanding care of our pet during boarding."
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4246" onclick="toggleReviewVerified(4246)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4246/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4246)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4245" class="review-row-item" data-rating="5" data-type="shelter" data-verified="true" data-search-text="smooth and transparent adoption process. thank you pawhub for helping us find our furry best friend! shahriar_howlader_6052 shahriar.howlader6052@pawhub.bd surma valley animal haven (noakhali #136)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4245">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="shahriar_howlader_6052" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">shahriar_howlader_6052</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Surma Valley Animal Haven (Noakhali #136)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">5.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Smooth and transparent adoption process. Thank you PawHub for helping us find our furry best friend!"
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4245" onclick="toggleReviewVerified(4245)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4245/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4245)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4244" class="review-row-item" data-rating="3" data-type="shelter" data-verified="true" data-search-text="wonderful shelter doing meaningful rescue work in bangladesh. proud to support them! sabbir_sarkar_6046 sabbir.sarkar6046@pawhub.bd golden bark care center (noakhali #135)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4244">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://ui-avatars.com/api/?name=S+S&amp;background=3b82f6&amp;color=fff" alt="sabbir_sarkar_6046" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">sabbir_sarkar_6046</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Golden Bark Care Center (Noakhali #135)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ☆
+                            
+                                ☆
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">3.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Wonderful shelter doing meaningful rescue work in Bangladesh. Proud to support them!"
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4244" onclick="toggleReviewVerified(4244)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4244/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4244)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4243" class="review-row-item" data-rating="5" data-type="shelter" data-verified="true" data-search-text="great communication with photo and video updates throughout the entire stay. tanvir_ali_6040 tanvir.ali6040@pawhub.bd sunshine animal shelter (faridpur #134)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4243">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://randomuser.me/api/portraits/women/56.jpg" alt="tanvir_ali_6040" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">T</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">tanvir_ali_6040</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Sunshine Animal Shelter (Faridpur #134)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">5.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Great communication with photo and video updates throughout the entire stay."
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4243" onclick="toggleReviewVerified(4243)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4243/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4243)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4242" class="review-row-item" data-rating="4" data-type="shelter" data-verified="true" data-search-text="our dog came back happy, well-groomed, and relaxed. will definitely book again! aditi_islam_6034 aditi.islam6034@pawhub.bd loving care pet hub (tangail #133)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4242">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://ui-avatars.com/api/?name=A+I&amp;background=8b5cf6&amp;color=fff" alt="aditi_islam_6034" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">A</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">aditi_islam_6034</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Loving Care Pet Hub (Tangail #133)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ☆
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">4.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Our dog came back happy, well-groomed, and relaxed. Will definitely book again!"
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4242" onclick="toggleReviewVerified(4242)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4242/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4242)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4241" class="review-row-item" data-rating="3" data-type="shelter" data-verified="true" data-search-text="professional veterinary consultation. the doctor explained everything with great patience. rupa_rahman_6028 rupa.rahman6028@pawhub.bd breeze valley refuge (cumilla #132)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4241">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="rupa_rahman_6028" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">R</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">rupa_rahman_6028</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Breeze Valley Refuge (Cumilla #132)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ☆
+                            
+                                ☆
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">3.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Professional veterinary consultation. The doctor explained everything with great patience."
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4241" onclick="toggleReviewVerified(4241)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4241/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4241)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4240" class="review-row-item" data-rating="5" data-type="shelter" data-verified="true" data-search-text="very clean, spacious cages, and loving caretakers. highly recommended for all pet parents! sharmin_poddar_6022 sharmin.poddar6022@pawhub.bd guardian paws pet sanctuary (cumilla #131)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4240">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://ui-avatars.com/api/?name=S+P&amp;background=14b8a6&amp;color=fff" alt="sharmin_poddar_6022" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">S</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">sharmin_poddar_6022</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Guardian Paws Pet Sanctuary (Cumilla #131)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">5.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Very clean, spacious cages, and loving caretakers. Highly recommended for all pet parents!"
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4240" onclick="toggleReviewVerified(4240)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4240/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4240)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4239" class="review-row-item" data-rating="5" data-type="shelter" data-verified="true" data-search-text="exceptional facility! the staff took outstanding care of our pet during boarding. anika_bhattacharjee_6016 anika.bhattacharjee6016@pawhub.bd compassion rehabilitation center (narayanganj #130)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4239">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://randomuser.me/api/portraits/women/32.jpg" alt="anika_bhattacharjee_6016" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">A</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">anika_bhattacharjee_6016</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Compassion Rehabilitation Center (Narayanganj #130)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">5.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Exceptional facility! The staff took outstanding care of our pet during boarding."
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4239" onclick="toggleReviewVerified(4239)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4239/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4239)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4238" class="review-row-item" data-rating="4" data-type="shelter" data-verified="true" data-search-text="smooth and transparent adoption process. thank you pawhub for helping us find our furry best friend! tasnim_biswas_6010 tasnim.biswas6010@pawhub.bd happy tails boarding house (narayanganj #129)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4238">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://ui-avatars.com/api/?name=T+B&amp;background=f97316&amp;color=fff" alt="tasnim_biswas_6010" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">T</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">tasnim_biswas_6010</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Happy Tails Boarding House (Narayanganj #129)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ☆
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">4.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Smooth and transparent adoption process. Thank you PawHub for helping us find our furry best friend!"
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4238" onclick="toggleReviewVerified(4238)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4238/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4238)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4237" class="review-row-item" data-rating="5" data-type="shelter" data-verified="true" data-search-text="wonderful shelter doing meaningful rescue work in bangladesh. proud to support them! rishad_banik_6004 rishad.banik6004@pawhub.bd paws &amp; whiskers rescue home (gazipur #128)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4237">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://randomuser.me/api/portraits/women/20.jpg" alt="rishad_banik_6004" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">R</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">rishad_banik_6004</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Paws &amp; Whiskers Rescue Home (Gazipur #128)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">5.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Wonderful shelter doing meaningful rescue work in Bangladesh. Proud to support them!"
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4237" onclick="toggleReviewVerified(4237)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4237/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4237)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4236" class="review-row-item" data-rating="4" data-type="shelter" data-verified="true" data-search-text="great communication with photo and video updates throughout the entire stay. zubair_das_5998 zubair.das5998@pawhub.bd green meadows animal oasis (gazipur #127)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4236">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://ui-avatars.com/api/?name=Z+D&amp;background=10b981&amp;color=fff" alt="zubair_das_5998" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">Z</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">zubair_das_5998</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Green Meadows Animal Oasis (Gazipur #127)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ☆
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">4.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Great communication with photo and video updates throughout the entire stay."
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4236" onclick="toggleReviewVerified(4236)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4236/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4236)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="review-row-4235" class="review-row-item" data-rating="3" data-type="shelter" data-verified="true" data-search-text="our dog came back happy, well-groomed, and relaxed. will definitely book again! mustafiz_paul_5992 mustafiz.paul5992@pawhub.bd safe haven animal haven (gazipur #126)  sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="4235">
+                        </label>
+                    </td>
+                    <!-- Reviewer -->
+                    <td>
+                        <div class="user-cell">
+                            
+                            <img src="https://randomuser.me/api/portraits/women/8.jpg" alt="mustafiz_paul_5992" class="user-avatar" style="object-fit: cover;" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="user-avatar" style="display: none;">M</div>
+                            
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">mustafiz_paul_5992</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">Sep 06, 2026</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Target / Entity -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; font-size: 0.84rem; color: var(--slate-800);">
+                                
+                                    Safe Haven Animal Haven (Gazipur #126)
+                                
+                            </span>
+                            <span class="target-badge">Shelter Review</span>
+                        </div>
+                    </td>
+
+                    <!-- Rating -->
+                    <td>
+                        <div class="star-rating">
+                            
+                                ★
+                            
+                                ★
+                            
+                                ★
+                            
+                                ☆
+                            
+                                ☆
+                            
+                            <span style="font-size: 0.78rem; font-weight: 800; color: var(--slate-700); margin-left: 4px;">3.0</span>
+                        </div>
+                    </td>
+
+                    <!-- Comment -->
+                    <td>
+                        <p style="color: var(--slate-700); font-size: 0.84rem; line-height: 1.4;">
+                            "Our dog came back happy, well-groomed, and relaxed. Will definitely book again!"
+                        </p>
+                        
+                    </td>
+
+                    <!-- Verified -->
+                    <td>
+                        <span class="verified-chip verified-yes" id="verify-chip-4235" onclick="toggleReviewVerified(4235)" title="Click to toggle verified status">
+                            ✓ Verified
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/reviews/review/4235/change/" class="action-btn btn-view" title="Edit Review">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteReviewModal(4235)" title="Delete Review">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+            </tbody>
+        </table>
+        
+<div class="pagination-bar" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid rgba(148, 163, 184, 0.2); background: rgba(15, 23, 42, 0.03); border-radius: 0 0 16px 16px; margin-top: 4px; flex-wrap: wrap; gap: 12px;">
+    <div style="font-size: 0.88rem; color: #64748b; font-weight: 500;">
+        Showing <strong style="color: #0f172a;">1</strong> to <strong style="color: #0f172a;">25</strong> of <strong style="color: #3b82f6;">1647</strong> entries
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px;">
+        
+            <span style="padding: 6px 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #94a3b8; font-size: 0.85rem; font-weight: 600; cursor: not-allowed; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fa-solid fa-chevron-left"></i> Prev
+            </span>
+        
+
+        <span style="padding: 6px 14px; border-radius: 8px; background: #3b82f6; color: #ffffff; font-size: 0.85rem; font-weight: 700; box-shadow: 0 2px 6px rgba(59,130,246,0.3);">
+            1 / 66
+        </span>
+
+        
+            <a href="/admin/premium-reviews/?page=2" class="page-nav-btn" style="padding: 6px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;">
+                Next <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            <a href="/admin/premium-reviews/?page=66" class="page-nav-btn" style="padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.82rem; font-weight: 600; transition: all 0.2s;" title="Last Page">
+                <i class="fa-solid fa-angles-right"></i>
+            </a>
+        
+    </div>
+</div>
+
+
+        <div id="noReviewsMatchState" class="empty-state" style="display: none;">
+            <i class="fa-solid fa-star-half-stroke" style="font-size: 2.8rem; opacity: 0.3; margin-bottom: 12px;"></i>
+            <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.2rem; color: var(--slate-800); margin-bottom: 6px;">No Matching Reviews</h3>
+            <p style="font-size: 0.88rem;">No user reviews match your current filter criteria.</p>
+        </div>
+        
+    </div>
+
+</div>
+
+<!--  DELETE MODAL  -->
+<div class="modal-backdrop" id="deleteReviewModal">
+    <div class="modal-content">
+        <div style="width: 56px; height: 56px; background: #fee2e2; color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 16px;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--slate-900); margin-bottom: 8px;">Delete Review</h3>
+        <p style="color: var(--slate-500); font-size: 0.88rem; margin-bottom: 22px;">
+            Are you sure you want to permanently delete this user rating and feedback?
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <button type="button" class="action-btn" style="width: auto; padding: 10px 20px; border-radius: 9px; background: #f1f5f9; color: #475569;" onclick="closeDeleteReviewModal()">Cancel</button>
+            <button type="button" class="action-btn" style="width: auto; padding: 10px 20px; border-radius: 9px; background: #ef4444; color: #fff;" id="btnConfirmDeleteRev" onclick="confirmDeleteReviewAction()">
+                <i class="fa-solid fa-trash-can"></i> Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+<!--  TOAST NOTIFICATION  -->
+<div class="toast-notify" id="revToast">
+    <i class="fa-solid fa-circle-check" style="color: #10b981;"></i>
+    <span id="revToastMessage">Action completed successfully</span>
+</div>
+
+<script src="/static/admin/js/search_auto_suggest.js?v=10.0"></script>
+<script src="/static/admin/js/table_markings.js?v=10.0"></script>
+<script src="/static/admin/js/universal_export.js?v=10.0"></script>
+
+<script>
+    let activeReviewIdToDelete = null;
+    let currentReviewFilter = 'all';
+
+    function getCsrfToken() {
+        const input = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (input && input.value) return input.value;
+        const cookieVal = document.cookie.match('(^|;) ?csrftoken=([^;]*)(;|$)');
+        return cookieVal ? cookieVal[2] : '2KPWLw0lzfPbddv9JymDPAHOHWtQJmDQQVFtLZTDq5bZhYUsijg4rEgb4vzmsYet';
+    }
+
+    function applyReviewFilter(filterKey, btnEl) {
+        currentReviewFilter = filterKey;
+        document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        filterReviewTable();
+    }
+
+    function filterReviewTable() {
+        const query = (document.getElementById('reviewSearchInput')?.value || '').toLowerCase().trim();
+        const rows = document.querySelectorAll('.review-row-item');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const rating = parseInt(row.getAttribute('data-rating') || '0', 10);
+            const type = row.getAttribute('data-type');
+            const searchText = row.getAttribute('data-search-text') || '';
+
+            let matchesFilter = false;
+            if (currentReviewFilter === 'all') matchesFilter = true;
+            else if (currentReviewFilter === '5') matchesFilter = (rating === 5);
+            else if (currentReviewFilter === '4') matchesFilter = (rating === 4);
+            else if (currentReviewFilter === '3') matchesFilter = (rating === 3);
+            else if (currentReviewFilter === 'low') matchesFilter = (rating <= 2);
+            else if (currentReviewFilter === 'shelter') matchesFilter = (type === 'shelter');
+            else if (currentReviewFilter === 'doctor') matchesFilter = (type === 'doctor');
+            const matchesSearch = window.AdminAutoSuggest ? AdminAutoSuggest.matchesRow(row, query) : (!query || (row.innerText || '').toLowerCase().includes(query.toLowerCase()));
+
+            if (matchesFilter && matchesSearch) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        const emptyEl = document.getElementById('noReviewsMatchState');
+        if (emptyEl) {
+            emptyEl.style.display = (visibleCount === 0) ? '' : 'none';
+        }
+    }
+
+    function toggleReviewVerified(id) {
+        fetch(`/admin/premium-reviews/verify/${id}/`, {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() }
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                const chip = document.getElementById(`verify-chip-${id}`);
+                const row = document.getElementById(`review-row-${id}`);
+                if (row) row.setAttribute('data-verified', res.is_verified ? 'true' : 'false');
+                if (chip) {
+                    chip.className = `verified-chip ${res.is_verified ? 'verified-yes' : 'verified-no'}`;
+                    chip.textContent = res.is_verified ? '✓ Verified' : 'Unverified';
+                }
+                showToast(res.message);
+            }
+        });
+    }
+
+    function openDeleteReviewModal(id) {
+        activeReviewIdToDelete = id;
+        const modal = document.getElementById('deleteReviewModal');
+        if (modal) modal.classList.add('show');
+    }
+
+    function closeDeleteReviewModal() {
+        activeReviewIdToDelete = null;
+        const modal = document.getElementById('deleteReviewModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('revToast');
+        const msgEl = document.getElementById('revToastMessage');
+        if (!toast || !msgEl) return;
+        msgEl.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function confirmDeleteReviewAction() {
+        if (!activeReviewIdToDelete) return;
+        const btn = document.getElementById('btnConfirmDeleteRev');
+        if (btn) btn.disabled = true;
+
+        fetch(`/admin/premium-reviews/delete/${activeReviewIdToDelete}/`, {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() }
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                const row = document.getElementById(`review-row-${activeReviewIdToDelete}`);
+                if (row) {
+                    row.style.transition = 'all 0.3s';
+                    row.style.opacity = '0';
+                    setTimeout(() => {
+                        row.remove();
+                        filterReviewTable();
+                    }, 300);
+                }
+                closeDeleteReviewModal();
+                showToast(res.message);
+            } else {
+                alert(res.error || 'Failed to delete review.');
+            }
+        })
+        .finally(() => { if (btn) btn.disabled = false; });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialRating = urlParams.get('rating');
+        const initialType = urlParams.get('type');
+        const initialQ = urlParams.get('q');
+
+        if (initialQ && document.getElementById('reviewSearchInput')) {
+            document.getElementById('reviewSearchInput').value = initialQ;
+        }
+
+        // Initialize Review Auto-Suggestions
+        if (window.AdminAutoSuggest) {
+            new AdminAutoSuggest({
+                wrapper: '.search-wrapper',
+                input: '#reviewSearchInput',
+                panel: '#reviewSuggestionsPanel',
+                clearBtn: '#reviewSearchClear',
+                rowSelector: '.review-row-item',
+                itemType: 'review',
+                placeholder: 'Find reviews, reviewers, ratings...',
+                quickFilters: [
+                    { label: '⭐ 5 Stars', value: '5' },
+                    { label: '⭐ 4 Stars', value: '4' },
+                    { label: '🏠 Shelter', value: 'Shelter' },
+                    { label: '🩺 Doctor', value: 'Doctor' }
+                ],
+                onFilter: (query) => {
+                    filterReviewTable();
+                },
+                extractItem: (row) => {
+                    const commentEl = row.querySelector('td:nth-child(4) span, .review-comment');
+                    const userEl = row.querySelector('td:nth-child(1) strong, .user-name');
+                    const dateEl = row.querySelector('td:nth-child(1) span:last-child');
+                    const ratingEl = row.querySelector('td:nth-child(3)');
+                    const dateText = dateEl ? dateEl.textContent.trim().replace(/\s+/g, ' ') : '';
+
+                    return {
+                        title: commentEl ? commentEl.textContent.trim() : 'Review',
+                        sub: (userEl ? 'By ' + userEl.textContent.trim() + ' • ' : '') + (dateText ? '📅 ' + dateText : ''),
+                        image: null,
+                        tag: ratingEl ? ratingEl.textContent.trim() : '',
+                        searchText: ((row.getAttribute('data-search-text') || '') + ' ' + (row.innerText || '')).toLowerCase()
+                    };
+                }
+            });
+        }
+
+        // Initialize Markings & Bulk Delete System
+        if (window.AdminMarkings) {
+            new AdminMarkings({
+                entityType: 'reviews',
+                entityLabel: 'Reviews',
+                tableSelector: 'table',
+                rowSelector: '.review-row-item',
+                selectAllSelector: '#selectAllCheckbox',
+                checkboxSelector: '.row-select-checkbox'
+            });
+        }
+    });
+</script>
+</body>
+</html>

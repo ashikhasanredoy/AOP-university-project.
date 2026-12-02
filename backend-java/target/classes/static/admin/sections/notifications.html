@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Notifications &amp; Broadcasts | PawHub Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/admin/css/custom_admin.css?v=16.0">
+    <script src="/static/admin/js/admin_navigator.js"></script>
+    <style>
+        :root {
+            --slate-50: #F8FAFC;
+            --slate-100: #F1F5F9;
+            --slate-200: #E2E8F0;
+            --slate-300: #CBD5E1;
+            --slate-400: #94A3B8;
+            --slate-500: #64748B;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1E293B;
+            --slate-900: #0F172A;
+            
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --primary-light: #f5f3ff;
+            
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --blue: #3b82f6;
+            
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 14px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 12px 28px -4px rgba(0, 0, 0, 0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--slate-50);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.03) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.03) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--slate-800);
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 24px 28px 60px 28px;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .page-wrap { width: 100%; max-width: 100%; margin: 0 auto; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .page-title h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: var(--slate-900);
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-title p {
+            margin: 4px 0 0 0;
+            color: var(--slate-500);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: #ffffff;
+            border: none;
+            padding: 11px 20px;
+            border-radius: var(--radius-md);
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(139, 92, 246, 0.28);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-add:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(139, 92, 246, 0.38); }
+
+        /* ── Frosted Glassmorphic Search Bar ── */
+        .search-wrapper {
+            position: relative;
+            display: inline-flex;
+            width: 380px;
+            max-width: 100%;
+            z-index: 100;
+        }
+
+        .search-container {
+            display: inline-flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            height: 48px !important;
+            background: rgba(255, 255, 255, 0.75) !important;
+            backdrop-filter: blur(20px) saturate(190%) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+            border-radius: 9999px !important;
+            box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.02), inset 0 1.5px 1.5px rgba(255, 255, 255, 1) !important;
+            padding: 0 16px 0 18px !important;
+            gap: 12px !important;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-sizing: border-box !important;
+            margin: 0 !important;
+            position: relative !important;
+        }
+
+        .search-container:hover {
+            background: rgba(255, 255, 255, 0.92) !important;
+            border-color: #ffffff !important;
+            box-shadow: 0 14px 34px -4px rgba(0, 0, 0, 0.09), 0 3px 8px rgba(0, 0, 0, 0.03), inset 0 1.5px 1.5px rgba(255, 255, 255, 1) !important;
+        }
+
+        .search-container:focus-within {
+            background: #ffffff !important;
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.16), 0 16px 36px -4px rgba(139, 92, 246, 0.12) !important;
+        }
+
+        .search-icon-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: var(--slate-400) !important;
+            font-size: 1.05rem !important;
+            flex-shrink: 0 !important;
+            line-height: 1 !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .search-container:focus-within .search-icon-wrap {
+            color: var(--primary) !important;
+            transform: scale(1.1) !important;
+        }
+
+        .search-input {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            outline: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            font-size: 0.94rem !important;
+            font-weight: 450 !important;
+            color: var(--slate-800) !important;
+            font-family: inherit !important;
+            box-shadow: none !important;
+            -webkit-appearance: none !important;
+            appearance: none !important;
+        }
+
+        .search-input::placeholder {
+            color: var(--slate-400) !important;
+            font-weight: 350 !important;
+            opacity: 0.95 !important;
+            letter-spacing: -0.01em !important;
+        }
+
+        .search-clear-btn {
+            display: none;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 22px !important;
+            height: 22px !important;
+            border-radius: 50% !important;
+            background: var(--slate-100) !important;
+            border: none !important;
+            color: var(--slate-500) !important;
+            font-size: 0.72rem !important;
+            cursor: pointer !important;
+            transition: all 0.18s ease !important;
+            padding: 0 !important;
+            flex-shrink: 0 !important;
+        }
+
+        .search-clear-btn:hover {
+            background: var(--slate-200) !important;
+            color: var(--slate-800) !important;
+            transform: scale(1.08) !important;
+        }
+
+        .search-kbd-hint {
+            display: inline-flex !important;
+            align-items: center !important;
+            flex-shrink: 0 !important;
+            pointer-events: none !important;
+        }
+
+        .search-kbd-hint kbd {
+            display: inline-block !important;
+            padding: 2px 6px !important;
+            font-size: 0.72rem !important;
+            font-weight: 600 !important;
+            color: var(--slate-400) !important;
+            background: var(--slate-50) !important;
+            border: 1px solid var(--slate-200) !important;
+            border-radius: 6px !important;
+            font-family: inherit !important;
+            line-height: 1.2 !important;
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+
+        .filter-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            background: #ffffff;
+            border: 1.5px solid var(--slate-200);
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--slate-600);
+            cursor: pointer;
+            transition: all 0.18s;
+            white-space: nowrap;
+            box-shadow: var(--shadow-sm);
+            font-family: inherit;
+            user-select: none;
+        }
+
+        .filter-pill:hover { background: var(--slate-100); color: var(--slate-900); }
+        .filter-pill.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 3px 10px rgba(139, 92, 246, 0.3);
+        }
+
+        .table-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--slate-200);
+            box-shadow: var(--shadow-md);
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            background: var(--slate-50);
+            border-bottom: 1.5px solid var(--slate-200);
+        }
+
+        th {
+            padding: 14px 20px !important;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--slate-500);
+            vertical-align: middle;
+        }
+
+        td {
+            padding: 14px 20px !important;
+            font-size: 0.88rem;
+            border-bottom: 1px solid var(--slate-100);
+            vertical-align: middle;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: #fafcff; }
+
+        .type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: #f1f5f9;
+            color: var(--slate-700);
+        }
+
+        .read-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 800;
+        }
+        .read-yes { background: #f1f5f9; color: #64748b; }
+        .read-no { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+
+        .user-cell { display: flex; align-items: center; gap: 10px; }
+        .user-avatar {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: #f5f3ff; color: #7c3aed;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.8rem; flex-shrink: 0;
+        }
+
+        .action-group { display: flex; align-items: center; gap: 5px; justify-content: flex-end; }
+        .action-btn {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            border: none; cursor: pointer; transition: all 0.18s;
+            text-decoration: none;
+        }
+        .btn-view { background: #f5f3ff; color: #7c3aed; }
+        .btn-delete { background: #fef2f2; color: #ef4444; }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(15, 23, 42, 0.6) !important;
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999 !important;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+            padding: 16px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        .modal-backdrop.show { opacity: 1; visibility: visible; display: flex !important; }
+        .modal-content {
+            background: #ffffff; width: 100%; max-width: 580px; max-height: 90vh;
+            border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .modal-header {
+            padding: 18px 24px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #ffffff; display: flex; align-items: center; justify-content: space-between;
+        }
+        .modal-header h3 { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .btn-modal-close { background: rgba(255, 255, 255, 0.15); border: none; color: #ffffff; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; }
+        .modal-body { padding: 22px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--slate-600); }
+        .form-control { width: 100%; padding: 9px 13px; background: #f8fafc; border: 1.5px solid var(--slate-200); border-radius: 9px; font-size: 0.88rem; outline: none; }
+        .modal-footer { padding: 16px 24px; background: var(--slate-50); border-top: 1px solid var(--slate-200); display: flex; justify-content: flex-end; gap: 12px; }
+        .btn { padding: 10px 22px; border-radius: 9px; font-weight: 800; font-size: 0.88rem; cursor: pointer; border: none; }
+        .btn-cancel { background: var(--slate-100); color: var(--slate-600); }
+        .btn-send { background: #7c3aed; color: #ffffff; }
+
+        .toast-notify {
+            position: fixed; bottom: 28px; right: 28px; background: #0f172a; color: #ffffff;
+            padding: 12px 22px; border-radius: 12px; font-size: 0.86rem; font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); display: flex; align-items: center; gap: 10px;
+            z-index: 3000; opacity: 0; transform: translateY(20px); pointer-events: none; transition: all 0.25s;
+        }
+        .toast-notify.show { opacity: 1; transform: translateY(0); }
+        .empty-state { padding: 60px 20px; text-align: center; color: var(--slate-400); }
+    </style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+    <!--  PAGE HEADER  -->
+    <header class="page-header">
+        <div class="page-title">
+            <h1 style="margin: 0;"><i class="fa-solid fa-bell" style="color: #8b5cf6;"></i> Notifications &amp; Broadcasts</h1>
+            <p>Send platform alerts, broadcast announcements, and monitor user push notifications</p>
+        </div>
+
+        <div class="header-actions">
+            <div class="export-dropdown-wrapper">
+                <button type="button" class="btn-export-dropdown" id="notificationExportBtn">
+                    <i class="fa-solid fa-file-export"></i> <span>Export Data</span> <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="export-menu">
+                    <div class="export-menu-header"><i class="fa-solid fa-download"></i> Format Options</div>
+                    <button type="button" class="export-menu-item" data-format="pdf">
+                        <div class="export-item-icon pdf"><i class="fa-solid fa-file-pdf"></i></div>
+                        <div class="export-item-info">
+                            <strong>PDF Report (.pdf)</strong>
+                            <small>Formatted print-ready document</small>
+                        </div>
+                    </button>
+                    <button type="button" class="export-menu-item" data-format="excel">
+                        <div class="export-item-icon excel"><i class="fa-solid fa-file-excel"></i></div>
+                        <div class="export-item-info">
+                            <strong>Excel Sheet (.xls)</strong>
+                            <small>Microsoft Excel spreadsheet</small>
+                        </div>
+                    </button>
+                    <button type="button" class="export-menu-item" data-format="csv">
+                        <div class="export-item-icon csv"><i class="fa-solid fa-file-csv"></i></div>
+                        <div class="export-item-info">
+                            <strong>CSV File (.csv)</strong>
+                            <small>Comma-separated dataset</small>
+                        </div>
+                    </button>
+                    <div class="export-menu-divider"></div>
+                    <button type="button" class="export-menu-item" data-format="print">
+                        <div class="export-item-icon print"><i class="fa-solid fa-print"></i></div>
+                        <div class="export-item-info">
+                            <strong>Print / Quick PDF</strong>
+                            <small>Open system print dialog</small>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="openSendNotificationModal()" class="btn-add">
+                <i class="fa-solid fa-paper-plane"></i> Send Notification
+            </button>
+
+            <form method="GET" class="search-wrapper" style="margin: 0;">
+                
+                <div class="search-container">
+                    <span class="search-icon-wrap"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input type="text" name="q" id="notificationSearchInput" value="" class="search-input" placeholder="Find alerts, recipients, messages..." autocomplete="off">
+                    
+                    <span class="search-kbd-hint"><kbd>Enter</kbd></span>
+                </div>
+                <div class="search-suggestions-panel" id="notificationSuggestionsPanel"></div>
+            </form>
+        </div>
+    </header>
+
+    <!--  FILTER PILLS  -->
+    <div class="filter-bar" id="notificationFilterBar">
+        <a href="/admin/premium-notifications/" class="filter-pill active" style="text-decoration: none;">
+            All (183)
+        </a>
+        <a href="/admin/premium-notifications/?is_read=unread" class="filter-pill " style="text-decoration: none;">
+            Unread (169)
+        </a>
+        <a href="/admin/premium-notifications/?is_read=read" class="filter-pill " style="text-decoration: none;">
+            Read (14)
+        </a>
+        <a href="/admin/premium-notifications/?is_read=system" class="filter-pill " style="text-decoration: none;">
+            System Broadcasts (80)
+        </a>
+    </div>
+
+    <!--  TABLE CARD  -->
+    <div class="table-card">
+        
+        <table>
+            <thead>
+                <tr>
+                    <th class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" id="selectAllCheckbox" title="Select all notifications">
+                        </label>
+                    </th>
+                    <th style="width: 21%;">Recipient</th>
+                    <th style="width: 31%;">Notification &amp; Message</th>
+                    <th style="width: 14%;">Type</th>
+                    <th style="width: 12%;">Status</th>
+                    <th style="width: 12%;">Date Sent</th>
+                    <th style="width: 8%; text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="notificationsTableBody">
+                
+                <tr id="notif-row-500" class="notif-row-item" data-read="false" data-type="vaccine_reminder" data-search-text="🛡️ vaccine booster reminder: adoption pet reminder: adoption pet&#x27;s booster dose for &#x27;dhpp &amp; rabies booster&#x27; is scheduled for nov 11, 2027. book with a verified pawhub doctor to keep immunity active. shelter4 shelter4@gmail.com vaccine reminder nov 12, 2026 november 12, 2026 2026-11-12">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="500">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">S</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">shelter4</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">shelter4@gmail.com</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">🛡️ Vaccine Booster Reminder: Adoption Pet</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Reminder: Adoption Pet&#x27;s booster dose for &#x27;DHPP &amp; Rabies Booster…</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            Vaccine Reminder
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-500" onclick="toggleNotificationRead(500)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Nov 12, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/500/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(500, '🛡️ Vaccine Booster Reminder: Adoption Pet')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-499" class="notif-row-item" data-read="false" data-type="vaccine_reminder" data-search-text="vaccination due: bella s rhd1 + rhd2 combined vaccine — due on sep 25, 2026. schedule a visit with your veterinarian to keep bella s protected. owner1 owner1@example.com vaccine reminder nov 08, 2026 november 08, 2026 2026-11-08">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="499">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">O</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">owner1</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner1@example.com</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Vaccination due: Bella S</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">RHD1 + RHD2 Combined Vaccine — due on Sep 25, 2026. Schedule a v…</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            Vaccine Reminder
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-499" onclick="toggleNotificationRead(499)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Nov 08, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/499/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(499, 'Vaccination due: Bella S')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-498" class="notif-row-item" data-read="false" data-type="vaccine_reminder" data-search-text="vaccination due: rocky bordetella bronchiseptica (kennel cough) — due on sep 05, 2026. schedule a visit with your veterinarian to keep rocky protected. owner1 owner1@example.com vaccine reminder nov 08, 2026 november 08, 2026 2026-11-08">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="498">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">O</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">owner1</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner1@example.com</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Vaccination due: Rocky</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Bordetella Bronchiseptica (Kennel Cough) — due on Sep 05, 2026. …</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            Vaccine Reminder
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-498" onclick="toggleNotificationRead(498)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Nov 08, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/498/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(498, 'Vaccination due: Rocky')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-497" class="notif-row-item" data-read="false" data-type="vaccine_reminder" data-search-text="vaccination due: luna fvrcp &amp; rabies annual booster — due on sep 23, 2026. schedule a visit with your veterinarian to keep luna protected. admin admin@pawhub.com vaccine reminder nov 07, 2026 november 07, 2026 2026-11-07">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="497">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">A</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">admin</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">admin@pawhub.com</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Vaccination due: Luna</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">FVRCP &amp; Rabies Annual Booster — due on Sep 23, 2026. Schedule a …</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            Vaccine Reminder
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-497" onclick="toggleNotificationRead(497)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Nov 07, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/497/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(497, 'Vaccination due: Luna')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-496" class="notif-row-item" data-read="false" data-type="vaccine_reminder" data-search-text="vaccination due: snowy annual booster (myxo + rhd) — due on sep 13, 2026. schedule a visit with your veterinarian to keep snowy protected. admin admin@pawhub.com vaccine reminder nov 07, 2026 november 07, 2026 2026-11-07">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="496">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">A</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">admin</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">admin@pawhub.com</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Vaccination due: Snowy</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Annual Booster (Myxo + RHD) — due on Sep 13, 2026. Schedule a vi…</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            Vaccine Reminder
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-496" onclick="toggleNotificationRead(496)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Nov 07, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/496/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(496, 'Vaccination due: Snowy')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-495" class="notif-row-item" data-read="false" data-type="vaccine_reminder" data-search-text="vaccination due: buddy dhpp 1st dose (puppy core) — due on jul 27, 2026. schedule a visit with your veterinarian to keep buddy protected. admin admin@pawhub.com vaccine reminder nov 07, 2026 november 07, 2026 2026-11-07">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="495">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">A</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">admin</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">admin@pawhub.com</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Vaccination due: Buddy</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">DHPP 1st Dose (Puppy Core) — due on Jul 27, 2026. Schedule a vis…</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            Vaccine Reminder
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-495" onclick="toggleNotificationRead(495)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Nov 07, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/495/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(495, 'Vaccination due: Buddy')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-494" class="notif-row-item" data-read="false" data-type="order_delivered" data-search-text="order delivered your order 246wd750o1 has been delivered. thank you for shopping with pawhub! user_yasmin_0446 owner_0446@pawhub.demo order_delivered sep 08, 2026 september 08, 2026 2026-09-08">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="494">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_yasmin_0446</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0446@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Delivered</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your order 246WD750O1 has been delivered. Thank you for shopping…</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_delivered
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-494" onclick="toggleNotificationRead(494)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 08, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/494/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(494, 'Order Delivered')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-493" class="notif-row-item" data-read="false" data-type="order_confirmed" data-search-text="order confirmed &amp; payment verified your payment for order 246wd750o1 has been verified and confirmed. user_yasmin_0446 owner_0446@pawhub.demo order_confirmed sep 08, 2026 september 08, 2026 2026-09-08">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="493">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_yasmin_0446</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0446@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Confirmed &amp; Payment Verified</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your payment for order 246WD750O1 has been verified and confirme…</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_confirmed
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-493" onclick="toggleNotificationRead(493)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 08, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/493/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(493, 'Order Confirmed \u0026 Payment Verified')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-492" class="notif-row-item" data-read="false" data-type="order_shipped" data-search-text="order dispatched your order 672fj614i8 has been shipped and is on its way! user_ibrahim_0842 owner_0842@pawhub.demo order_shipped sep 07, 2026 september 07, 2026 2026-09-07">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="492">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_ibrahim_0842</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0842@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Dispatched</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your order 672FJ614I8 has been shipped and is on its way!</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_shipped
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-492" onclick="toggleNotificationRead(492)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 07, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/492/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(492, 'Order Dispatched')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-491" class="notif-row-item" data-read="false" data-type="order_delivered" data-search-text="order delivered your order 672fj614i8 has been delivered. thank you for shopping with pawhub! user_ibrahim_0842 owner_0842@pawhub.demo order_delivered sep 07, 2026 september 07, 2026 2026-09-07">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="491">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_ibrahim_0842</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0842@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Delivered</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your order 672FJ614I8 has been delivered. Thank you for shopping…</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_delivered
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-491" onclick="toggleNotificationRead(491)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 07, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/491/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(491, 'Order Delivered')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-490" class="notif-row-item" data-read="false" data-type="order_shipped" data-search-text="order dispatched your order 666ek208w4 has been shipped and is on its way! user_labiba_0303 owner_0303@pawhub.demo order_shipped sep 06, 2026 september 06, 2026 2026-09-06">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="490">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_labiba_0303</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0303@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Dispatched</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your order 666EK208W4 has been shipped and is on its way!</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_shipped
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-490" onclick="toggleNotificationRead(490)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 06, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/490/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(490, 'Order Dispatched')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-488" class="notif-row-item" data-read="false" data-type="order_shipped" data-search-text="order dispatched your order 036bm137w3 has been shipped and is on its way! user_hasan_0231 owner_0231@pawhub.demo order_shipped sep 05, 2026 september 05, 2026 2026-09-05">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="488">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_hasan_0231</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0231@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Dispatched</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your order 036BM137W3 has been shipped and is on its way!</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_shipped
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-488" onclick="toggleNotificationRead(488)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 05, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/488/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(488, 'Order Dispatched')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-332" class="notif-row-item" data-read="false" data-type="order_delivered" data-search-text="order delivered your order 975xh346d9 has been delivered. thank you for shopping with pawhub! user_yasmin_0401 owner_0401@pawhub.demo order_delivered sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="332">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_yasmin_0401</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0401@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Delivered</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your order 975XH346D9 has been delivered. Thank you for shopping…</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_delivered
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-332" onclick="toggleNotificationRead(332)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 04, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/332/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(332, 'Order Delivered')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-331" class="notif-row-item" data-read="false" data-type="order_confirmed" data-search-text="order confirmed &amp; payment verified your payment for order 738pr994m0 has been verified and confirmed. user_humaira_0796 owner_0796@pawhub.demo order_confirmed sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="331">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_humaira_0796</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0796@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Confirmed &amp; Payment Verified</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your payment for order 738PR994M0 has been verified and confirme…</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_confirmed
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-331" onclick="toggleNotificationRead(331)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 04, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/331/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(331, 'Order Confirmed \u0026 Payment Verified')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-330" class="notif-row-item" data-read="false" data-type="order_shipped" data-search-text="order dispatched your order 738pr994m0 has been shipped and is on its way! user_humaira_0796 owner_0796@pawhub.demo order_shipped sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="330">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_humaira_0796</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0796@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Dispatched</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your order 738PR994M0 has been shipped and is on its way!</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_shipped
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-330" onclick="toggleNotificationRead(330)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 04, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/330/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(330, 'Order Dispatched')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-329" class="notif-row-item" data-read="false" data-type="order_confirmed" data-search-text="order confirmed &amp; payment verified your payment for order 738pr994m0 has been verified and confirmed. user_humaira_0796 owner_0796@pawhub.demo order_confirmed sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="329">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_humaira_0796</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0796@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Confirmed &amp; Payment Verified</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your payment for order 738PR994M0 has been verified and confirme…</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_confirmed
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-329" onclick="toggleNotificationRead(329)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 04, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/329/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(329, 'Order Confirmed \u0026 Payment Verified')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-328" class="notif-row-item" data-read="false" data-type="order_shipped" data-search-text="order dispatched your order 975xh346d9 has been shipped and is on its way! user_yasmin_0401 owner_0401@pawhub.demo order_shipped sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="328">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_yasmin_0401</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0401@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Dispatched</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your order 975XH346D9 has been shipped and is on its way!</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_shipped
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-328" onclick="toggleNotificationRead(328)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 04, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/328/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(328, 'Order Dispatched')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-327" class="notif-row-item" data-read="false" data-type="order_shipped" data-search-text="order dispatched your order 738pr994m0 has been shipped and is on its way! user_humaira_0796 owner_0796@pawhub.demo order_shipped sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="327">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_humaira_0796</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0796@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Dispatched</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your order 738PR994M0 has been shipped and is on its way!</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_shipped
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-327" onclick="toggleNotificationRead(327)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 04, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/327/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(327, 'Order Dispatched')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-326" class="notif-row-item" data-read="false" data-type="order_shipped" data-search-text="order dispatched your order 622wo802z7 has been shipped and is on its way! user_jannat_0323 owner_0323@pawhub.demo order_shipped sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="326">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_jannat_0323</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0323@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Dispatched</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your order 622WO802Z7 has been shipped and is on its way!</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_shipped
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-326" onclick="toggleNotificationRead(326)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 04, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/326/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(326, 'Order Dispatched')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-325" class="notif-row-item" data-read="false" data-type="order_delivered" data-search-text="order delivered your order 975xh346d9 has been delivered. thank you for shopping with pawhub! user_yasmin_0401 owner_0401@pawhub.demo order_delivered sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="325">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_yasmin_0401</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0401@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Delivered</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your order 975XH346D9 has been delivered. Thank you for shopping…</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_delivered
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-325" onclick="toggleNotificationRead(325)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 04, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/325/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(325, 'Order Delivered')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-324" class="notif-row-item" data-read="false" data-type="order_confirmed" data-search-text="order confirmed &amp; payment verified your payment for order 975xh346d9 has been verified and confirmed. user_yasmin_0401 owner_0401@pawhub.demo order_confirmed sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="324">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_yasmin_0401</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0401@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Confirmed &amp; Payment Verified</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your payment for order 975XH346D9 has been verified and confirme…</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_confirmed
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-324" onclick="toggleNotificationRead(324)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 04, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/324/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(324, 'Order Confirmed \u0026 Payment Verified')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-323" class="notif-row-item" data-read="false" data-type="order_shipped" data-search-text="order dispatched your order 975xh346d9 has been shipped and is on its way! user_yasmin_0401 owner_0401@pawhub.demo order_shipped sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="323">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_yasmin_0401</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0401@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Dispatched</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your order 975XH346D9 has been shipped and is on its way!</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_shipped
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-323" onclick="toggleNotificationRead(323)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 04, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/323/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(323, 'Order Dispatched')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-322" class="notif-row-item" data-read="false" data-type="order_pending" data-search-text="order awaiting review your order 975xh346d9 is under review. user_yasmin_0401 owner_0401@pawhub.demo order_pending sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="322">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_yasmin_0401</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0401@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Awaiting Review</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your order 975XH346D9 is under review.</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_pending
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-322" onclick="toggleNotificationRead(322)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 04, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/322/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(322, 'Order Awaiting Review')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-321" class="notif-row-item" data-read="false" data-type="order_delivered" data-search-text="order delivered your order 975xh346d9 has been delivered. thank you for shopping with pawhub! user_yasmin_0401 owner_0401@pawhub.demo order_delivered sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="321">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_yasmin_0401</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0401@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Delivered</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your order 975XH346D9 has been delivered. Thank you for shopping…</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_delivered
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-321" onclick="toggleNotificationRead(321)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 04, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/321/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(321, 'Order Delivered')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+                <tr id="notif-row-320" class="notif-row-item" data-read="false" data-type="order_shipped" data-search-text="order dispatched your order 975xh346d9 has been shipped and is on its way! user_yasmin_0401 owner_0401@pawhub.demo order_shipped sep 04, 2026 september 04, 2026 2026-09-04">
+                    <td class="row-checkbox-cell">
+                        <label class="row-checkbox-label">
+                            <input type="checkbox" class="row-select-checkbox" value="320">
+                        </label>
+                    </td>
+                    <!-- Recipient -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 700; font-size: 0.86rem; color: var(--slate-800);">user_yasmin_0401</span>
+                                <span style="font-size: 0.74rem; color: var(--slate-500);">owner_0401@pawhub.demo</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Title & Message -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Order Dispatched</strong>
+                            <span style="color: var(--slate-600); font-size: 0.78rem;">Your order 975XH346D9 has been shipped and is on its way!</span>
+                        </div>
+                    </td>
+
+                    <!-- Type -->
+                    <td>
+                        <span class="type-badge">
+                            order_shipped
+                        </span>
+                    </td>
+
+                    <!-- Read Status -->
+                    <td>
+                        <span class="read-badge read-no" id="read-badge-320" onclick="toggleNotificationRead(320)" style="cursor: pointer;" title="Click to toggle read">
+                            ● Unread
+                        </span>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span style="font-weight: 600; color: var(--slate-600); font-size: 0.82rem;">
+                            Sep 04, 2026
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right;">
+                        <div class="action-group">
+                            <a href="/admin/notifications/notification/320/change/" class="action-btn btn-view" title="Edit Notification">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(320, 'Order Dispatched')" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                
+            </tbody>
+        </table>
+        
+<div class="pagination-bar" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid rgba(148, 163, 184, 0.2); background: rgba(15, 23, 42, 0.03); border-radius: 0 0 16px 16px; margin-top: 4px; flex-wrap: wrap; gap: 12px;">
+    <div style="font-size: 0.88rem; color: #64748b; font-weight: 500;">
+        Showing <strong style="color: #0f172a;">1</strong> to <strong style="color: #0f172a;">25</strong> of <strong style="color: #3b82f6;">183</strong> entries
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px;">
+        
+            <span style="padding: 6px 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #94a3b8; font-size: 0.85rem; font-weight: 600; cursor: not-allowed; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fa-solid fa-chevron-left"></i> Prev
+            </span>
+        
+
+        <span style="padding: 6px 14px; border-radius: 8px; background: #3b82f6; color: #ffffff; font-size: 0.85rem; font-weight: 700; box-shadow: 0 2px 6px rgba(59,130,246,0.3);">
+            1 / 8
+        </span>
+
+        
+            <a href="/admin/premium-notifications/?page=2" class="page-nav-btn" style="padding: 6px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;">
+                Next <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            <a href="/admin/premium-notifications/?page=8" class="page-nav-btn" style="padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-size: 0.82rem; font-weight: 600; transition: all 0.2s;" title="Last Page">
+                <i class="fa-solid fa-angles-right"></i>
+            </a>
+        
+    </div>
+</div>
+
+
+        <div id="noNotificationsMatchState" class="empty-state" style="display: none;">
+            <i class="fa-solid fa-bell-slash" style="font-size: 2.8rem; opacity: 0.3; margin-bottom: 12px;"></i>
+            <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.2rem; color: var(--slate-800); margin-bottom: 6px;">No Matching Notifications</h3>
+            <p style="font-size: 0.88rem;">No notifications match your current filter criteria.</p>
+        </div>
+        
+    </div>
+
+</div>
+
+<!--  SEND NOTIFICATION MODAL  -->
+<div class="modal-backdrop" id="sendNotificationModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-paper-plane"></i> Send Platform Notification</h3>
+            <button type="button" class="btn-modal-close" onclick="closeSendNotificationModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <form id="sendNotificationForm" onsubmit="handleSendNotificationSubmit(event)">
+            <input type="hidden" name="csrfmiddlewaretoken" value="9hKtBrbCFY2BIZSOmE44ZPLoXblz5twGXsA0BU4UwOopMKh7VpYvBTkLkKr5O57j">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; text-transform: none; font-weight: 700;">
+                        <input type="checkbox" name="send_to_all" id="checkboxSendAll" onchange="toggleRecipientField(this.checked)" style="width: 16px; height: 16px; accent-color: #8b5cf6;">
+                        <span>Broadcast to ALL active users</span>
+                    </label>
+                </div>
+
+                <div class="form-group" id="groupRecipient">
+                    <label>Recipient *</label>
+                    <select name="recipient" class="form-control">
+                        
+                        <option value="9">Ashik (u1@gmail.com)</option>
+                        
+                        <option value="22">CatCorner (cat-shop@example.com)</option>
+                        
+                        <option value="14">Redoy (ashikhasanhredoy@gmail.com)</option>
+                        
+                        <option value="23">TopDogShop (dog-supplies@example.com)</option>
+                        
+                        <option value="9427">aditi_akter_10426 (aditi.akter10426@pawhub.bd)</option>
+                        
+                        <option value="10363">aditi_akter_11362 (aditi.akter11362@pawhub.bd)</option>
+                        
+                        <option value="1939">aditi_akter_2938 (aditi.akter2938@pawhub.bd)</option>
+                        
+                        <option value="2875">aditi_akter_3874 (aditi.akter3874@pawhub.bd)</option>
+                        
+                        <option value="3811">aditi_akter_4810 (aditi.akter4810@pawhub.bd)</option>
+                        
+                        <option value="4747">aditi_akter_5746 (aditi.akter5746@pawhub.bd)</option>
+                        
+                        <option value="5683">aditi_akter_6682 (aditi.akter6682@pawhub.bd)</option>
+                        
+                        <option value="6619">aditi_akter_7618 (aditi.akter7618@pawhub.bd)</option>
+                        
+                        <option value="7555">aditi_akter_8554 (aditi.akter8554@pawhub.bd)</option>
+                        
+                        <option value="8491">aditi_akter_9490 (aditi.akter9490@pawhub.bd)</option>
+                        
+                        <option value="9643">aditi_ali_10642 (aditi.ali10642@pawhub.bd)</option>
+                        
+                        <option value="10579">aditi_ali_11578 (aditi.ali11578@pawhub.bd)</option>
+                        
+                        <option value="2155">aditi_ali_3154 (aditi.ali3154@pawhub.bd)</option>
+                        
+                        <option value="3091">aditi_ali_4090 (aditi.ali4090@pawhub.bd)</option>
+                        
+                        <option value="4027">aditi_ali_5026 (aditi.ali5026@pawhub.bd)</option>
+                        
+                        <option value="4963">aditi_ali_5962 (aditi.ali5962@pawhub.bd)</option>
+                        
+                        <option value="5899">aditi_ali_6898 (aditi.ali6898@pawhub.bd)</option>
+                        
+                        <option value="6835">aditi_ali_7834 (aditi.ali7834@pawhub.bd)</option>
+                        
+                        <option value="7771">aditi_ali_8770 (aditi.ali8770@pawhub.bd)</option>
+                        
+                        <option value="8707">aditi_ali_9706 (aditi.ali9706@pawhub.bd)</option>
+                        
+                        <option value="9139">aditi_banik_10138 (aditi.banik10138@pawhub.bd)</option>
+                        
+                        <option value="10075">aditi_banik_11074 (aditi.banik11074@pawhub.bd)</option>
+                        
+                        <option value="11011">aditi_banik_12010 (aditi.banik12010@pawhub.bd)</option>
+                        
+                        <option value="1651">aditi_banik_2650 (aditi.banik2650@pawhub.bd)</option>
+                        
+                        <option value="2587">aditi_banik_3586 (aditi.banik3586@pawhub.bd)</option>
+                        
+                        <option value="3523">aditi_banik_4522 (aditi.banik4522@pawhub.bd)</option>
+                        
+                        <option value="4459">aditi_banik_5458 (aditi.banik5458@pawhub.bd)</option>
+                        
+                        <option value="5395">aditi_banik_6394 (aditi.banik6394@pawhub.bd)</option>
+                        
+                        <option value="6331">aditi_banik_7330 (aditi.banik7330@pawhub.bd)</option>
+                        
+                        <option value="7267">aditi_banik_8266 (aditi.banik8266@pawhub.bd)</option>
+                        
+                        <option value="8203">aditi_banik_9202 (aditi.banik9202@pawhub.bd)</option>
+                        
+                        <option value="9931">aditi_bhattacharjee_10930 (aditi.bhattacharjee10930@pawhub.bd)</option>
+                        
+                        <option value="10867">aditi_bhattacharjee_11866 (aditi.bhattacharjee11866@pawhub.bd)</option>
+                        
+                        <option value="1507">aditi_bhattacharjee_2506 (aditi.bhattacharjee2506@pawhub.bd)</option>
+                        
+                        <option value="2443">aditi_bhattacharjee_3442 (aditi.bhattacharjee3442@pawhub.bd)</option>
+                        
+                        <option value="3379">aditi_bhattacharjee_4378 (aditi.bhattacharjee4378@pawhub.bd)</option>
+                        
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Notification Type</label>
+                    <select name="notification_type" class="form-control">
+                        <option value="admin_message">Message from Admin</option>
+                        <option value="system">System Notification</option>
+                        <option value="vaccine_reminder">Vaccine Reminder</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Title *</label>
+                    <input type="text" name="title" class="form-control" placeholder="e.g. Scheduled System Maintenance" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Message Content *</label>
+                    <textarea name="message" class="form-control" rows="3" placeholder="Type your message content..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Action URL (Optional)</label>
+                    <input type="text" name="action_url" class="form-control" placeholder="e.g. /profile/ or /dashboard/">
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" onclick="closeSendNotificationModal()">Cancel</button>
+                <button type="submit" class="btn btn-send" id="btnSendNotificationSubmit">
+                    <i class="fa-solid fa-paper-plane"></i> Send
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!--  DELETE MODAL  -->
+<div class="modal-backdrop" id="deleteNotificationModal">
+    <div class="modal-content" style="max-width: 420px; text-align: center; padding: 30px;">
+        <div style="width: 56px; height: 56px; background: #fee2e2; color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 16px;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--slate-900); margin-bottom: 8px;">Delete Notification</h3>
+        <p style="color: var(--slate-500); font-size: 0.88rem; margin-bottom: 22px;">
+            Delete notification <strong id="deleteNotifTitle">Title</strong>?
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <button type="button" class="btn btn-cancel" onclick="closeDeleteNotificationModal()">Cancel</button>
+            <button type="button" class="btn" style="background:#ef4444;color:#fff;" id="btnConfirmDeleteNotif" onclick="confirmDeleteNotificationAction()">
+                <i class="fa-solid fa-trash-can"></i> Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+<!--  TOAST NOTIFICATION  -->
+<div class="toast-notify" id="notifToast">
+    <i class="fa-solid fa-circle-check" style="color: #10b981;"></i>
+    <span id="notifToastMessage">Action completed successfully</span>
+</div>
+
+<script src="/static/admin/js/search_auto_suggest.js?v=6.0"></script>
+<script src="/static/admin/js/table_markings.js?v=6.0"></script>
+<script src="/static/admin/js/universal_export.js?v=8.0"></script>
+
+<script>
+    let activeNotifIdToDelete = null;
+    let currentNotifFilter = 'all';
+
+    function getCsrfToken() {
+        const input = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (input && input.value) return input.value;
+        const cookieVal = document.cookie.match('(^|;) ?csrftoken=([^;]*)(;|$)');
+        return cookieVal ? cookieVal[2] : '9hKtBrbCFY2BIZSOmE44ZPLoXblz5twGXsA0BU4UwOopMKh7VpYvBTkLkKr5O57j';
+    }
+
+    function toggleRecipientField(sendToAll) {
+        const grp = document.getElementById('groupRecipient');
+        if (grp) grp.style.display = sendToAll ? 'none' : 'flex';
+    }
+
+    function applyNotificationFilter(filterKey, btnEl) {
+        currentNotifFilter = filterKey;
+        document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        filterNotificationTable();
+    }
+
+    function filterNotificationTable() {
+        const query = (document.getElementById('notificationSearchInput')?.value || '').toLowerCase().trim();
+        const rows = document.querySelectorAll('.notif-row-item');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const isRead = row.getAttribute('data-read') === 'true';
+            const type = row.getAttribute('data-type');
+            const searchText = row.getAttribute('data-search-text') || '';
+
+            let matchesFilter = false;
+            if (currentNotifFilter === 'all') matchesFilter = true;
+            else if (currentNotifFilter === 'unread') matchesFilter = !isRead;
+            else if (currentNotifFilter === 'read') matchesFilter = isRead;
+            else if (currentNotifFilter === 'system') matchesFilter = ['system', 'admin_message', 'co_admin_message'].includes(type);
+
+            const matchesSearch = window.AdminAutoSuggest ? AdminAutoSuggest.matchesRow(row, query) : (!query || (row.innerText || '').toLowerCase().includes(query.toLowerCase()));
+
+            if (matchesFilter && matchesSearch) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        const emptyEl = document.getElementById('noNotificationsMatchState');
+        if (emptyEl) {
+            emptyEl.style.display = (visibleCount === 0) ? '' : 'none';
+        }
+    }
+
+    function toggleNotificationRead(id) {
+        fetch(`/admin/premium-notifications/mark-read/${id}/`, {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() }
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                const badge = document.getElementById(`read-badge-${id}`);
+                const row = document.getElementById(`notif-row-${id}`);
+                if (row) row.setAttribute('data-read', res.is_read ? 'true' : 'false');
+                if (badge) {
+                    badge.className = `read-badge ${res.is_read ? 'read-yes' : 'read-no'}`;
+                    badge.textContent = res.is_read ? 'Read' : '● Unread';
+                }
+                filterNotificationTable();
+                showToast(res.message);
+            }
+        });
+    }
+
+    function openSendNotificationModal() {
+        const modal = document.getElementById('sendNotificationModal');
+        if (modal) modal.classList.add('show');
+    }
+
+    function closeSendNotificationModal() {
+        const modal = document.getElementById('sendNotificationModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function openDeleteNotificationModal(id, title) {
+        activeNotifIdToDelete = id;
+        document.getElementById('deleteNotifTitle').textContent = `"${title}"`;
+        const modal = document.getElementById('deleteNotificationModal');
+        if (modal) modal.classList.add('show');
+    }
+
+    function closeDeleteNotificationModal() {
+        activeNotifIdToDelete = null;
+        const modal = document.getElementById('deleteNotificationModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('notifToast');
+        const msgEl = document.getElementById('notifToastMessage');
+        if (!toast || !msgEl) return;
+        msgEl.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function confirmDeleteNotificationAction() {
+        if (!activeNotifIdToDelete) return;
+        const btn = document.getElementById('btnConfirmDeleteNotif');
+        if (btn) btn.disabled = true;
+
+        fetch(`/admin/premium-notifications/delete/${activeNotifIdToDelete}/`, {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() }
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                const row = document.getElementById(`notif-row-${activeNotifIdToDelete}`);
+                if (row) {
+                    row.style.transition = 'all 0.3s';
+                    row.style.opacity = '0';
+                    setTimeout(() => {
+                        row.remove();
+                        filterNotificationTable();
+                    }, 300);
+                }
+                closeDeleteNotificationModal();
+                showToast(res.message);
+            }
+        })
+        .finally(() => { if (btn) btn.disabled = false; });
+    }
+
+    function handleSendNotificationSubmit(e) {
+        e.preventDefault();
+        const form = document.getElementById('sendNotificationForm');
+        const formData = new FormData(form);
+        const submitBtn = document.getElementById('btnSendNotificationSubmit');
+        if (submitBtn) submitBtn.disabled = true;
+
+        fetch('/admin/premium-notifications/send/', {
+            method: 'POST',
+                credentials: 'include',
+            headers: { 'X-CSRFToken': getCsrfToken() },
+            body: formData
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                closeSendNotificationModal();
+                showToast(res.message);
+                setTimeout(() => window.location.reload(), 800);
+            } else {
+                alert(res.error || 'Failed to send notification.');
+            }
+        })
+        .finally(() => { if (submitBtn) submitBtn.disabled = false; });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialType = urlParams.get('type');
+        const initialStatus = urlParams.get('status');
+        const initialQ = urlParams.get('q');
+
+        if (initialQ && document.getElementById('notificationSearchInput')) {
+            document.getElementById('notificationSearchInput').value = initialQ;
+        }
+
+        if (initialType) {
+            const btn = document.querySelector(`.filter-pill[data-filter="${initialType}"]`);
+            if (btn) applyNotificationFilter(initialType, btn);
+            else filterNotificationTable();
+        } else if (initialStatus) {
+            const btn = document.querySelector(`.filter-pill[data-filter="${initialStatus}"]`);
+            if (btn) applyNotificationFilter(initialStatus, btn);
+            else filterNotificationTable();
+        } else {
+            filterNotificationTable();
+        }
+
+        // Initialize Notification Auto-Suggestions
+        if (window.AdminAutoSuggest) {
+            new AdminAutoSuggest({
+                wrapper: '.search-wrapper',
+                input: '#notificationSearchInput',
+                panel: '#notificationSuggestionsPanel',
+                clearBtn: '#notificationSearchClear',
+                rowSelector: '.notif-row-item',
+                itemType: 'notification',
+                placeholder: 'Find alerts, recipients, messages...',
+                quickFilters: [
+                    { label: '🔵 System Alert', value: 'System' },
+                    { label: '📅 Booking', value: 'Booking' },
+                    { label: '🩺 Medical', value: 'Medical' },
+                    { label: '🏡 Adoption', value: 'Adoption' }
+                ],
+                onFilter: (query) => {
+                    filterNotificationTable();
+                },
+                extractItem: (row) => {
+                    const titleEl = row.querySelector('td:nth-child(2) strong, .notif-title');
+                    const userEl = row.querySelector('td:nth-child(1) strong, .user-name');
+                    const dateEl = row.querySelector('td:nth-child(5)');
+                    const badgeEl = row.querySelector('.badge');
+                    const dateText = dateEl ? dateEl.textContent.trim().replace(/\s+/g, ' ') : '';
+
+                    return {
+                        title: titleEl ? titleEl.textContent.trim() : 'Notification',
+                        sub: (dateText ? '📅 ' + dateText + ' • ' : '') + (userEl ? userEl.textContent.trim() + ' • ' : '') + (row.getAttribute('data-search-text') || ''),
+                        image: null,
+                        tag: badgeEl ? badgeEl.textContent.trim() : '',
+                        searchText: ((row.getAttribute('data-search-text') || '') + ' ' + (row.innerText || '')).toLowerCase()
+                    };
+                }
+            });
+        }
+
+        // Initialize Markings & Bulk Delete System
+        if (window.AdminMarkings) {
+            new AdminMarkings({
+                entityType: 'notifications',
+                entityLabel: 'Notifications',
+                tableSelector: 'table',
+                rowSelector: '.notif-row-item',
+                selectAllSelector: '#selectAllCheckbox',
+                checkboxSelector: '.row-select-checkbox'
+            });
+        }
+    });
+</script>
+</body>
+</html>
