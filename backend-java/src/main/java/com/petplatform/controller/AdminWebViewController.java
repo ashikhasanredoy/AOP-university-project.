@@ -1383,39 +1383,52 @@ public class AdminWebViewController {
                             }
                             body {
                                 margin: 0;
-                                padding: 24px;
-                                background: var(--ph-bg);
+                                padding: 28px 24px;
+                                background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+                                min-height: 100vh;
                                 font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                                 color: var(--ph-text);
                                 box-sizing: border-box;
                             }
                             .ph-edit-card {
                                 background: var(--ph-surface);
-                                border-radius: 16px;
-                                border: 1px solid var(--ph-border);
-                                box-shadow: 0 4px 20px -2px rgba(0,0,0,0.06);
-                                padding: 32px;
+                                border-radius: 20px;
+                                border: 1px solid rgba(226, 232, 240, 0.9);
+                                box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.08), 0 4px 16px -4px rgba(99, 102, 241, 0.06);
+                                padding: 34px 36px;
                                 max-width: 980px;
                                 margin: 0 auto;
+                                position: relative;
+                                overflow: hidden;
+                            }
+                            .ph-edit-card::before {
+                                content: '';
+                                position: absolute;
+                                top: 0;
+                                left: 0;
+                                right: 0;
+                                height: 4px;
+                                background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 50%, #3b82f6 100%);
                             }
                             .ph-header-row {
                                 display: flex;
                                 justify-content: space-between;
                                 align-items: center;
-                                margin-bottom: 24px;
-                                padding-bottom: 20px;
+                                margin-bottom: 28px;
+                                padding-bottom: 22px;
                                 border-bottom: 1px solid #f1f5f9;
                                 flex-wrap: wrap;
                                 gap: 16px;
                             }
                             .ph-title-group h1 {
-                                margin: 0 0 6px 0;
-                                font-size: 1.5rem;
-                                font-weight: 700;
-                                color: #1e293b;
+                                margin: 0 0 8px 0;
+                                font-size: 1.55rem;
+                                font-weight: 800;
+                                letter-spacing: -0.02em;
+                                color: #0f172a;
                                 display: flex;
                                 align-items: center;
-                                gap: 10px;
+                                gap: 12px;
                             }
                             .ph-title-group p {
                                 margin: 0;
@@ -1494,29 +1507,34 @@ public class AdminWebViewController {
                                 gap: 6px;
                             }
                             .ph-type-tag {
-                                font-size: 0.685rem;
+                                font-size: 0.65rem;
                                 background: #f1f5f9;
                                 color: #64748b;
-                                padding: 2px 5px;
-                                border-radius: 4px;
-                                font-weight: 400;
+                                padding: 2px 7px;
+                                border-radius: 999px;
+                                font-weight: 600;
+                                letter-spacing: 0.03em;
+                                text-transform: uppercase;
                             }
                             .ph-input, .ph-select, .ph-textarea {
                                 width: 100%;
-                                padding: 10px 14px;
-                                border: 1px solid #cbd5e1;
-                                border-radius: 8px;
+                                padding: 11px 14px;
+                                border: 1.5px solid #e2e8f0;
+                                border-radius: 10px;
                                 font-size: 0.9rem;
                                 color: #0f172a;
                                 background: #ffffff;
                                 box-sizing: border-box;
-                                transition: border-color 0.2s, box-shadow 0.2s;
+                                transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
                                 font-family: inherit;
+                            }
+                            .ph-input:hover, .ph-select:hover, .ph-textarea:hover {
+                                border-color: #cbd5e1;
                             }
                             .ph-input:focus, .ph-select:focus, .ph-textarea:focus {
                                 outline: none;
                                 border-color: var(--ph-primary);
-                                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+                                box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
                             }
                             .ph-input-readonly-wrap {
                                 position: relative;
