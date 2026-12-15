@@ -443,8 +443,8 @@ npm run dev
 
 | Portal | URL | Username / Email | Password | Role |
 | :--- | :--- | :--- | :--- | :--- |
-| **Admin Command Center** | `http://localhost:8001/admin/login/` | `admin` | `adminpassword` | Superuser / Admin |
-| **Frontend User Portal** | `http://localhost:5174/login` | `admin@pawhub.com` | `adminpassword` | Administrator |
+| **Admin Command Center** | `http://localhost:8001/admin/login/` | `admin@petcare.com` | `adminpassword` | Superuser / Admin |
+| **Frontend User Portal** | `http://localhost:5174/login` | `admin@petcare.com` | `adminpassword` | Administrator |
 | **Pet Owner (Demo)** | `http://localhost:5174/login` | `owner@pawhub.com` | `Pawhub1234!` | Pet Owner |
 | **Veterinarian (Demo)** | `http://localhost:5174/login` | `doctor@pawhub.com` | `Pawhub1234!` | Doctor |
 
