@@ -8,6 +8,7 @@ com/petplatform/entity/Appointment.class
 com/petplatform/entity/Payment.class
 com/petplatform/config/WebMvcConfig.class
 com/petplatform/repository/AdoptionRequestRepository.class
+com/petplatform/controller/ChatController.class
 com/petplatform/security/CustomUserDetailsService.class
 com/petplatform/controller/AuthController.class
 com/petplatform/entity/Booking.class

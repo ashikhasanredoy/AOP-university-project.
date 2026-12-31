@@ -50,10 +50,11 @@ export default function RegisterPage() {
     if (!doc) return { valid: false, message: 'Identity document is required for sellers.' }
 
     switch (type) {
-      case 'tl':
+      case 'tl': {
         const tlRegex = /^TL-(DNCC|DSCC|CTG|KCC|RCC|SCC)-\d{3}-\d{2}-\d{4}-\d{6}$/
         if (tlRegex.test(doc)) return { valid: true, type: 'Trade License' }
         return { valid: false, message: 'Invalid Trade License. (e.g. TL-DNCC-041-02-2026-009874)' }
+      }
       
       case 'tin':
         if (doc.length === 12 && /^\d+$/.test(doc)) return { valid: true, type: 'TIN' }

@@ -240,6 +240,65 @@ public class AdminWebViewController {
         return "redirect:/admin/login/";
     }
 
+    @GetMapping(value = { "/admin/api/current-admin", "/admin/api/current-admin/" }, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getCurrentAdminProfile(HttpServletRequest request) {
+        User adminUser = null;
+        if (request.getCookies() != null) {
+            for (Cookie c : request.getCookies()) {
+                if (("pawhub_admin_token".equals(c.getName()) || "pawhub_auth_token".equals(c.getName()))
+                        && c.getValue() != null && !c.getValue().trim().isEmpty()) {
+                    try {
+                        Long uid = jwtTokenProvider.getUserIdFromToken(c.getValue().trim());
+                        if (uid != null) {
+                            adminUser = userRepository.findById(uid).orElse(null);
+                            if (adminUser != null) break;
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+        }
+        if (adminUser == null) {
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                    "SELECT id FROM accounts_customuser WHERE lower(role) = 'admin' OR is_superuser = 1 ORDER BY id ASC LIMIT 1");
+            if (!rows.isEmpty()) {
+                long aid = ((Number) rows.get(0).get("id")).longValue();
+                adminUser = userRepository.findById(aid).orElse(null);
+            }
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        if (adminUser != null) {
+            String first = adminUser.getFirstName() != null ? adminUser.getFirstName().trim() : "";
+            String last = adminUser.getLastName() != null ? adminUser.getLastName().trim() : "";
+            String uname = adminUser.getUsername() != null ? adminUser.getUsername().trim() : "";
+            String fullName = (first + " " + last).trim();
+            String displayName = !fullName.isEmpty() ? fullName : (!uname.isEmpty() ? uname : "Admin");
+            String avatar = adminUser.getAvatar() != null && !adminUser.getAvatar().trim().isEmpty()
+                    ? adminUser.getAvatar().trim()
+                    : "/static/admin/custom/profile_ashik.png";
+            if (!avatar.startsWith("/") && !avatar.startsWith("http") && !avatar.startsWith("data:")) {
+                avatar = "/uploads/" + avatar;
+            }
+            out.put("id", adminUser.getId());
+            out.put("username", uname);
+            out.put("first_name", first);
+            out.put("last_name", last);
+            out.put("full_name", fullName);
+            out.put("display_name", displayName);
+            out.put("email", adminUser.getEmail() != null ? adminUser.getEmail() : "");
+            out.put("role", adminUser.getRole() != null ? adminUser.getRole() : "admin");
+            out.put("avatar", avatar);
+        } else {
+            out.put("id", 33);
+            out.put("username", "admin");
+            out.put("display_name", "Admin");
+            out.put("role", "admin");
+            out.put("avatar", "/static/admin/custom/profile_ashik.png");
+        }
+        return ResponseEntity.ok(out);
+    }
+
     /* ── 2. Live Dynamic User Management Section (SQLite 3 backed) ── */
 
     @GetMapping(value = { "/admin/premium-users", "/admin/premium-users/" }, produces = MediaType.TEXT_HTML_VALUE)
@@ -2006,26 +2065,27 @@ public class AdminWebViewController {
                 .append("<style>\n")
                 .append("""
                             :root {
-                                --ph-bg: #f8fafc;
+                                --ph-bg: #f7f4ed;
                                 --ph-surface: #ffffff;
-                                --ph-border: #e2e8f0;
-                                --ph-text-primary: #0f172a;
+                                --ph-border: #e5e0d5;
+                                --ph-text-primary: #14142b;
                                 --ph-text-secondary: #475569;
                                 --ph-text-muted: #64748b;
-                                --ph-primary: #6366f1;
-                                --ph-primary-dark: #4f46e5;
-                                --ph-primary-light: #eef2ff;
+                                --ph-primary: #1e293b;
+                                --ph-primary-dark: #0f172a;
+                                --ph-primary-light: #f3efe6;
+                                --ph-accent: #d87559;
                                 --ph-success: #10b981;
-                                --ph-danger: #ef4444;
+                                --ph-danger: #dc2626;
                                 --ph-danger-bg: #fef2f2;
-                                --ph-card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.04), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+                                --ph-card-shadow: 0 4px 18px -4px rgba(20, 20, 43, 0.06);
                             }
                             * { box-sizing: border-box; margin: 0; padding: 0; }
                             body {
                                 background: var(--ph-bg);
                                 font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
                                 color: var(--ph-text-primary);
-                                padding: 24px;
+                                padding: 12px 20px 24px;
                                 line-height: 1.5;
                             }
                             .ph-profile-wrapper {
@@ -2033,13 +2093,10 @@ public class AdminWebViewController {
                                 margin: 0 auto;
                                 display: flex;
                                 flex-direction: column;
-                                gap: 24px;
+                                gap: 18px;
                             }
                             .ph-nav-header {
-                                display: flex;
-                                justify-content: flex-end;
-                                align-items: center;
-                                padding-bottom: 4px;
+                                display: none;
                             }
                             .ph-btn-back {
                                 display: inline-flex;
@@ -2080,46 +2137,51 @@ public class AdminWebViewController {
                                 from { opacity: 0; transform: translateY(-10px); }
                                 to { opacity: 1; transform: translateY(0); }
                             }
-                            .ph-hero-card {
-                                background: var(--ph-surface);
-                                border-radius: 20px;
-                                border: 1px solid var(--ph-border);
-                                box-shadow: var(--ph-card-shadow);
-                                overflow: hidden;
-                                position: relative;
+                            #phProfileRoot, #phProfileRoot * {
+                                backdrop-filter: none !important;
+                                -webkit-backdrop-filter: none !important;
                             }
-                            .ph-hero-banner {
-                                height: 120px;
-                                background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
-                                position: relative;
-                            }
-                            .ph-hero-body {
-                                padding: 0 32px 28px 32px;
+                            #phProfileRoot {
+                                max-width: 1040px;
+                                margin: 0 auto;
                                 display: flex;
-                                align-items: flex-end;
+                                flex-direction: column;
+                                gap: 20px;
+                            }
+                            #phProfileRoot .ph-hero-card {
+                                background: #ffffff !important;
+                                border-radius: 14px !important;
+                                border: 1px solid #e5e0d5 !important;
+                                box-shadow: 0 1px 3px rgba(20, 20, 43, 0.04) !important;
+                                overflow: hidden;
+                            }
+                            #phProfileRoot .ph-hero-body {
+                                padding: 24px 28px !important;
+                                display: flex;
+                                align-items: center;
                                 justify-content: space-between;
                                 flex-wrap: wrap;
                                 gap: 20px;
-                                position: relative;
+                                background: #ffffff !important;
                             }
-                            .ph-avatar-section {
+                            #phProfileRoot .ph-avatar-section {
                                 display: flex;
-                                align-items: flex-end;
-                                gap: 24px;
-                                margin-top: -60px;
+                                align-items: center;
+                                gap: 20px;
                                 flex-wrap: wrap;
                             }
-                            .ph-avatar-box {
+                            #phProfileRoot .ph-avatar-box {
                                 position: relative;
-                                width: 124px;
-                                height: 124px;
+                                width: 88px;
+                                height: 88px;
+                                margin-top: 0 !important;
                                 border-radius: 50%;
-                                border: 4px solid #ffffff;
-                                background: #ffffff;
-                                box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+                                border: 2px solid #e5e0d5;
+                                background: #f7f4ed;
+                                box-shadow: none !important;
                                 flex-shrink: 0;
                             }
-                            .ph-avatar-img {
+                            #phProfileRoot .ph-avatar-img {
                                 width: 100%;
                                 height: 100%;
                                 border-radius: 50%;
@@ -2127,44 +2189,48 @@ public class AdminWebViewController {
                                 display: block;
                                 background: #f1f5f9;
                             }
-                            .ph-avatar-camera-btn {
+                            #phProfileRoot .ph-avatar-camera-btn {
                                 position: absolute;
-                                bottom: 2px;
-                                right: 2px;
-                                width: 36px;
-                                height: 36px;
+                                bottom: 0;
+                                right: 0;
+                                width: 30px;
+                                height: 30px;
                                 border-radius: 50%;
-                                background: var(--ph-primary);
-                                color: #ffffff;
-                                border: 2px solid #ffffff;
+                                background: #14142b !important;
+                                color: #ffffff !important;
+                                border: 2px solid #ffffff !important;
                                 display: flex;
                                 align-items: center;
                                 justify-content: center;
                                 cursor: pointer;
-                                box-shadow: 0 4px 10px rgba(99, 102, 241, 0.4);
-                                transition: all 0.2s ease;
+                                box-shadow: none !important;
+                                font-size: 0.75rem;
+                                transition: background 0.18s ease;
                             }
-                            .ph-avatar-camera-btn:hover {
-                                background: var(--ph-primary-dark);
-                                transform: scale(1.08);
+                            #phProfileRoot .ph-avatar-camera-btn:hover {
+                                background: #d87559 !important;
                             }
-                            .ph-user-identity {
-                                padding-bottom: 6px;
+                            #phProfileRoot .ph-user-identity {
+                                padding: 0 !important;
+                                background: transparent !important;
+                                box-shadow: none !important;
+                                border: none !important;
                             }
-                            .ph-user-name {
-                                font-size: 1.6rem;
+                            #phProfileRoot .ph-user-name {
+                                font-size: 1.4rem;
                                 font-weight: 800;
-                                color: #0f172a;
-                                margin-bottom: 4px;
-                                display: flex;
-                                align-items: center;
-                                gap: 10px;
+                                color: #14142b !important;
+                                margin: 0 0 4px 0 !important;
+                                padding: 0 !important;
+                                background: transparent !important;
+                                box-shadow: none !important;
+                                border: none !important;
                             }
-                            .ph-user-handle {
-                                font-size: 0.925rem;
-                                color: var(--ph-text-muted);
-                                font-weight: 600;
-                                margin-bottom: 8px;
+                            #phProfileRoot .ph-user-handle {
+                                font-size: 0.88rem;
+                                color: #64748b !important;
+                                font-weight: 500;
+                                margin-bottom: 10px;
                             }
                             .ph-badges-row {
                                 display: flex;
@@ -2183,9 +2249,9 @@ public class AdminWebViewController {
                                 gap: 6px;
                             }
                             .ph-pill-admin {
-                                background: #eef2ff;
-                                color: #4f46e5;
-                                border: 1px solid #c7d2fe;
+                                background: #f3efe6;
+                                color: #14142b;
+                                border: 1px solid #dfd8ca;
                             }
                             .ph-pill-active {
                                 background: #ecfdf5;
@@ -2224,13 +2290,13 @@ public class AdminWebViewController {
                                 transition: all 0.2s ease;
                             }
                             .btn-ph-photo-primary {
-                                background: var(--ph-primary-light);
-                                color: var(--ph-primary);
-                                border-color: #c7d2fe;
+                                background: #f3efe6;
+                                color: #14142b;
+                                border-color: #dfd8ca;
                             }
                             .btn-ph-photo-primary:hover {
-                                background: #e0e7ff;
-                                color: var(--ph-primary-dark);
+                                background: #e9e2d3;
+                                color: #0f172a;
                             }
                             .btn-ph-photo-remove {
                                 background: var(--ph-danger-bg);
@@ -2240,197 +2306,262 @@ public class AdminWebViewController {
                             .btn-ph-photo-remove:hover {
                                 background: #fee2e2;
                             }
-                            .ph-grid-container {
+                            #phProfileRoot .ph-grid-container {
                                 display: grid;
-                                grid-template-columns: 1.15fr 0.85fr;
-                                gap: 24px;
+                                grid-template-columns: 1fr 1fr;
+                                gap: 20px;
+                                align-items: start;
+                            }
+                            #phProfileRoot .ph-col-stack {
+                                display: flex;
+                                flex-direction: column;
+                                gap: 20px;
                             }
                             @media (max-width: 900px) {
-                                .ph-grid-container { grid-template-columns: 1fr; }
+                                #phProfileRoot .ph-grid-container { grid-template-columns: 1fr; }
                             }
-                            .ph-card {
-                                background: var(--ph-surface);
-                                border-radius: 16px;
-                                border: 1px solid var(--ph-border);
-                                box-shadow: var(--ph-card-shadow);
-                                padding: 26px 28px;
-                                margin-bottom: 24px;
+                            #phProfileRoot .ph-card {
+                                background: #ffffff !important;
+                                border-radius: 14px !important;
+                                border: 1px solid #e5e0d5 !important;
+                                box-shadow: 0 1px 3px rgba(20, 20, 43, 0.04) !important;
+                                padding: 24px !important;
+                                margin-bottom: 0 !important;
                             }
-                            .ph-card-header {
+                            #phProfileRoot .ph-card-header {
                                 display: flex;
                                 align-items: center;
                                 gap: 12px;
-                                margin-bottom: 20px;
-                                padding-bottom: 14px;
-                                border-bottom: 1px solid #f1f5f9;
+                                margin-bottom: 18px;
+                                padding: 0 0 14px 0 !important;
+                                border: none !important;
+                                border-bottom: 1px solid #f1ede4 !important;
+                                background: transparent !important;
+                                box-shadow: none !important;
                             }
-                            .ph-card-icon {
-                                width: 38px;
-                                height: 38px;
+                            #phProfileRoot .ph-card-header > div {
+                                background: transparent !important;
+                                box-shadow: none !important;
+                                border: none !important;
+                                padding: 0 !important;
+                            }
+                            #phProfileRoot .ph-card-icon {
+                                width: 36px;
+                                height: 36px;
                                 border-radius: 10px;
-                                background: var(--ph-primary-light);
-                                color: var(--ph-primary);
+                                background: #f3efe6 !important;
+                                color: #14142b !important;
+                                border: none !important;
+                                box-shadow: none !important;
                                 display: flex;
                                 align-items: center;
                                 justify-content: center;
-                                font-size: 1.05rem;
+                                font-size: 0.95rem;
                                 flex-shrink: 0;
                             }
-                            .ph-card-title {
-                                font-size: 1.15rem;
+                            #phProfileRoot .ph-card-title {
+                                font-size: 1.05rem;
                                 font-weight: 700;
-                                color: var(--ph-text-primary);
-                                margin: 0;
+                                color: #14142b !important;
+                                margin: 0 !important;
+                                padding: 0 !important;
+                                background: transparent !important;
+                                box-shadow: none !important;
+                                border: none !important;
                             }
-                            .ph-card-desc {
+                            #phProfileRoot .ph-card-desc {
                                 font-size: 0.8rem;
-                                color: var(--ph-text-muted);
-                                margin: 2px 0 0 0;
+                                color: #64748b !important;
+                                margin: 2px 0 0 0 !important;
+                                padding: 0 !important;
+                                background: transparent !important;
+                                box-shadow: none !important;
+                                border: none !important;
                             }
-                            .ph-card-security {
-                                border-color: #c7d2fe;
-                                background: linear-gradient(180deg, #fdfdff 0%, #ffffff 100%);
+                            #phProfileRoot .ph-card-security {
+                                border-color: #e5e0d5 !important;
+                                background: #ffffff !important;
                             }
-                            .ph-card-security .ph-card-icon {
-                                background: #ede9fe;
-                                color: #7c3aed;
+                            #phProfileRoot .ph-card-security .ph-card-icon {
+                                background: #f3efe6 !important;
+                                color: #d87559 !important;
                             }
-                            .ph-security-callout {
-                                background: #f8fafc;
-                                border: 1px dashed #cbd5e1;
+                            #phProfileRoot .ph-security-callout {
+                                background: #faf8f4 !important;
+                                border: 1px solid #e5e0d5 !important;
+                                box-shadow: none !important;
                                 border-radius: 10px;
-                                padding: 12px 16px;
-                                margin-bottom: 18px;
-                                font-size: 0.825rem;
+                                padding: 11px 14px;
+                                margin-bottom: 16px;
+                                font-size: 0.82rem;
                                 color: #475569;
                                 display: flex;
                                 align-items: center;
                                 gap: 10px;
                             }
-                            .ph-form-row-2 {
+                            #phProfileRoot .ph-form-row-2 {
                                 display: grid;
                                 grid-template-columns: 1fr 1fr;
-                                gap: 16px;
-                                margin-bottom: 16px;
+                                gap: 14px;
+                                margin-bottom: 14px;
                             }
                             @media (max-width: 600px) {
-                                .ph-form-row-2 { grid-template-columns: 1fr; }
+                                #phProfileRoot .ph-form-row-2 { grid-template-columns: 1fr; }
                             }
-                            .ph-form-group {
+                            #phProfileRoot .ph-form-group {
                                 display: flex;
                                 flex-direction: column;
                                 gap: 6px;
-                                margin-bottom: 16px;
+                                margin-bottom: 14px;
                             }
-                            .ph-label {
-                                font-size: 0.825rem;
+                            #phProfileRoot .ph-form-group:last-child {
+                                margin-bottom: 0;
+                            }
+                            #phProfileRoot .ph-label {
+                                font-size: 0.82rem;
                                 font-weight: 600;
-                                color: #334155;
+                                color: #334155 !important;
                                 display: flex;
                                 align-items: center;
                                 gap: 6px;
                             }
-                            .ph-input-wrap {
-                                position: relative;
-                                display: flex;
-                                align-items: center;
+                            #phProfileRoot .ph-input-wrap {
+                                display: flex !important;
+                                align-items: center !important;
+                                background: #ffffff !important;
+                                border: 1px solid #d5d0c5 !important;
+                                border-radius: 10px !important;
+                                box-shadow: none !important;
+                                overflow: hidden;
+                                transition: border-color 0.18s ease;
                             }
-                            .ph-input-icon {
-                                position: absolute;
-                                left: 14px;
-                                color: #94a3b8;
-                                font-size: 0.85rem;
+                            #phProfileRoot .ph-input-wrap:focus-within {
+                                border-color: #d87559 !important;
+                                box-shadow: 0 0 0 3px rgba(216, 117, 89, 0.14) !important;
+                            }
+                            #phProfileRoot .ph-input-icon {
+                                position: static !important;
+                                width: 38px !important;
+                                flex-shrink: 0 !important;
+                                display: inline-flex !important;
+                                align-items: center !important;
+                                justify-content: center !important;
+                                color: #64748b !important;
+                                font-size: 0.84rem !important;
                                 pointer-events: none;
+                                background: transparent !important;
                             }
-                            .ph-field-input, .ph-field-select, .ph-field-textarea {
-                                width: 100%;
-                                padding: 10px 14px;
-                                border: 1.5px solid #cbd5e1;
-                                border-radius: 10px;
-                                font-size: 0.9rem;
-                                color: #0f172a;
-                                background: #ffffff;
-                                transition: border-color 0.2s, box-shadow 0.2s;
+                            #phProfileRoot .ph-field-input,
+                            #phProfileRoot .ph-field-select,
+                            #phProfileRoot .ph-field-textarea {
+                                width: 100% !important;
+                                padding: 10px 13px !important;
+                                border: 1px solid #d5d0c5 !important;
+                                border-radius: 10px !important;
+                                font-size: 0.88rem !important;
+                                color: #14142b !important;
+                                background: #ffffff !important;
+                                box-shadow: none !important;
+                                transition: border-color 0.18s ease;
                                 font-family: inherit;
+                                height: auto !important;
                             }
-                            .ph-field-input-icon {
-                                padding-left: 38px !important;
-                                padding-right: 40px !important;
+                            #phProfileRoot .ph-input-wrap .ph-field-input-icon {
+                                flex: 1 !important;
+                                min-width: 0 !important;
+                                border: none !important;
+                                border-radius: 0 !important;
+                                background: transparent !important;
+                                box-shadow: none !important;
+                                padding: 10px 12px 10px 0 !important;
+                                outline: none !important;
                             }
-                            .ph-field-input:focus, .ph-field-select:focus, .ph-field-textarea:focus {
-                                outline: none;
-                                border-color: var(--ph-primary);
-                                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+                            #phProfileRoot .ph-field-input:focus,
+                            #phProfileRoot .ph-field-select:focus,
+                            #phProfileRoot .ph-field-textarea:focus {
+                                outline: none !important;
+                                border-color: #d87559 !important;
+                                box-shadow: 0 0 0 3px rgba(216, 117, 89, 0.14) !important;
                             }
-                            .ph-btn-eye {
-                                position: absolute;
-                                right: 12px;
-                                background: transparent;
-                                border: none;
-                                color: #64748b;
+                            #phProfileRoot .ph-input-wrap .ph-field-input-icon:focus {
+                                border: none !important;
+                                box-shadow: none !important;
+                            }
+                            #phProfileRoot .ph-btn-eye {
+                                position: static !important;
+                                width: 38px !important;
+                                flex-shrink: 0 !important;
+                                background: transparent !important;
+                                border: none !important;
+                                box-shadow: none !important;
+                                color: #64748b !important;
                                 cursor: pointer;
-                                font-size: 0.95rem;
-                                padding: 4px;
+                                font-size: 0.9rem;
+                                padding: 8px !important;
+                                display: inline-flex;
+                                align-items: center;
+                                justify-content: center;
                             }
-                            .ph-btn-eye:hover { color: var(--ph-primary); }
-                            .ph-meta-tiles {
+                            #phProfileRoot .ph-btn-eye:hover { color: #14142b !important; }
+                            #phProfileRoot .ph-meta-tiles {
                                 display: grid;
                                 grid-template-columns: 1fr 1fr;
-                                gap: 12px;
+                                gap: 10px;
                             }
-                            .ph-meta-tile {
-                                background: #f8fafc;
-                                border: 1px solid #f1f5f9;
-                                border-radius: 8px;
-                                padding: 10px 14px;
+                            #phProfileRoot .ph-meta-tile {
+                                background: #faf8f4 !important;
+                                border: 1px solid #ede8de !important;
+                                box-shadow: none !important;
+                                border-radius: 10px;
+                                padding: 10px 12px;
                             }
-                            .ph-meta-label {
+                            #phProfileRoot .ph-meta-label {
                                 font-size: 0.7rem;
-                                color: var(--ph-text-muted);
-                                font-weight: 600;
+                                color: #64748b !important;
+                                font-weight: 700;
                                 text-transform: uppercase;
-                                letter-spacing: 0.03em;
+                                letter-spacing: 0.04em;
                             }
-                            .ph-meta-value {
-                                font-size: 0.825rem;
-                                color: #1e293b;
+                            #phProfileRoot .ph-meta-value {
+                                font-size: 0.82rem;
+                                color: #14142b !important;
                                 font-weight: 600;
                                 margin-top: 2px;
                                 white-space: nowrap;
                                 overflow: hidden;
                                 text-overflow: ellipsis;
                             }
-                            .ph-action-dock {
-                                background: var(--ph-surface);
-                                border: 1px solid var(--ph-border);
-                                border-radius: 16px;
-                                padding: 18px 28px;
-                                box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+                            #phProfileRoot .ph-action-dock {
+                                background: #ffffff !important;
+                                border: 1px solid #e5e0d5 !important;
+                                border-radius: 14px !important;
+                                padding: 16px 24px !important;
+                                box-shadow: 0 1px 3px rgba(20, 20, 43, 0.04) !important;
                                 display: flex;
-                                justify-content: space-between;
+                                justify-content: flex-end;
                                 align-items: center;
                                 flex-wrap: wrap;
-                                gap: 16px;
+                                gap: 12px;
                             }
                             .btn-ph-save {
-                                background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+                                background: #14142b;
                                 color: #ffffff;
                                 font-weight: 700;
-                                padding: 13px 32px;
-                                border-radius: 12px;
+                                padding: 12px 28px;
+                                border-radius: 10px;
                                 border: none;
                                 cursor: pointer;
-                                font-size: 0.95rem;
-                                box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+                                font-size: 0.92rem;
+                                box-shadow: 0 4px 12px rgba(20, 20, 43, 0.2);
                                 transition: all 0.2s ease;
                                 display: inline-flex;
                                 align-items: center;
                                 gap: 10px;
                             }
                             .btn-ph-save:hover {
-                                background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
-                                transform: translateY(-2px);
-                                box-shadow: 0 6px 20px rgba(79, 70, 229, 0.45);
+                                background: #d87559;
+                                transform: translateY(-1px);
+                                box-shadow: 0 6px 16px rgba(216, 117, 89, 0.3);
                             }
                             .btn-ph-danger {
                                 background: var(--ph-danger-bg);
@@ -2525,19 +2656,9 @@ public class AdminWebViewController {
                 .append("  </div>\n")
                 .append("  <button type=\"button\" class=\"ph-toast-close\" onclick=\"hideToast()\">&times;</button>\n")
                 .append("</div>\n\n")
-                .append("<div class=\"ph-profile-wrapper\">\n")
-                .append("  <div class=\"ph-nav-header\" style=\"justify-content: flex-end;\">\n")
-                .append("    <a href=\"").append(sectionUrl)
-                .append("\" class=\"ph-btn-back\" onclick=\"if(window.parent&&window.parent.showAdminPortal){window.parent.showAdminPortal('")
-                .append(sectionUrl)
-                .append("',null,false,true);return false;} if(window.showAdminPortal){window.showAdminPortal('")
-                .append(sectionUrl).append("',null,false,true);return false;}\">\n")
-                .append("      <i class=\"fa-solid fa-arrow-left\"></i> Return to Users\n")
-                .append("    </a>\n")
-                .append("  </div>\n\n")
-                .append("  <!-- Hero Profile Banner -->\n")
+                .append("<div id=\"phProfileRoot\" class=\"ph-profile-wrapper\">\n")
+                .append("  <!-- Hero Profile Header -->\n")
                 .append("  <div class=\"ph-hero-card\">\n")
-                .append("    <div class=\"ph-hero-banner\"></div>\n")
                 .append("    <div class=\"ph-hero-body\">\n")
                 .append("      <div class=\"ph-avatar-section\">\n")
                 .append("        <div class=\"ph-avatar-box\">\n")
@@ -2577,8 +2698,8 @@ public class AdminWebViewController {
                 .append("    <input type=\"hidden\" id=\"avatarInput\" name=\"avatar\" value=\"")
                 .append(escapeHtml(avatar)).append("\">\n")
                 .append("    <div class=\"ph-grid-container\">\n")
-                .append("      <!-- Left Column: Profile Information -->\n")
-                .append("      <div>\n")
+                .append("      <!-- Left Column: Profile Information + System Metadata -->\n")
+                .append("      <div class=\"ph-col-stack\">\n")
                 .append("        <div class=\"ph-card\">\n")
                 .append("          <div class=\"ph-card-header\">\n")
                 .append("            <div class=\"ph-card-icon\"><i class=\"fa-solid fa-user-pen\"></i></div>\n")
@@ -2638,9 +2759,26 @@ public class AdminWebViewController {
                 .append(escapeHtml(bio)).append("</textarea>\n")
                 .append("          </div>\n")
                 .append("        </div>\n")
+                .append("        <!-- Metadata Card (balanced in left column) -->\n")
+                .append("        <div class=\"ph-card\">\n")
+                .append("          <div class=\"ph-card-header\">\n")
+                .append("            <div class=\"ph-card-icon\"><i class=\"fa-regular fa-clock\"></i></div>\n")
+                .append("            <div><h3 class=\"ph-card-title\">System Metadata</h3><p class=\"ph-card-desc\">Automated audit and timestamp records</p></div>\n")
+                .append("          </div>\n")
+                .append("          <div class=\"ph-meta-tiles\">\n")
+                .append("            <div class=\"ph-meta-tile\"><div class=\"ph-meta-label\">Date Joined</div><div class=\"ph-meta-value\">")
+                .append(escapeHtml(dateJoined)).append("</div></div>\n")
+                .append("            <div class=\"ph-meta-tile\"><div class=\"ph-meta-label\">Last Login</div><div class=\"ph-meta-value\">")
+                .append(escapeHtml(lastLogin)).append("</div></div>\n")
+                .append("            <div class=\"ph-meta-tile\"><div class=\"ph-meta-label\">Created At</div><div class=\"ph-meta-value\">")
+                .append(escapeHtml(createdAt)).append("</div></div>\n")
+                .append("            <div class=\"ph-meta-tile\"><div class=\"ph-meta-label\">Updated At</div><div class=\"ph-meta-value\">")
+                .append(escapeHtml(updatedAt)).append("</div></div>\n")
+                .append("          </div>\n")
+                .append("        </div>\n")
                 .append("      </div>\n\n")
-                .append("      <!-- Right Column: Password, Roles, Metadata -->\n")
-                .append("      <div>\n")
+                .append("      <!-- Right Column: Password & Roles -->\n")
+                .append("      <div class=\"ph-col-stack\">\n")
                 .append("        <!-- Security & Password Card -->\n")
                 .append("        <div class=\"ph-card ph-card-security\">\n")
                 .append("          <div class=\"ph-card-header\">\n")
@@ -2721,35 +2859,11 @@ public class AdminWebViewController {
                 .append(">No (Deactivated)</option>\n")
                 .append("            </select>\n")
                 .append("          </div>\n")
-                .append("        </div>\n\n")
-                .append("        <!-- Metadata Card -->\n")
-                .append("        <div class=\"ph-card\">\n")
-                .append("          <div class=\"ph-card-header\">\n")
-                .append("            <div class=\"ph-card-icon\"><i class=\"fa-regular fa-clock\"></i></div>\n")
-                .append("            <div><h3 class=\"ph-card-title\">System Metadata</h3><p class=\"ph-card-desc\">Automated audit and timestamp records</p></div>\n")
-                .append("          </div>\n")
-                .append("          <div class=\"ph-meta-tiles\">\n")
-                .append("            <div class=\"ph-meta-tile\"><div class=\"ph-meta-label\">Date Joined</div><div class=\"ph-meta-value\">")
-                .append(escapeHtml(dateJoined)).append("</div></div>\n")
-                .append("            <div class=\"ph-meta-tile\"><div class=\"ph-meta-label\">Last Login</div><div class=\"ph-meta-value\">")
-                .append(escapeHtml(lastLogin)).append("</div></div>\n")
-                .append("            <div class=\"ph-meta-tile\"><div class=\"ph-meta-label\">Created At</div><div class=\"ph-meta-value\">")
-                .append(escapeHtml(createdAt)).append("</div></div>\n")
-                .append("            <div class=\"ph-meta-tile\"><div class=\"ph-meta-label\">Updated At</div><div class=\"ph-meta-value\">")
-                .append(escapeHtml(updatedAt)).append("</div></div>\n")
-                .append("          </div>\n")
                 .append("        </div>\n")
                 .append("      </div>\n")
                 .append("    </div>\n\n")
                 .append("    <!-- Sticky Action Dock -->\n")
                 .append("    <div class=\"ph-action-dock\">\n")
-                .append("      <a href=\"").append(sectionUrl)
-                .append("\" class=\"ph-btn-back\" onclick=\"if(window.parent&&window.parent.showAdminPortal){window.parent.showAdminPortal('")
-                .append(sectionUrl)
-                .append("',null,false,true);return false;} if(window.showAdminPortal){window.showAdminPortal('")
-                .append(sectionUrl).append("',null,false,true);return false;}\">\n")
-                .append("        <i class=\"fa-solid fa-arrow-left\"></i> Return to Users\n")
-                .append("      </a>\n")
                 .append("      <div style=\"display:flex; align-items:center; gap:12px;\">\n")
                 .append("        <button type=\"button\" class=\"btn-ph-danger\" onclick=\"confirmDeleteCurrentRecord('accounts', 'customuser', ")
                 .append(id).append(");\">\n")
@@ -2921,10 +3035,30 @@ public class AdminWebViewController {
                                         : 'Profile details updated directly in sqlite3.db!';
                                     showSlideToast('Saved Successfully', msg, true);
                                     try {
+                                        const fnVal = (this.querySelector('[name="first_name"]')?.value || '').trim();
+                                        const lnVal = (this.querySelector('[name="last_name"]')?.value || '').trim();
+                                        const unVal = (this.querySelector('[name="username"]')?.value || '').trim();
+                                        const emVal = (this.querySelector('[name="email"]')?.value || '').trim();
+                                        const newDisplayName = (fnVal + ' ' + lnVal).trim() || unVal || 'Admin';
+                                        const nameEl = document.querySelector('.ph-user-name');
+                                        if (nameEl) nameEl.textContent = newDisplayName;
+                                        const handleEl = document.querySelector('.ph-user-handle');
+                                        if (handleEl) handleEl.innerHTML = '@' + unVal + ' &bull; ' + emVal;
+
                                         const avVal = document.getElementById('avatarInput').value;
-                                        if (avVal && window.parent && window.parent.document) {
-                                            const parentImg = window.parent.document.querySelector('#adminQuickProfileBtn img');
-                                            if (parentImg) parentImg.src = avVal;
+                                        if (window.parent && window.parent.document) {
+                                            if (avVal) {
+                                                const parentImg = window.parent.document.querySelector('#adminQuickProfileBtn img');
+                                                if (parentImg) parentImg.src = avVal;
+                                            }
+                                            if (typeof window.parent.syncCurrentAdminProfile === 'function') {
+                                                window.parent.syncCurrentAdminProfile();
+                                            } else {
+                                                const topName = window.parent.document.getElementById('adminTopNameLabel') || window.parent.document.querySelector('#adminQuickProfileBtn .profile-name-label');
+                                                if (topName) topName.textContent = newDisplayName;
+                                                const welcomeName = window.parent.document.getElementById('adminWelcomeName');
+                                                if (welcomeName) welcomeName.textContent = newDisplayName;
+                                            }
                                         }
                                     } catch(e) {}
                                 } else {

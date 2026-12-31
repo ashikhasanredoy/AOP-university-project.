@@ -3040,7 +3040,7 @@
                     activeBlogTitleForComments = res.title;
 
                     if (titleEl) titleEl.textContent = res.title;
-                    const frontendBase = "http://localhost:5173".replace(/\/$/, '');
+                    const frontendBase = "http://localhost:5174".replace(/\/$/, '');
                     if (liveLink) liveLink.href = `${frontendBase}/health-blogs/${res.slug}`;
                     if (commentsBtnCount) commentsBtnCount.textContent = `${res.comments_count} Comment${res.comments_count !== 1 ? 's' : ''}`;
 

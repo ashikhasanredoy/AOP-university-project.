@@ -892,13 +892,12 @@ input[type=date],
 select,
 textarea {
   background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-  /* Darker border for better contrast */
-  border-radius: 10px !important;
-  padding: 10px 14px !important;
-  color: var(--slate-800) !important;
+  border: 1px solid #d5d0c5 !important;
+  border-radius: 9px !important;
+  padding: 9px 13px;
+  color: #14142b !important;
   outline: none !important;
-  transition: all 0.2s ease !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
   font-family: inherit !important;
   width: 100% !important;
   max-width: 600px !important;
@@ -4572,23 +4571,23 @@ table thead th {
 #changelist-search form input[type="text"],
 #searchbar,
 .actions select {
-  background: var(--neu-bg) !important;
-  border: 1px solid rgba(205, 214, 228, 0.6) !important;
-  border-radius: 10px !important;
-  box-shadow: inset 3px 3px 6px var(--neu-shadow), inset -3px -3px 6px var(--neu-light) !important;
-  padding: 8px 12px !important;
+  background: #ffffff !important;
+  border: 1px solid #d5d0c5 !important;
+  border-radius: 9px !important;
+  box-shadow: none !important;
+  padding: 8px 12px;
   font-size: 0.85rem !important;
-  font-weight: 600 !important;
-  color: #0f172a !important;
+  font-weight: 500 !important;
+  color: #14142b !important;
   outline: none !important;
-  transition: all 0.2s ease !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
 }
 
 #changelist-search form input[type="text"]:focus,
 #searchbar:focus,
 .actions select:focus {
-  border-color: #8b5cf6 !important;
-  box-shadow: inset 3px 3px 6px var(--neu-shadow), inset -3px -3px 6px var(--neu-light), 0 0 0 3px rgba(124, 58, 237, 0.15) !important;
+  border-color: #d87559 !important;
+  box-shadow: 0 0 0 3px rgba(216, 117, 89, 0.14) !important;
 }
 
 #changelist-search form input[type="submit"],
@@ -4681,7 +4680,7 @@ fieldset h2 {
   margin-bottom: 16px !important;
 }
 
-/* Form Inputs, Textareas, Selects */
+/* Form Inputs, Textareas, Selects — Clean Standard Flat Inputs */
 input[type="text"],
 input[type="password"],
 input[type="email"],
@@ -4692,16 +4691,18 @@ input[type="date"],
 input[type="time"],
 textarea,
 select {
-  background: var(--neu-bg) !important;
-  border: 1px solid rgba(205, 214, 228, 0.6) !important;
-  border-radius: 10px !important;
-  box-shadow: inset 3px 3px 6px var(--neu-shadow), inset -3px -3px 6px var(--neu-light) !important;
-  padding: 9px 13px !important;
+  background: #ffffff !important;
+  border: 1px solid #d5d0c5 !important;
+  border-radius: 9px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 9px 13px;
   font-size: 0.88rem !important;
-  font-weight: 600 !important;
-  color: #0f172a !important;
+  font-weight: 500 !important;
+  color: #14142b !important;
   outline: none !important;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
   font-family: inherit !important;
   box-sizing: border-box !important;
 }
@@ -4715,9 +4716,9 @@ input[type="tel"],
 input[type="date"],
 input[type="time"],
 select {
-  height: 42px !important;
-  min-height: 42px !important;
-  line-height: 22px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  line-height: 20px !important;
 }
 
 
@@ -4726,10 +4727,92 @@ input[type="password"]:focus,
 input[type="email"]:focus,
 input[type="url"]:focus,
 input[type="number"]:focus,
+input[type="date"]:focus,
 textarea:focus,
 select:focus {
-  border-color: #8b5cf6 !important;
-  box-shadow: inset 3px 3px 6px var(--neu-shadow), inset -3px -3px 6px var(--neu-light), 0 0 0 3px rgba(124, 58, 237, 0.15) !important;
+  border-color: #d87559 !important;
+  box-shadow: 0 0 0 3px rgba(216, 117, 89, 0.14) !important;
+}
+
+/* Global fix: prevent icon/placeholder overlap on all admin search & select wrappers */
+.filter-search-box,
+.search-box,
+.search-input-wrap,
+.um-search-box {
+  position: relative !important;
+}
+
+.filter-search-box .filter-search-icon,
+.search-box > i,
+.search-input-wrap > i {
+  position: absolute !important;
+  left: 14px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+
+.filter-search-box input[type="text"],
+.filter-search-box input[type="search"],
+.search-box input[type="text"],
+.search-box input[type="search"],
+.search-input-wrap input[type="text"],
+.search-input-wrap input[type="search"],
+.um-search-box input[type="text"] {
+  padding-left: 40px !important;
+  padding-right: 34px !important;
+}
+
+.filter-select-wrapper {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  background: #ffffff !important;
+  border: 1px solid #d5d0c5 !important;
+  border-radius: 9px !important;
+  height: 40px !important;
+  box-sizing: border-box !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+.filter-select-wrapper:focus-within {
+  border-color: #d87559 !important;
+  box-shadow: 0 0 0 3px rgba(216, 117, 89, 0.14) !important;
+}
+
+.filter-select-wrapper select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  width: auto !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 8px 0 14px !important;
+  color: #14142b !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+.filter-select-wrapper select:focus {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.filter-select-wrapper i,
+.filter-select-wrapper .filter-select-icon {
+  position: static !important;
+  transform: none !important;
+  margin-right: 12px !important;
+  margin-left: 2px !important;
+  color: #64748b !important;
+  pointer-events: none !important;
+  flex-shrink: 0 !important;
 }
 
 /* 7. Submit Row (Save / Delete Buttons) */

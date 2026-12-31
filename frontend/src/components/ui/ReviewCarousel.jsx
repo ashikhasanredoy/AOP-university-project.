@@ -1,147 +1,117 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { getReviews } from '../../api/reviewApi'
-import {
-  Star,
-  Quote,
-  Heart,
-  CheckCircle2,
-  Sparkles,
-  MessageSquareHeart,
-  PenLine,
-  ArrowRight,
-  ShieldCheck
-} from 'lucide-react'
+import { Star, PenLine } from 'lucide-react'
 import useThemeStore from '../../store/themeStore'
 import PlatformReviewModal from '../modals/PlatformReviewModal'
 
-// Curated heartfelt sample reviews if database has fewer items
+// Curated heartfelt stories used as fallback when database has few entries
 const CURATED_REVIEWS = [
   {
     id: 'c-1',
     rating: 5,
-    tag: '🐾 Rescue Adoption',
-    comment: "We adopted Luna, a 2-year-old rescued Golden Retriever, through PawHub. The digital health tracker and shelter communication made everything effortless. She brought so much joy to our home!",
+    tag: 'Adoption',
+    comment: 'We adopted Luna, a two-year-old rescued Golden Retriever, through PawHub. The health tracker and shelter communication made everything effortless.',
     user_detail: {
       username: 'Sarah Jenkins',
       district: 'Dhaka',
       avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=120&auto=format&fit=crop&q=80'
-    },
-    created_at: '2026-08-28T10:00:00Z'
+    }
   },
   {
     id: 'c-2',
     rating: 5,
-    tag: '🩺 Vet Consultation',
-    comment: "When my cat Milo suddenly fell ill at midnight, PawHub connected us with a verified veterinary specialist immediately. The digital prescription and care advice saved his life!",
+    tag: 'Veterinary',
+    comment: 'When my cat Milo fell ill late at night, PawHub connected us with a verified veterinarian right away. The follow-up care plan made all the difference.',
     user_detail: {
       username: 'Tanvir Ahmed',
       district: 'Chattogram',
       avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop&q=80'
-    },
-    created_at: '2026-08-26T14:30:00Z'
+    }
   },
   {
     id: 'c-3',
     rating: 5,
-    tag: '🐱 Foster & Care',
-    comment: "The verification process for shelters gives immense peace of mind. Adopted two stray kittens and all their vaccination milestones were tracked seamlessly on PawHub.",
+    tag: 'Shelter Care',
+    comment: 'The verification process for shelters gives genuine peace of mind. We adopted two kittens and tracked every vaccination milestone in one place.',
     user_detail: {
       username: 'Emily & David',
       district: 'Sylhet',
       avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80'
-    },
-    created_at: '2026-08-25T09:15:00Z'
+    }
   },
   {
     id: 'c-4',
     rating: 5,
-    tag: '🛍️ Pet Store Supplies',
-    comment: "High quality organic pet food delivered right to our door within 24 hours. The prices are fair and the sellers are truly dedicated to pet nutrition.",
+    tag: 'Pet Shop',
+    comment: 'Reliable pet nutrition delivered to our door within 24 hours. Fair pricing and sellers who genuinely care about ingredient quality.',
     user_detail: {
       username: 'Rafiqul Islam',
       district: 'Dhaka',
       avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&auto=format&fit=crop&q=80'
-    },
-    created_at: '2026-08-22T18:20:00Z'
+    }
   },
   {
     id: 'c-5',
     rating: 5,
-    tag: '🐾 Senior Pet Adoption',
-    comment: "Giving an elderly shelter dog a second chance at happiness was the best decision of my life. PawHub made the matching process so heartwarming and respectful.",
+    tag: 'Adoption',
+    comment: 'Giving a senior shelter dog a second home was the best decision we have made. The matching process felt thoughtful and transparent from start to finish.',
     user_detail: {
       username: 'Dr. Nusrat Jahan',
       district: 'Rajshahi',
       avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=120&auto=format&fit=crop&q=80'
-    },
-    created_at: '2026-08-20T11:45:00Z'
+    }
   },
   {
     id: 'c-6',
     rating: 5,
-    tag: '🐶 Health & Vaccine Guide',
-    comment: "The automated vaccination reminders are a lifesaver. Never missed a deworming or rabies shot since creating my dog's profile on PawHub.",
+    tag: 'Health Care',
+    comment: 'Having vaccination records and deworming reminders organized in one profile means we never miss an important checkup for our dog.',
     user_detail: {
       username: 'Kazi Farhan',
       district: 'Khulna',
       avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=120&auto=format&fit=crop&q=80'
-    },
-    created_at: '2026-08-18T16:10:00Z'
+    }
   }
 ]
 
-// 12 Distinct, Stylish & Organic Shapes for Review Testimonial Cards
-const REVIEW_CARD_SHAPES = [
-  {
-    name: 'diagonal-leaf-1',
-    borderRadius: '44px 14px 44px 14px'
-  },
-  {
-    name: 'chat-bubble-bl',
-    borderRadius: '34px 34px 34px 8px'
-  },
-  {
-    name: 'cushion-pill',
-    borderRadius: '16px 44px 16px 44px'
-  },
-  {
-    name: 'chat-bubble-br',
-    borderRadius: '34px 34px 8px 34px'
-  },
-  {
-    name: 'organic-pebble',
-    borderRadius: '42px 20px 36px 50px'
-  },
-  {
-    name: 'arch-top-dome',
-    borderRadius: '48px 48px 18px 18px'
-  },
-  {
-    name: 'slanted-teardrop',
-    borderRadius: '50px 18px 38px 38px'
-  },
-  {
-    name: 'capsule-flow',
-    borderRadius: '20px 48px 48px 20px'
-  },
-  {
-    name: 'playful-pod',
-    borderRadius: '38px 18px 48px 20px'
-  },
-  {
-    name: 'squircle-asym',
-    borderRadius: '28px 46px 22px 42px'
-  },
-  {
-    name: 'chat-bubble-tl',
-    borderRadius: '8px 34px 34px 34px'
-  },
-  {
-    name: 'organic-soft-wave',
-    borderRadius: '24px 44px 38px 18px'
+const CATEGORY_MAP = {
+  shelter: 'Shelter Care',
+  adoption: 'Adoption',
+  doctor: 'Veterinary',
+  vet: 'Veterinary',
+  product: 'Pet Shop',
+  shop: 'Pet Shop',
+  platform: 'Community'
+}
+
+function getCategoryLabel(review) {
+  if (review.tag) {
+    return review.tag.replace(/^[^\w]+/, '').trim()
   }
-]
+  const typeKey = (review.review_type || '').toLowerCase()
+  if (CATEGORY_MAP[typeKey]) return CATEGORY_MAP[typeKey]
+  if (review.shelter_id || review.shelter_name) return 'Shelter Care'
+  return 'Community'
+}
+
+function getReviewerName(review) {
+  const raw =
+    review.user_name ||
+    review.user_detail?.username ||
+    review.username ||
+    (typeof review.user === 'string' ? review.user : '')
+  if (!raw || !raw.trim()) return 'Community Member'
+  return raw
+    .trim()
+    .replace(/[._-]+/g, ' ')
+    .replace(/\b\w/g, c => c.toUpperCase())
+}
+
+function getInitials(name) {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase()
+  return name.slice(0, 2).toUpperCase()
+}
 
 export default function ReviewCarousel() {
   const [reviews, setReviews] = useState([])
@@ -149,290 +119,230 @@ export default function ReviewCarousel() {
   const { isLightMode } = useThemeStore()
 
   const fetchReviews = () => {
-    // Fetch random reviews pool from backend
     getReviews({ random: 'true', page_size: 60 })
       .then(res => {
         const dataList = res.data?.results || res.data || []
-        const validReviews = dataList.filter(r => r.comment && r.comment.length > 2)
+        const validReviews = dataList.filter(r => r.comment && r.comment.trim().length > 2)
 
-        // 1. Deduplicate by unique user so no user has more than 1 review in the active carousel
         const seenUsers = new Set()
         const uniqueUserReviews = []
         for (const rev of validReviews) {
-          const userKey = rev.user_detail?.username || rev.user || `rev_${rev.id}`
+          const userKey = rev.user_id || rev.user_detail?.username || rev.username || `rev_${rev.id}`
           if (!seenUsers.has(userKey)) {
             seenUsers.add(userKey)
             uniqueUserReviews.push(rev)
           }
         }
 
-        // 2. Read previously displayed review users from sessionStorage to ensure they do not repeat after refresh
         let lastShownUsers = []
         try {
           lastShownUsers = JSON.parse(sessionStorage.getItem('pawhub_recent_review_users') || '[]')
-        } catch (e) {
+        } catch {
           lastShownUsers = []
         }
         const lastShownSet = new Set(lastShownUsers)
 
-        // Separate fresh reviewers (not seen on previous load) vs previously seen reviewers
-        const freshUserReviews = uniqueUserReviews.filter(r => {
-          const userKey = r.user_detail?.username || r.user || `rev_${r.id}`
-          return !lastShownSet.has(userKey)
+        const fresh = uniqueUserReviews.filter(r => {
+          const k = r.user_id || r.user_detail?.username || r.username || `rev_${r.id}`
+          return !lastShownSet.has(k)
         })
-        const repeatUserReviews = uniqueUserReviews.filter(r => {
-          const userKey = r.user_detail?.username || r.user || `rev_${r.id}`
-          return lastShownSet.has(userKey)
+        const repeat = uniqueUserReviews.filter(r => {
+          const k = r.user_id || r.user_detail?.username || r.username || `rev_${r.id}`
+          return lastShownSet.has(k)
         })
 
         const TARGET_COUNT = 12
-        let selected = []
-        if (freshUserReviews.length >= TARGET_COUNT) {
-          // Completely fresh reviews from unique users who were not shown previously!
-          selected = freshUserReviews.slice(0, TARGET_COUNT)
-        } else {
-          // Prioritize all fresh reviews, then fill remaining spots
-          selected = [...freshUserReviews, ...repeatUserReviews].slice(0, TARGET_COUNT)
-        }
+        let selected = fresh.length >= TARGET_COUNT
+          ? fresh.slice(0, TARGET_COUNT)
+          : [...fresh, ...repeat].slice(0, TARGET_COUNT)
 
-        // Merge with randomized curated reviews if count is still small
         if (selected.length < 6) {
           const shuffledCurated = [...CURATED_REVIEWS].sort(() => Math.random() - 0.5)
           selected = [...selected, ...shuffledCurated.slice(0, 6 - selected.length)]
         }
 
-        // 3. Save newly shown users into sessionStorage for the next refresh
-        const currentShownKeys = selected.map(r => r.user_detail?.username || r.user || `rev_${r.id}`)
+        const currentShownKeys = selected.map(
+          r => r.user_id || r.user_detail?.username || r.username || `rev_${r.id}`
+        )
         try {
           sessionStorage.setItem('pawhub_recent_review_users', JSON.stringify(currentShownKeys))
-        } catch (e) {}
+        } catch {}
 
-        // 4. Shuffle selected array with Fisher-Yates
         for (let i = selected.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [selected[i], selected[j]] = [selected[j], selected[i]];
+          const j = Math.floor(Math.random() * (i + 1))
+          ;[selected[i], selected[j]] = [selected[j], selected[i]]
         }
 
         setReviews(selected)
       })
-      .catch(err => {
-        console.error("Could not fetch reviews, using curated stories:", err)
-        const shuffledCurated = [...CURATED_REVIEWS].sort(() => Math.random() - 0.5)
-        setReviews(shuffledCurated)
+      .catch(() => {
+        setReviews([...CURATED_REVIEWS])
       })
   }
 
   useEffect(() => {
     fetchReviews()
-
     const handleReviewAdded = () => fetchReviews()
     window.addEventListener('reviewAdded', handleReviewAdded)
     return () => window.removeEventListener('reviewAdded', handleReviewAdded)
   }, [])
 
-  // Split reviews into two moving rows for dynamic dual-track marquee
   const displayList = reviews.length > 0 ? reviews : CURATED_REVIEWS
   const half = Math.ceil(displayList.length / 2)
   const rowOne = [...displayList.slice(0, half), ...displayList.slice(0, half)]
   const rowTwo = [...displayList.slice(half), ...displayList.slice(half)]
 
-  // Dynamic Theme Palette
-  const sectionBg = isLightMode
-    ? 'linear-gradient(180deg, #f8fafc 0%, #ffffff 50%, #f8fafc 100%)'
-    : 'radial-gradient(ellipse at 50% 0%, rgba(216, 117, 89, 0.08) 0%, transparent 70%), linear-gradient(180deg, #090d16 0%, #0f172a 50%, #090d16 100%)'
-
-  const titleColor = isLightMode ? '#0f172a' : '#ffffff'
-  const subColor = isLightMode ? '#475569' : '#94a3b8'
-
-  const cardBg = isLightMode ? '#ffffff' : '#131b2e'
-  const cardBorder = isLightMode ? '1px solid #e2e8f0' : '1.5px solid rgba(255, 255, 255, 0.1)'
-  const cardShadow = isLightMode ? '0 8px 24px -6px rgba(0, 0, 0, 0.06)' : '0 12px 30px -8px rgba(0, 0, 0, 0.5)'
-  const quoteWatermarkColor = isLightMode ? 'rgba(216, 117, 89, 0.07)' : 'rgba(216, 117, 89, 0.1)'
-
-  const cardText = isLightMode ? '#334155' : '#cbd5e1'
-  const nameColor = isLightMode ? '#0f172a' : '#ffffff'
-  const locationColor = isLightMode ? '#64748b' : '#94a3b8'
+  const sectionBg = isLightMode ? '#f7f4ed' : '#0f172a'
+  const fadeBg = isLightMode ? '#f7f4ed' : '#0f172a'
+  const titleColor = isLightMode ? '#14142b' : '#f8fafc'
+  const subColor = isLightMode ? '#525266' : '#94a3b8'
+  const borderHairline = isLightMode ? 'rgba(20, 20, 43, 0.08)' : 'rgba(255, 255, 255, 0.08)'
 
   return (
     <section
       style={{
-        padding: '110px 0 100px',
+        padding: '88px 0 96px',
         background: sectionBg,
+        borderTop: `1px solid ${borderHairline}`,
         overflow: 'hidden',
         position: 'relative',
         transition: 'background 0.3s ease'
       }}
     >
-      {/* Decorative Warm Ambient Lighting */}
-      {!isLightMode && (
-        <>
-          <div
-            style={{
-              position: 'absolute',
-              top: '15%',
-              left: '10%',
-              width: '450px',
-              height: '450px',
-              background: 'radial-gradient(circle, rgba(216, 117, 89, 0.07) 0%, transparent 70%)',
-              pointerEvents: 'none'
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              bottom: '10%',
-              right: '10%',
-              width: '500px',
-              height: '500px',
-              background: 'radial-gradient(circle, rgba(139, 92, 246, 0.06) 0%, transparent 70%)',
-              pointerEvents: 'none'
-            }}
-          />
-        </>
-      )}
-
-      {/* ── Section Header ── */}
-      <div className="container" style={{ textAlign: 'center', marginBottom: 52, position: 'relative', zIndex: 3 }}>
-
-        {/* Glowing Pill Tag */}
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            background: 'rgba(216, 117, 89, 0.12)',
-            border: '1px solid rgba(216, 117, 89, 0.3)',
-            borderRadius: '999px',
-            padding: '6px 18px',
-            marginBottom: 18
-          }}
-          data-aos="fade-down"
-        >
-          <MessageSquareHeart size={16} style={{ color: 'var(--orange-500)' }} />
-          <span style={{ fontSize: '.84rem', color: 'var(--orange-500)', fontWeight: 800 }}>
-            Loved by 15,000+ Pet Families &amp; Rescuers
-          </span>
-        </div>
-
-        {/* Main Heading */}
-        <h2
-          style={{
-            fontFamily: 'var(--font-display)',
-            fontSize: 'clamp(2.1rem, 4.5vw, 3.2rem)',
-            color: titleColor,
-            fontWeight: 900,
-            lineHeight: 1.15,
-            letterSpacing: '-0.02em',
-            marginBottom: 16
-          }}
-          data-aos="fade-up"
-        >
-          What Pet Owners Say <br />
-          <span style={{
-            background: 'linear-gradient(135deg, #d87559 0%, #e39179 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text'
-          }}>
-            Heartfelt Stories &amp; Happy Paws
-          </span>
-        </h2>
-
-        {/* Subtitle */}
-        <p
-          style={{
-            color: subColor,
-            fontSize: 'clamp(0.95rem, 2vw, 1.1rem)',
-            maxWidth: 640,
-            margin: '0 auto 32px',
-            lineHeight: 1.65
-          }}
-          data-aos="fade-up"
-          data-aos-delay="100"
-        >
-          Discover how PawHub connects loving families with adorable pets, trusted veterinary surgeons, and verified shelters across the country.
-        </p>
-
-        {/* Trust Badges & Call to Action */}
+      {/* Editorial Section Header */}
+      <div className="container" style={{ marginBottom: 44, position: 'relative', zIndex: 3 }}>
         <div
           style={{
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 16,
+            alignItems: 'flex-end',
+            justifyContent: 'space-between',
+            gap: 24,
             flexWrap: 'wrap'
           }}
-          data-aos="fade-up"
-          data-aos-delay="200"
         >
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '8px 18px',
-              background: isLightMode ? '#ffffff' : 'rgba(255, 255, 255, 0.05)',
-              border: isLightMode ? '1px solid #e2e8f0' : '1px solid rgba(255, 255, 255, 0.12)',
-              borderRadius: '999px',
-              boxShadow: isLightMode ? '0 4px 12px rgba(0,0,0,0.04)' : 'none'
-            }}
-          >
-            <div style={{ display: 'flex', gap: 2, color: '#f59e0b' }}>
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} size={15} fill="#f59e0b" strokeWidth={0} />
-              ))}
+          <div style={{ maxWidth: 580 }}>
+            <div
+              style={{
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                color: '#d87559',
+                marginBottom: 10
+              }}
+            >
+              Community Stories
             </div>
-            <span style={{ fontSize: '.88rem', fontWeight: 800, color: titleColor }}>
-              4.9 / 5.0 Rating
-            </span>
-            <span style={{ fontSize: '.8rem', color: subColor }}>
-              (1,200+ Verified Adopters)
-            </span>
+            <h2
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'clamp(1.9rem, 3.6vw, 2.75rem)',
+                color: titleColor,
+                fontWeight: 800,
+                lineHeight: 1.14,
+                letterSpacing: '-0.025em',
+                margin: '0 0 12px 0'
+              }}
+            >
+              What Pet Owners Say
+            </h2>
+            <p
+              style={{
+                color: subColor,
+                fontSize: '1rem',
+                lineHeight: 1.6,
+                margin: 0
+              }}
+            >
+              Real experiences from families, adopters, and pet parents across PawHub.
+            </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsModalOpen(true)}
-            className="btn btn-primary"
+          <div
             style={{
-              display: 'inline-flex',
+              display: 'flex',
               alignItems: 'center',
-              gap: 8,
-              padding: '10px 22px',
-              borderRadius: '999px',
-              fontWeight: 800,
-              fontSize: '.88rem',
-              boxShadow: '0 4px 16px rgba(216, 117, 89, 0.35)'
+              gap: 16,
+              flexWrap: 'wrap'
             }}
           >
-            <PenLine size={16} />
-            <span>Share Your Story</span>
-          </button>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-end',
+                gap: 2
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div style={{ display: 'flex', gap: 2 }}>
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} size={14} fill="#d97706" color="#d97706" strokeWidth={0} />
+                  ))}
+                </div>
+                <span style={{ fontSize: '0.92rem', fontWeight: 800, color: titleColor }}>
+                  4.9
+                </span>
+              </div>
+              <span style={{ fontSize: '0.78rem', color: subColor }}>
+                Verified community reviews
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '11px 20px',
+                borderRadius: '10px',
+                border: 'none',
+                background: isLightMode ? '#14142b' : '#d87559',
+                color: '#ffffff',
+                fontWeight: 700,
+                fontSize: '0.88rem',
+                cursor: 'pointer',
+                transition: 'opacity 0.2s ease, transform 0.2s ease'
+              }}
+              onMouseEnter={e => {
+                e.currentTarget.style.opacity = '0.9'
+                e.currentTarget.style.transform = 'translateY(-1px)'
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.opacity = '1'
+                e.currentTarget.style.transform = 'translateY(0)'
+              }}
+            >
+              <PenLine size={15} />
+              <span>Share Your Story</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* ── Dual Moving Testimonial Streams ── */}
+      {/* Dual Moving Testimonial Streams */}
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: '24px',
+          gap: '20px',
           position: 'relative',
           width: '100%',
-          overflow: 'hidden'
+          overflow: 'hidden',
+          padding: '6px 0'
         }}
       >
-        {/* Hardware-accelerated Edge Fade Overlays */}
+        {/* Seamless Edge Fade Overlays */}
         <div
           style={{
             position: 'absolute',
             top: 0,
             bottom: 0,
             left: 0,
-            width: '100px',
-            background: isLightMode
-              ? 'linear-gradient(to right, rgba(248, 250, 252, 1) 0%, transparent 100%)'
-              : 'linear-gradient(to right, #090d16 0%, transparent 100%)',
+            width: '90px',
+            background: `linear-gradient(to right, ${fadeBg} 0%, transparent 100%)`,
             pointerEvents: 'none',
             zIndex: 4
           }}
@@ -443,85 +353,65 @@ export default function ReviewCarousel() {
             top: 0,
             bottom: 0,
             right: 0,
-            width: '100px',
-            background: isLightMode
-              ? 'linear-gradient(to left, rgba(248, 250, 252, 1) 0%, transparent 100%)'
-              : 'linear-gradient(to left, #090d16 0%, transparent 100%)',
+            width: '90px',
+            background: `linear-gradient(to left, ${fadeBg} 0%, transparent 100%)`,
             pointerEvents: 'none',
             zIndex: 4
           }}
         />
 
-        {/* Track 1: Moving Right-to-Left */}
+        {/* Track 1: Right to Left */}
         <div
-          className="reviews-marquee-track track-left"
+          className="reviews-marquee-track"
           style={{
             display: 'flex',
-            gap: '24px',
+            gap: '20px',
             width: 'max-content',
-            animation: 'scrollTrackLeft 42s linear infinite'
+            animation: 'scrollTrackLeft 48s linear infinite'
           }}
         >
           {rowOne.map((review, idx) => (
             <ReviewCard
               key={`r1-${review.id}-${idx}`}
               review={review}
-              cardBg={cardBg}
-              cardBorder={cardBorder}
-              cardShadow={cardShadow}
-              cardText={cardText}
-              nameColor={nameColor}
-              locationColor={locationColor}
-              quoteWatermarkColor={quoteWatermarkColor}
               isLightMode={isLightMode}
-              shape={REVIEW_CARD_SHAPES[idx % REVIEW_CARD_SHAPES.length]}
             />
           ))}
         </div>
 
-        {/* Track 2: Moving Left-to-Right */}
+        {/* Track 2: Left to Right */}
         <div
-          className="reviews-marquee-track track-right"
+          className="reviews-marquee-track"
           style={{
             display: 'flex',
-            gap: '24px',
+            gap: '20px',
             width: 'max-content',
-            animation: 'scrollTrackRight 46s linear infinite'
+            animation: 'scrollTrackRight 54s linear infinite'
           }}
         >
           {rowTwo.map((review, idx) => (
             <ReviewCard
               key={`r2-${review.id}-${idx}`}
               review={review}
-              cardBg={cardBg}
-              cardBorder={cardBorder}
-              cardShadow={cardShadow}
-              cardText={cardText}
-              nameColor={nameColor}
-              locationColor={locationColor}
-              quoteWatermarkColor={quoteWatermarkColor}
               isLightMode={isLightMode}
-              shape={REVIEW_CARD_SHAPES[(idx + 4) % REVIEW_CARD_SHAPES.length]}
             />
           ))}
         </div>
       </div>
 
-      {/* Review submission modal */}
       <PlatformReviewModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       />
 
-      {/* CSS Animations & Interactive Hover Controls */}
       <style>{`
         @keyframes scrollTrackLeft {
           0% { transform: translate3d(0, 0, 0); }
-          100% { transform: translate3d(calc(-50% - 12px), 0, 0); }
+          100% { transform: translate3d(calc(-50% - 10px), 0, 0); }
         }
 
         @keyframes scrollTrackRight {
-          0% { transform: translate3d(calc(-50% - 12px), 0, 0); }
+          0% { transform: translate3d(calc(-50% - 10px), 0, 0); }
           100% { transform: translate3d(0, 0, 0); }
         }
 
@@ -536,179 +426,181 @@ export default function ReviewCarousel() {
           animation-play-state: paused !important;
         }
 
-        .review-moving-card {
+        .editorial-review-card {
           will-change: transform;
-          transform: translateZ(0);
-          transition: transform 0.2s ease-out, border-color 0.2s ease-out, box-shadow 0.2s ease-out !important;
+          transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
         }
 
-        .review-moving-card:hover {
-          transform: translateY(-5px) scale(1.02) translateZ(0) !important;
-          z-index: 10 !important;
+        .editorial-review-card:hover {
+          transform: translateY(-3px);
           border-color: rgba(216, 117, 89, 0.45) !important;
-          box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.5), 0 0 20px rgba(216, 117, 89, 0.2) !important;
+          box-shadow: ${isLightMode
+            ? '0 12px 28px -10px rgba(20, 20, 43, 0.12)'
+            : '0 14px 30px -10px rgba(0, 0, 0, 0.45)'} !important;
         }
       `}</style>
     </section>
   )
 }
 
-// ── Heartfelt Review Card Component ──
-function ReviewCard({
-  review,
-  cardBg,
-  cardBorder,
-  cardShadow,
-  cardText,
-  nameColor,
-  locationColor,
-  quoteWatermarkColor,
-  isLightMode,
-  shape
-}) {
-  const username = review.user_detail?.username || (typeof review.user === 'string' ? review.user : 'Pet Parent')
-  const avatar = review.user_detail?.avatar
-  const district = review.user_detail?.district || 'Verified Adopter'
-  const tag = review.tag || '🐾 Happy Adoption'
-  const cardRadius = shape?.borderRadius || '24px'
+function ReviewCard({ review, isLightMode }) {
+  const name = getReviewerName(review)
+  const avatar = review.user_avatar || review.user_detail?.avatar || null
+  const subtitle =
+    review.shelter_name ||
+    review.user_location ||
+    review.user_detail?.district ||
+    'Verified Member'
+  const category = getCategoryLabel(review)
+  const rating = Math.max(1, Math.min(5, Number(review.rating) || 5))
+
+  // Strip trailing "(Experience with ...)" if we already display shelter_name in the footer
+  let cleanComment = (review.comment || '').trim()
+  if (review.shelter_name) {
+    cleanComment = cleanComment.replace(/\s*\(Experience with [^)]+\)\s*$/i, '').trim()
+  }
+
+  const cardBg = isLightMode ? '#ffffff' : '#1e293b'
+  const cardBorder = isLightMode ? '1px solid rgba(20, 20, 43, 0.08)' : '1px solid rgba(255, 255, 255, 0.08)'
+  const cardShadow = isLightMode ? '0 2px 10px rgba(20, 20, 43, 0.04)' : '0 4px 16px rgba(0, 0, 0, 0.25)'
+  const textColor = isLightMode ? '#2b2b3d' : '#e2e8f0'
+  const nameColor = isLightMode ? '#14142b' : '#f8fafc'
+  const metaColor = isLightMode ? '#6b6b80' : '#94a3b8'
+  const dividerColor = isLightMode ? 'rgba(20, 20, 43, 0.07)' : 'rgba(255, 255, 255, 0.08)'
 
   return (
-    <div
-      className="review-moving-card"
+    <article
+      className="editorial-review-card"
       style={{
         background: cardBg,
         border: cardBorder,
-        borderRadius: cardRadius,
-        padding: '28px 26px',
-        width: '380px',
+        borderRadius: '16px',
+        padding: '24px 24px 20px',
+        width: '360px',
         boxSizing: 'border-box',
         boxShadow: cardShadow,
         flexShrink: 0,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        position: 'relative',
-        overflow: 'hidden'
+        gap: '18px'
       }}
     >
-      {/* Decorative Quote Icon Watermark */}
-      <div
-        style={{
-          position: 'absolute',
-          top: 18,
-          right: 20,
-          color: quoteWatermarkColor,
-          pointerEvents: 'none',
-          zIndex: 1
-        }}
-      >
-        <Quote size={48} />
-      </div>
-
-      {/* Top Meta: Stars & Category Tag */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, position: 'relative', zIndex: 2 }}>
-        <div style={{ display: 'flex', gap: 3, color: '#f59e0b' }}>
-          {[...Array(5)].map((_, i) => (
-            <Star
-              key={i}
-              size={16}
-              fill={i < (review.rating || 5) ? "#f59e0b" : "rgba(128,128,128,0.2)"}
-              strokeWidth={0}
-            />
-          ))}
-        </div>
-
-        <span
-          style={{
-            fontSize: '.74rem',
-            fontWeight: 800,
-            padding: '3px 10px',
-            borderRadius: '999px',
-            background: isLightMode ? '#fcf6f3' : 'rgba(216, 117, 89, 0.12)',
-            color: '#d87559',
-            border: '1px solid rgba(216, 117, 89, 0.25)',
-            letterSpacing: '0.02em'
-          }}
-        >
-          {tag}
-        </span>
-      </div>
-
-      {/* Testimonial Quote */}
-      <p
-        style={{
-          fontSize: '.94rem',
-          lineHeight: 1.65,
-          color: cardText,
-          margin: '0 0 22px 0',
-          fontStyle: 'normal',
-          position: 'relative',
-          zIndex: 2
-        }}
-      >
-        "{review.comment}"
-      </p>
-
-      {/* User Info Bar */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, position: 'relative', zIndex: 2, borderTop: isLightMode ? '1px solid #f1f5f9' : '1px solid rgba(255,255,255,0.06)', paddingTop: 14 }}>
-        {/* Avatar */}
+      {/* Top Row: Rating Stars + Subtle Category */}
+      <div>
         <div
           style={{
-            width: '42px',
-            height: '42px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: '14px'
+          }}
+        >
+          <div style={{ display: 'flex', gap: 3 }}>
+            {[...Array(5)].map((_, i) => (
+              <Star
+                key={i}
+                size={14}
+                fill={i < rating ? '#d97706' : (isLightMode ? '#e5e2da' : '#334155')}
+                strokeWidth={0}
+              />
+            ))}
+          </div>
+
+          <span
+            style={{
+              fontSize: '0.7rem',
+              fontWeight: 700,
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              color: '#d87559'
+            }}
+          >
+            {category}
+          </span>
+        </div>
+
+        {/* Review Copy */}
+        <p
+          style={{
+            fontSize: '0.92rem',
+            lineHeight: 1.62,
+            color: textColor,
+            margin: 0,
+            display: '-webkit-box',
+            WebkitLineClamp: 4,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden'
+          }}
+        >
+          “{cleanComment}”
+        </p>
+      </div>
+
+      {/* Footer: Author */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          paddingTop: '14px',
+          borderTop: `1px solid ${dividerColor}`
+        }}
+      >
+        <div
+          style={{
+            width: '36px',
+            height: '36px',
             borderRadius: '50%',
-            background: 'linear-gradient(135deg, #d87559, #c26247)',
-            color: '#ffffff',
+            background: isLightMode ? '#f2ebe3' : 'rgba(216, 117, 89, 0.18)',
+            color: isLightMode ? '#9a4a33' : '#f0a690',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontWeight: 800,
-            fontSize: '0.95rem',
-            textTransform: 'uppercase',
+            fontWeight: 700,
+            fontSize: '0.8rem',
             flexShrink: 0,
-            overflow: 'hidden',
-            boxShadow: '0 2px 10px rgba(216, 117, 89, 0.3)',
-            border: '2px solid rgba(255, 255, 255, 0.2)'
+            overflow: 'hidden'
           }}
         >
           {avatar ? (
-            <img src={avatar} alt={username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
+            <img
+              src={avatar}
+              alt={name}
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              loading="lazy"
+            />
           ) : (
-            username.substring(0, 2)
+            getInitials(name)
           )}
         </div>
 
-        {/* Name & District */}
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontWeight: 800, fontSize: '.92rem', color: nameColor, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {username}
-            </span>
-            <ShieldCheck size={15} style={{ color: '#10b981', flexShrink: 0 }} />
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div
+            style={{
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              color: nameColor,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis'
+            }}
+          >
+            {name}
           </div>
-          <div style={{ fontSize: '.78rem', color: locationColor, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {district}
+          <div
+            style={{
+              fontSize: '0.76rem',
+              color: metaColor,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis'
+            }}
+          >
+            {subtitle}
           </div>
-        </div>
-
-        {/* Small Heart Badge */}
-        <div
-          style={{
-            color: '#f43f5e',
-            background: isLightMode ? '#fff1f2' : 'rgba(244, 63, 94, 0.12)',
-            width: 28,
-            height: 28,
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0
-          }}
-          title="Verified Happy Story"
-        >
-          <Heart size={14} fill="#f43f5e" strokeWidth={0} />
         </div>
       </div>
-    </div>
+    </article>
   )
 }

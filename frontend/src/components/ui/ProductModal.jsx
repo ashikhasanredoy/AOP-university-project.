@@ -9,14 +9,14 @@ import { useNavigate } from 'react-router-dom'
 import LocationShareModal from './LocationShareModal'
 
 export default function ProductModal({ isOpen, onClose, product }) {
-  if (!isOpen || !product) return null
-
   const { addItem } = useCartStore()
   const { toggleWishlist, isInWishlist } = useWishlistStore()
   const { isAuthenticated } = useAuthStore()
   const navigate = useNavigate()
   const quantity = 1
   const [locationModalOpen, setLocationModalOpen] = useState(false)
+
+  if (!isOpen || !product) return null
 
   const inWishlist = isInWishlist(product.id)
   const finalPrice = parseFloat(product.final_price || product.price || 0)

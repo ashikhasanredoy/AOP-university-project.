@@ -331,7 +331,6 @@ export default function DoctorRegisterPage() {
                       style={{
                         padding: '0 20px',
                         borderRadius: 'var(--radius-md)',
-                        border: 'none',
                         fontWeight: 700,
                         fontSize: '.82rem',
                         cursor: bvcStatus === 'checking' || bvcStatus === 'valid' ? 'default' : 'pointer',

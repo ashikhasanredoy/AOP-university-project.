@@ -11,10 +11,18 @@ const connectWebSocket = (set, get) => {
   if (wsInstance) return;
 
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  // Backend always on 8000 in dev
-  const host = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
-      ? '127.0.0.1:8000' 
-      : (window.location.port === '5174' ? `${window.location.hostname}:8000` : window.location.host);
+  const apiUrl = import.meta.env.VITE_API_URL || '';
+  let host;
+  try {
+    host = apiUrl ? new URL(apiUrl).host : null;
+  } catch {
+    host = null;
+  }
+  if (!host) {
+    host = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      ? '127.0.0.1:8001'
+      : (window.location.port === '5174' ? `${window.location.hostname}:8001` : window.location.host);
+  }
   
   const token = sessionStorage.getItem('access_token') || localStorage.getItem('access_token');
   const wsUrl = token 

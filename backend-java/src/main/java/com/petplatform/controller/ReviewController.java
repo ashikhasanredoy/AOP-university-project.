@@ -25,22 +25,53 @@ public class ReviewController {
     @GetMapping({"", "/"})
     public ResponseEntity<?> getReviews(
             @RequestParam(value = "shelter", required = false) Long shelterId,
-            @RequestParam(value = "review_type", required = false) String reviewType) {
+            @RequestParam(value = "review_type", required = false) String reviewType,
+            @RequestParam(value = "random", required = false) String random,
+            @RequestParam(value = "page_size", required = false) Integer pageSize) {
         if (shelterId != null) {
             return ResponseEntity.ok(jdbcTemplate.queryForList("""
-                SELECT r.*, u.username, COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username) AS user_name
+                SELECT r.*, u.username,
+                       COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username) AS user_name,
+                       u.avatar AS user_avatar,
+                       u.location AS user_location,
+                       s.name AS shelter_name
                 FROM reviews_review r
                 LEFT JOIN accounts_customuser u ON r.user_id = u.id
+                LEFT JOIN shelters_shelter s ON r.shelter_id = s.id
                 WHERE r.shelter_id = ?
                 ORDER BY r.id DESC
                 """, shelterId));
         }
         if (reviewType != null && !reviewType.isBlank()) {
-            return ResponseEntity.ok(jdbcTemplate.queryForList(
-                    "SELECT * FROM reviews_review WHERE lower(review_type) = ? ORDER BY id DESC LIMIT 100",
-                    reviewType.toLowerCase()));
+            return ResponseEntity.ok(jdbcTemplate.queryForList("""
+                SELECT r.*, u.username,
+                       COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username) AS user_name,
+                       u.avatar AS user_avatar,
+                       u.location AS user_location,
+                       s.name AS shelter_name
+                FROM reviews_review r
+                LEFT JOIN accounts_customuser u ON r.user_id = u.id
+                LEFT JOIN shelters_shelter s ON r.shelter_id = s.id
+                WHERE lower(r.review_type) = ?
+                ORDER BY r.id DESC
+                LIMIT 100
+                """, reviewType.toLowerCase()));
         }
-        return ResponseEntity.ok(reviewRepository.findAll());
+        boolean isRandom = "true".equalsIgnoreCase(random) || "1".equals(random);
+        int limit = (pageSize != null && pageSize > 0) ? Math.min(pageSize, 200) : 200;
+        String orderClause = isRandom ? "ORDER BY RANDOM()" : "ORDER BY r.id DESC";
+        return ResponseEntity.ok(jdbcTemplate.queryForList(
+                """
+                SELECT r.*, u.username,
+                       COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username) AS user_name,
+                       u.avatar AS user_avatar,
+                       u.location AS user_location,
+                       s.name AS shelter_name
+                FROM reviews_review r
+                LEFT JOIN accounts_customuser u ON r.user_id = u.id
+                LEFT JOIN shelters_shelter s ON r.shelter_id = s.id
+                """ + " " + orderClause + " LIMIT ?",
+                limit));
     }
 
     @PostMapping({"", "/"})
