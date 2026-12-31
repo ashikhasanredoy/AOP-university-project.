@@ -6,14 +6,16 @@ export default function ConfirmModal({
   title, 
   message, 
   onConfirm, 
-  onCancel, 
+  onCancel,
+  onClose,
   confirmText = 'Confirm', 
   variant = 'danger' 
 }) {
   if (!isOpen) return null
+  const handleDismiss = onCancel || onClose
 
   return (
-    <div className="modal-overlay" onClick={onCancel} style={{ zIndex: 9999 }}>
+    <div className="modal-overlay" onClick={handleDismiss} style={{ zIndex: 9999 }}>
       <div 
         className="modal-box" 
         onClick={e => e.stopPropagation()} 
@@ -36,7 +38,7 @@ export default function ConfirmModal({
             {message}
           </p>
           <div style={{ display: 'flex', gap: 12, width: '100%' }}>
-            <button className="btn btn-secondary" onClick={onCancel} style={{ flex: 1, justifyContent: 'center' }}>
+            <button className="btn btn-secondary" onClick={handleDismiss} style={{ flex: 1, justifyContent: 'center' }}>
               Cancel
             </button>
             <button 

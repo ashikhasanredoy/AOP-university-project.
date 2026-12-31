@@ -165,7 +165,7 @@ export default function PetListPage() {
     pet_type: searchParams.get('pet_type') || '',
     listing_type: searchParams.get('listing_type') || '',
     status: searchParams.get('status') || '',
-    ordering: searchParams.get('ordering') || 'random',
+    ordering: searchParams.get('ordering') || '-created_at',
   })
 
   const [debouncedSearch, setDebouncedSearch] = useState(filters.search)
@@ -294,7 +294,7 @@ export default function PetListPage() {
       pet_type: '',
       listing_type: '',
       status: '',
-      ordering: 'random'
+      ordering: '-created_at'
     })
     setSearchParams({}, { replace: true })
     setPage(1)
@@ -353,15 +353,12 @@ export default function PetListPage() {
               <span>Cats & Kittens</span>
             </div>
             <div className="premium-hero-chip">
-              <ShieldCheck size={14} color="var(--orange-400)" />
               <span>Verified Health & Vaccination</span>
             </div>
             <div className="premium-hero-chip">
-              <Sparkles size={14} color="var(--orange-400)" />
               <span>Adopt, Buy & Foster</span>
             </div>
             <div className="premium-hero-chip">
-              <MapPin size={14} color="var(--orange-400)" />
               <span>Nationwide Directory</span>
             </div>
           </div>
@@ -392,7 +389,7 @@ export default function PetListPage() {
               title="Open Location Explorer Popup"
             >
               <MapPin size={16} color="var(--orange-400)" />
-              <span>{filters.location ? `📍 ${filters.location}` : '🌍 Select Location'}</span>
+              <span>{filters.location || 'Select Location'}</span>
               <span className="location-modal-trigger-badge">
                 {filters.location ? 'Filtered' : '15 Cities'}
               </span>
@@ -469,11 +466,11 @@ export default function PetListPage() {
               onChange={e => update('status', e.target.value)}
             >
               <option value="">All Statuses</option>
-              <option value="available">🟢 Available</option>
-              <option value="adopted">🏠 Adopted</option>
-              <option value="sold">🏷️ Sold</option>
-              <option value="pending">⏳ Pending</option>
-              <option value="boarding">🏨 Boarding</option>
+              <option value="available">Available</option>
+              <option value="adopted">Adopted</option>
+              <option value="sold">Sold</option>
+              <option value="pending">Pending</option>
+              <option value="boarding">Boarding</option>
             </select>
 
             {/* Ordering */}
@@ -483,7 +480,6 @@ export default function PetListPage() {
               value={filters.ordering}
               onChange={e => update('ordering', e.target.value)}
             >
-              <option value="random">🎲 Random / Fresh</option>
               <option value="-created_at">Newest First</option>
               <option value="created_at">Oldest First</option>
               <option value="price">Price: Low → High</option>

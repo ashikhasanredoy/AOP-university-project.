@@ -3,6 +3,7 @@ import { Plus, Edit2, Trash2, X, FileImage, Image as ImageIcon } from 'lucide-re
 import { getHealthBlogs, createHealthBlog, updateHealthBlog, deleteHealthBlog } from '../../../api/healthBlogApi'
 import useAuthStore from '../../../store/authStore'
 import { errorMessage, formatDate } from '../../../utils/helpers'
+import ConfirmModal from '../../../components/ui/ConfirmModal'
 import toast from 'react-hot-toast'
 
 export default function ManageBlogs() {
@@ -15,6 +16,7 @@ export default function ManageBlogs() {
   const [selectedImage, setSelectedImage] = useState(null)
   const [imagePreview, setImagePreview] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [confirmState, setConfirmState] = useState({ isOpen: false })
   const fileInputRef = useRef(null)
 
   useEffect(() => {
@@ -96,15 +98,24 @@ export default function ManageBlogs() {
     }
   }
 
-  const handleDelete = async (slug) => {
-    if (!window.confirm("Are you sure you want to delete this blog post? This cannot be undone.")) return
-    try {
-      await deleteHealthBlog(slug)
-      toast.success("Blog deleted successfully")
-      fetchMyBlogs()
-    } catch (err) {
-      toast.error(errorMessage(err))
-    }
+  const handleDelete = (slug) => {
+    setConfirmState({
+      isOpen: true,
+      title: 'Delete Blog Post',
+      message: 'Are you sure you want to delete this blog post? This cannot be undone.',
+      confirmText: 'Delete',
+      variant: 'danger',
+      onConfirm: async () => {
+        setConfirmState({ isOpen: false })
+        try {
+          await deleteHealthBlog(slug)
+          toast.success("Blog deleted successfully")
+          fetchMyBlogs()
+        } catch (err) {
+          toast.error(errorMessage(err))
+        }
+      }
+    })
   }
 
   return (
@@ -254,6 +265,16 @@ export default function ManageBlogs() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={confirmState.isOpen}
+        onCancel={() => setConfirmState({ isOpen: false })}
+        onConfirm={confirmState.onConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        variant={confirmState.variant}
+      />
 
     </div>
   )

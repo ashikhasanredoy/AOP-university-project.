@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -36,6 +37,9 @@ public class AuthController {
 
     @Autowired
     private DjangoPbkdf2PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Autowired
     private JwtTokenProvider tokenProvider;
@@ -278,6 +282,107 @@ public class AuthController {
 
         User saved = userRepository.save(user);
         return ResponseEntity.ok(saved);
+    }
+
+    @GetMapping({"/users", "/users/"})
+    public ResponseEntity<?> searchChatUsers(
+            @RequestParam(value = "search", required = false) String search,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
+        }
+        String q = search != null ? search.trim().toLowerCase() : "";
+        List<Map<String, Object>> rows;
+        if (q.isEmpty()) {
+            rows = jdbcTemplate.queryForList("""
+                SELECT id, username, first_name, last_name, role, avatar, is_online, last_active
+                FROM accounts_customuser
+                WHERE id != ? AND is_active = 1
+                ORDER BY is_online DESC, id ASC
+                LIMIT 25
+                """, principal.getId());
+        } else {
+            String starts = q + "%";
+            String contains = "%" + q + "%";
+            rows = jdbcTemplate.queryForList("""
+                SELECT id, username, first_name, last_name, role, avatar, is_online, last_active
+                FROM accounts_customuser
+                WHERE id != ? AND is_active = 1
+                  AND (
+                    lower(COALESCE(first_name, '')) LIKE ?
+                    OR lower(COALESCE(last_name, '')) LIKE ?
+                    OR lower(TRIM(COALESCE(first_name, '') || ' ' || COALESCE(last_name, ''))) LIKE ?
+                    OR lower(COALESCE(username, '')) LIKE ?
+                  )
+                ORDER BY
+                  CASE
+                    WHEN lower(COALESCE(first_name, '')) LIKE ?
+                      OR lower(COALESCE(username, '')) LIKE ?
+                      OR lower(TRIM(COALESCE(first_name, '') || ' ' || COALESCE(last_name, ''))) LIKE ?
+                    THEN 0 ELSE 1
+                  END,
+                  lower(COALESCE(first_name, username)) ASC
+                LIMIT 30
+                """, principal.getId(), contains, contains, contains, contains, starts, starts, starts);
+        }
+
+        List<Map<String, Object>> results = new ArrayList<>();
+        for (Map<String, Object> r : rows) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", r.get("id"));
+            item.put("username", r.get("username"));
+            item.put("first_name", r.get("first_name"));
+            item.put("last_name", r.get("last_name"));
+            String fn = r.get("first_name") != null ? r.get("first_name").toString() : "";
+            String ln = r.get("last_name") != null ? r.get("last_name").toString() : "";
+            String full = (fn + " " + ln).trim();
+            if (full.isEmpty()) full = r.get("username") != null ? r.get("username").toString() : "User";
+            item.put("full_name", full);
+            item.put("role", r.get("role"));
+            String av = null;
+            if (r.get("avatar") != null) {
+                String s = r.get("avatar").toString().trim();
+                if (s.startsWith("http://") || s.startsWith("https://")) {
+                    av = s;
+                } else if (!s.isEmpty()) {
+                    String clean = s.startsWith("/") ? s.substring(1) : s;
+                    if (clean.startsWith("uploads/")) clean = clean.substring(8);
+                    if (Files.exists(Path.of("uploads", clean)) || Files.exists(Path.of("../uploads", clean))) {
+                        av = "/uploads/" + clean;
+                    }
+                }
+            }
+            item.put("avatar", av);
+            item.put("is_online", r.get("is_online") != null && ((Number) r.get("is_online")).intValue() != 0);
+            item.put("last_active", r.get("last_active"));
+            results.add(item);
+        }
+        return ResponseEntity.ok(Map.of("count", results.size(), "results", results));
+    }
+
+    @PostMapping({"/toggle-status", "/toggle-status/"})
+    public ResponseEntity<?> toggleStatus(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
+        }
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT is_available FROM accounts_customuser WHERE id = ? LIMIT 1", principal.getId());
+        if (rows.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "User not found"));
+        }
+        boolean current = rows.get(0).get("is_available") != null && ((Number) rows.get(0).get("is_available")).intValue() != 0;
+        boolean next = !current;
+        int nextInt = next ? 1 : 0;
+        String now = Instant.now().toString();
+        jdbcTemplate.update(
+                "UPDATE accounts_customuser SET is_available = ?, is_online = ?, last_active = ?, updated_at = ? WHERE id = ?",
+                nextInt, nextInt, now, now, principal.getId());
+        return ResponseEntity.ok(Map.of(
+                "ok", true,
+                "is_available", next,
+                "is_online", next,
+                "detail", next ? "You are now Active & Online for consultations!" : "You are now set to Offline."
+        ));
     }
 
     @PostMapping({"/logout", "/logout/"})

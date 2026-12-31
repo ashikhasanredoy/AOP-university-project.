@@ -421,6 +421,41 @@ public class VeterinaryController {
         return ResponseEntity.ok(rows);
     }
 
+    @PostMapping({"/availability/bulk_setup", "/availability/bulk_setup/"})
+    public ResponseEntity<?> bulkSetupAvailability(
+            @RequestBody Map<String, Object> body,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        String startTime = str(body, "start_time", "startTime", "09:00");
+        if (startTime.length() == 5) startTime += ":00";
+        String endTime = str(body, "end_time", "endTime", "17:00");
+        if (endTime.length() == 5) endTime += ":00";
+        int duration = intVal(body, "slot_duration", "slotDuration", 30);
+        int capacity = intVal(body, "capacity", "capacity", 1);
+
+        List<Integer> days = new ArrayList<>();
+        Object daysObj = body.get("days");
+        if (daysObj instanceof List<?> rawDays) {
+            for (Object d : rawDays) {
+                if (d != null) {
+                    try { days.add(Integer.parseInt(d.toString())); } catch (Exception ignored) {}
+                }
+            }
+        }
+
+        jdbcTemplate.update("DELETE FROM appointments_doctoravailability WHERE doctor_id = ?", principal.getId());
+        for (int dow : days) {
+            jdbcTemplate.update(
+                    "INSERT INTO appointments_doctoravailability (day_of_week, start_time, end_time, slot_duration, is_active, doctor_id, capacity) VALUES (?, ?, ?, ?, 1, ?, ?)",
+                    dow, startTime, endTime, duration, principal.getId(), capacity);
+        }
+
+        List<Map<String, Object>> saved = jdbcTemplate.queryForList(
+                "SELECT * FROM appointments_doctoravailability WHERE doctor_id = ? ORDER BY day_of_week ASC",
+                principal.getId());
+        return ResponseEntity.ok(Map.of("ok", true, "results", saved, "count", saved.size()));
+    }
+
     @PostMapping({"/availability", "/availability/"})
     public ResponseEntity<?> createDoctorAvailability(
             @RequestBody Map<String, Object> body,
@@ -911,7 +946,7 @@ public class VeterinaryController {
                 try { Files.createDirectories(d2); } catch (Exception ignored) {}
                 Files.write(d1.resolve(filename), image.getBytes());
                 try { Files.write(d2.resolve(filename), image.getBytes()); } catch (Exception ignored) {}
-                imgUrl = "/media/health_blogs/" + filename;
+                imgUrl = "/uploads/health_blogs/" + filename;
             } catch (Exception ignored) {}
         }
 
@@ -979,7 +1014,7 @@ public class VeterinaryController {
                 try { Files.createDirectories(d2); } catch (Exception ignored) {}
                 Files.write(d1.resolve(filename), image.getBytes());
                 try { Files.write(d2.resolve(filename), image.getBytes()); } catch (Exception ignored) {}
-                String imgUrl = "/media/health_blogs/" + filename;
+                String imgUrl = "/uploads/health_blogs/" + filename;
                 jdbcTemplate.update("UPDATE veterinary_healthblog SET featured_image = ?, updated_at = ? WHERE id = ?", imgUrl, now, blogId);
             } catch (Exception ignored) {}
         }
@@ -1024,10 +1059,15 @@ public class VeterinaryController {
         if (s.startsWith("http://") || s.startsWith("https://")) {
             return s;
         }
-        Path p1 = Path.of("uploads", s);
-        Path p2 = Path.of("../uploads", s);
+        String rel = s;
+        if (rel.startsWith("/")) rel = rel.substring(1);
+        if (rel.startsWith("media/")) rel = rel.substring(6);
+        else if (rel.startsWith("uploads/")) rel = rel.substring(8);
+
+        Path p1 = Path.of("uploads", rel);
+        Path p2 = Path.of("../uploads", rel);
         if (Files.exists(p1) || Files.exists(p2)) {
-            return "/media/" + (s.startsWith("/") ? s.substring(1) : s);
+            return "/uploads/" + rel;
         }
         return VET_BLOG_PHOTOS.get((int) (Math.abs(id) % VET_BLOG_PHOTOS.size()));
     }

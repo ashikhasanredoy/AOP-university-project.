@@ -221,7 +221,7 @@ export default function ShelterListPage() {
     search: searchParams.get('search') || '',
     location: searchParams.get('location') || '',
     is_verified: searchParams.get('is_verified') || '',
-    ordering: searchParams.get('ordering') || 'random'
+    ordering: searchParams.get('ordering') || '-rating_avg'
   })
 
   const [debouncedSearch, setDebouncedSearch] = useState(filters.search)
@@ -243,7 +243,7 @@ export default function ShelterListPage() {
     const locParam = searchParams.get('location') || ''
     const searchParam = searchParams.get('search') || ''
     const verifiedParam = searchParams.get('is_verified') || ''
-    const orderingParam = searchParams.get('ordering') || 'random'
+    const orderingParam = searchParams.get('ordering') || '-rating_avg'
 
     setFilters(f => {
       if (
@@ -342,7 +342,7 @@ export default function ShelterListPage() {
       search: '',
       location: '',
       is_verified: '',
-      ordering: 'random'
+      ordering: '-rating_avg'
     })
     setSearchParams({}, { replace: true })
     setPage(1)
@@ -393,19 +393,15 @@ export default function ShelterListPage() {
 
           <div className="premium-hero-chips">
             <div className="premium-hero-chip">
-              <ShieldCheck size={14} color="var(--orange-400)" />
               <span>100% Verified Sanctuaries</span>
             </div>
             <div className="premium-hero-chip">
-              <Activity size={14} color="#ef4444" />
               <span>24/7 Emergency Medical Care</span>
             </div>
             <div className="premium-hero-chip">
-              <HeartHandshake size={14} color="var(--orange-400)" />
               <span>Free Pet Adoptions & Fostering</span>
             </div>
             <div className="premium-hero-chip">
-              <MapPin size={14} color="var(--orange-400)" />
               <span>15+ Cities Across Bangladesh</span>
             </div>
           </div>
@@ -438,7 +434,7 @@ export default function ShelterListPage() {
                 title="Open Location Explorer Popup"
               >
                 <MapPin size={16} color="var(--orange-400)" />
-                <span>{filters.location ? `📍 ${filters.location}` : '🌍 Select Location'}</span>
+                <span>{filters.location || 'Select Location'}</span>
                 <span className="location-modal-trigger-badge">
                   {filters.location ? 'Filtered' : '15 Cities'}
                 </span>
@@ -492,8 +488,8 @@ export default function ShelterListPage() {
                 onChange={e => update('is_verified', e.target.value)}
               >
                 <option value="">All Verification</option>
-                <option value="true">✓ Verified Shelters</option>
-                <option value="false">⏳ Pending Verification</option>
+                <option value="true">Verified Shelters</option>
+                <option value="false">Pending Verification</option>
               </select>
 
               {/* Ordering */}
@@ -503,7 +499,6 @@ export default function ShelterListPage() {
                 value={filters.ordering}
                 onChange={e => update('ordering', e.target.value)}
               >
-                <option value="random">🎲 Random / Fresh</option>
                 <option value="-rating_avg">Highest Rated</option>
                 <option value="-capacity">Largest Capacity</option>
                 <option value="name">Name (A → Z)</option>

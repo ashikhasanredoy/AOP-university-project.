@@ -235,6 +235,13 @@ export default function DoctorDashboard() {
     fetchAvailability()
     fetchDateSchedules()
     fetchManagedSlots()
+    if (!user?.doctor_profile?.bvc_number) {
+      api.get('/api/vet/profile/').then(({ data }) => {
+        if (data && data.bvc_number) {
+          useAuthStore.getState().setUser({ ...user, doctor_profile: data })
+        }
+      }).catch(() => {})
+    }
   }, [])
 
   const handleAddDateSchedule = async (e) => {
@@ -309,76 +316,73 @@ export default function DoctorDashboard() {
     <div className="page-wrapper">
       {/* ── Hero Banner ── */}
       <div style={{
-        background: 'linear-gradient(135deg, #0d1a2b 0%, #0a2820 100%)',
-        borderBottom: '1px solid rgba(20,184,166,.15)',
-        padding: '40px 0 32px',
+        background: 'transparent',
+        padding: '28px 0 8px',
       }}>
         <div className="container">
           <div style={{ 
-            background: 'var(--card-bg)', 
-            backdropFilter: 'blur(10px)',
-            borderRadius: '24px',
+            background: 'var(--gray-800)',
+            borderRadius: '20px',
             border: '1px solid var(--border-color)',
-            padding: '32px',
+            padding: '28px 32px',
             display: 'flex', 
             alignItems: 'center', 
-            gap: 32, 
+            gap: 28, 
             flexWrap: 'wrap',
-            boxShadow: '0 20px 50px rgba(0,0,0,0.3)'
+            boxShadow: '0 4px 20px rgba(20, 20, 43, 0.04)'
           }}>
             
             {/* Presence Indicator */}
             <div style={{ position: 'relative', flexShrink: 0 }}>
               <div style={{
-                width: 80, height: 80, borderRadius: '24px',
-                background: 'linear-gradient(135deg, #d87559 0%, #c26247 100%)',
+                width: 72, height: 72, borderRadius: '18px',
+                background: '#d87559',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 10px 25px rgba(234, 88, 12, 0.4)',
               }}>
-                <Stethoscope size={36} color="#fff" />
+                <Stethoscope size={32} color="#fff" strokeWidth={2} />
               </div>
               <div style={{
-                position: 'absolute', bottom: -4, right: -4, width: 24, height: 24,
-                borderRadius: '50%', border: '4px solid var(--gray-900)',
-                background: user?.is_online ? '#10b981' : '#64748b',
-                boxShadow: user?.is_online ? '0 0 15px #10b981' : 'none'
+                position: 'absolute', bottom: -3, right: -3, width: 20, height: 20,
+                borderRadius: '50%', border: '3px solid var(--gray-800)',
+                background: user?.is_available ? '#10b981' : '#94a3b8',
               }} />
             </div>
 
             <div style={{ flex: 1, minWidth: 250 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
                 <h1 style={{ 
-                  fontFamily: 'var(--font-display)', fontSize: 'clamp(1.5rem, 4vw, 2.2rem)', 
-                  fontWeight: 900, margin: 0, letterSpacing: '-0.02em', color: '#fff' 
+                  fontFamily: 'var(--font-display)', fontSize: 'clamp(1.45rem, 3.5vw, 2rem)', 
+                  fontWeight: 800, margin: 0, letterSpacing: '-0.025em', color: 'var(--gray-50)' 
                 }}>
                   Welcome, Dr. {fullName}
                 </h1>
                 <span style={{
-                  background: 'rgba(216, 117, 89,0.1)', border: '1px solid rgba(216, 117, 89,0.2)',
-                  borderRadius: '8px', padding: '4px 10px',
-                  fontSize: '0.65rem', fontWeight: 800, color: '#e39179', letterSpacing: '0.1em'
+                  background: 'rgba(216, 117, 89, 0.12)', border: '1px solid rgba(216, 117, 89, 0.25)',
+                  borderRadius: '999px', padding: '4px 12px',
+                  fontSize: '0.68rem', fontWeight: 700, color: '#d87559', letterSpacing: '0.08em'
                 }}>
                   VETERINARY SPECIALIST
                 </span>
               </div>
               
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
                 <button 
                   onClick={handleToggleStatus}
                   disabled={statusLoading}
                   style={{ 
-                    borderRadius: '12px', padding: '8px 20px', fontSize: '0.8rem',
-                    fontWeight: 800, border: '1px solid', display: 'flex', alignItems: 'center', gap: 8,
-                    background: user?.is_available ? 'rgba(16,185,129,0.1)' : 'rgba(255,255,255,0.05)',
-                    borderColor: user?.is_available ? 'rgba(16,185,129,0.2)' : 'rgba(255,255,255,0.1)',
-                    color: user?.is_available ? '#34d399' : '#fff',
-                    transition: 'all 0.3s ease'
+                    borderRadius: '999px', padding: '7px 18px', fontSize: '0.78rem',
+                    fontWeight: 700, border: '1px solid', display: 'inline-flex', alignItems: 'center', gap: 8,
+                    background: user?.is_available ? 'rgba(16, 185, 129, 0.12)' : 'var(--gray-900)',
+                    borderColor: user?.is_available ? 'rgba(16, 185, 129, 0.35)' : 'var(--border-color)',
+                    color: user?.is_available ? '#059669' : 'var(--gray-300)',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease'
                   }}
                 >
-                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: user?.is_available ? '#10b981' : '#64748b' }} />
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: user?.is_available ? '#10b981' : '#94a3b8' }} />
                   {statusLoading ? 'Updating...' : (user?.is_available ? 'ACTIVE NOW' : 'GO ONLINE')}
                 </button>
-                <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.82rem', margin: 0, fontWeight: 500 }}>
+                <p style={{ color: 'var(--gray-400)', fontSize: '0.85rem', margin: 0, fontWeight: 500 }}>
                   {user?.is_available 
                     ? 'Available for emergency consults.' 
                     : 'Emergency portal disabled.'
@@ -387,20 +391,20 @@ export default function DoctorDashboard() {
               </div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'flex-end', minWidth: 180 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end', minWidth: 165 }}>
               <div style={{
-                background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.15)',
-                borderRadius: '12px', padding: '10px 16px',
-                display: 'flex', alignItems: 'center', gap: 8
+                background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.25)',
+                borderRadius: '10px', padding: '8px 14px',
+                display: 'inline-flex', alignItems: 'center', gap: 7
               }}>
-                <ShieldCheck size={18} color="#10b981" />
-                <span style={{ fontSize: '0.8rem', color: '#34d399', fontWeight: 700 }}>ID Verified</span>
+                <ShieldCheck size={16} color="#059669" />
+                <span style={{ fontSize: '0.8rem', color: '#059669', fontWeight: 700 }}>ID Verified</span>
               </div>
               <div style={{
-                background: 'var(--card-bg-light)', borderRadius: '8px', padding: '6px 12px',
-                fontSize: '0.7rem', color: '#64748b', fontWeight: 600, border: '1px solid var(--border-color)'
+                background: 'var(--gray-900)', borderRadius: '8px', padding: '5px 12px',
+                fontSize: '0.72rem', color: 'var(--gray-400)', fontWeight: 600, border: '1px solid var(--border-color)'
               }}>
-                BVC Status: {user?.doctor_profile?.approval_status?.toUpperCase()}
+                BVC ID: {user?.doctor_profile?.bvc_number || 'N/A'}
               </div>
             </div>
           </div>

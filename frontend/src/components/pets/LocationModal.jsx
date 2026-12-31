@@ -218,21 +218,21 @@ export default function LocationModal({
               className={`location-modal-tab ${activeTab === 'all' ? 'active' : ''}`}
               onClick={() => setActiveTab('all')}
             >
-              🌍 All Locations (15)
+              All Locations (15)
             </button>
             <button
               type="button"
               className={`location-modal-tab ${activeTab === 'division' ? 'active' : ''}`}
               onClick={() => setActiveTab('division')}
             >
-              🏛️ Major Divisions (8)
+              Major Divisions (8)
             </button>
             <button
               type="button"
               className={`location-modal-tab ${activeTab === 'zone' ? 'active' : ''}`}
               onClick={() => setActiveTab('zone')}
             >
-              🏙️ Dhaka Zones (6)
+              Dhaka Zones (6)
             </button>
           </div>
         </div>
@@ -248,9 +248,6 @@ export default function LocationModal({
               title={`View all ${allItem.count.toLocaleString()} ${entityName.toLowerCase()} across Bangladesh`}
             >
               <div className="location-modal-hero-left">
-                <div className="location-modal-hero-icon">
-                  {allItem.icon}
-                </div>
                 <div>
                   <div className="location-modal-hero-name">
                     All Locations Across Bangladesh
@@ -278,7 +275,7 @@ export default function LocationModal({
           {divisionItems.length > 0 && (
             <div>
               <div className="location-modal-section-title">
-                <span>🏛️ Major Divisions ({divisionItems.length})</span>
+                <span>Major Divisions ({divisionItems.length})</span>
                 <span style={{ fontSize: '.72rem', color: 'var(--gray-500)' }}>Divisional Headquarters</span>
               </div>
               <div className="location-modal-grid">
@@ -293,9 +290,6 @@ export default function LocationModal({
                       title={`Filter ${entityName.toLowerCase()} in ${item.name} (${item.count.toLocaleString()})`}
                     >
                       <div className="location-modal-card-left">
-                        <div className="location-modal-card-icon-wrap">
-                          {item.icon}
-                        </div>
                         <div className="location-modal-card-info">
                           <div className="location-modal-card-name">{item.name}</div>
                           <span className="location-modal-card-category">{item.desc}</span>
@@ -323,7 +317,7 @@ export default function LocationModal({
           {zoneItems.length > 0 && (
             <div>
               <div className="location-modal-section-title">
-                <span>🏙️ Dhaka Neighborhoods & Zones ({zoneItems.length})</span>
+                <span>Dhaka Neighborhoods & Zones ({zoneItems.length})</span>
                 <span style={{ fontSize: '.72rem', color: 'var(--gray-500)' }}>High-Density Areas</span>
               </div>
               <div className="location-modal-grid">
@@ -338,9 +332,6 @@ export default function LocationModal({
                       title={`Filter ${entityName.toLowerCase()} in ${item.name} (${item.count.toLocaleString()})`}
                     >
                       <div className="location-modal-card-left">
-                        <div className="location-modal-card-icon-wrap">
-                          {item.icon}
-                        </div>
                         <div className="location-modal-card-info">
                           <div className="location-modal-card-name">{item.name}</div>
                           <span className="location-modal-card-category">{item.desc}</span>
@@ -390,7 +381,7 @@ export default function LocationModal({
               </span>
             ) : (
               <span>
-                Active: <strong>🌍 All Locations ({countToDisplay.toLocaleString()} {entityName.toLowerCase()})</strong>
+                Active: <strong>All Locations ({countToDisplay.toLocaleString()} {entityName.toLowerCase()})</strong>
               </span>
             )}
           </div>
