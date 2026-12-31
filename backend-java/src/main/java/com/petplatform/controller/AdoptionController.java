@@ -48,6 +48,32 @@ public class AdoptionController {
         return ResponseEntity.ok(adoptionRequestRepository.findByRequesterId(principal.getId()));
     }
 
+    @GetMapping({"/incoming", "/incoming/"})
+    public ResponseEntity<?> getIncomingAdoptions(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+            SELECT ar.*, p.name AS pet_name, p.pet_type, p.breed, p.photo AS pet_photo,
+                   COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username, 'User') AS requester_name,
+                   u.email AS requester_email
+            FROM adoptions_adoptionrequest ar
+            INNER JOIN pets_pet p ON ar.pet_id = p.id
+            LEFT JOIN accounts_customuser u ON ar.requester_id = u.id
+            WHERE p.owner_id = ?
+            ORDER BY ar.id DESC
+            """, principal.getId());
+        return ResponseEntity.ok(rows);
+    }
+
+    @DeleteMapping({"/{id}", "/{id}/"})
+    public ResponseEntity<?> deleteAdoption(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        if (!adoptionRequestRepository.existsById(id)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Adoption request not found"));
+        }
+        adoptionRequestRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping({"", "/"})
     public ResponseEntity<?> createAdoption(@RequestBody Map<String, Object> body, @AuthenticationPrincipal UserPrincipal principal) {
         AdoptionRequest req = new AdoptionRequest();

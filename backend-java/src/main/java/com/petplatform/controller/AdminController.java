@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 @RestController
-@RequestMapping({"/api/admin", "/api/accounts/users", "/accounts/users", "/admin/api"})
+@RequestMapping({"/api/admin", "/api/accounts/users", "/accounts/users", "/accounts", "/admin/api"})
 public class AdminController {
 
     @Autowired
@@ -36,6 +36,7 @@ public class AdminController {
     @Autowired
     private PaymentRepository paymentRepository;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping({"", "/", "/users", "/users/"})
     public ResponseEntity<?> getAdminUsers(
             @RequestParam(value = "search", required = false) String search,
@@ -61,8 +62,8 @@ public class AdminController {
         ));
     }
 
-    @PatchMapping({"/users/{id}", "/users/{id}/"})
-    @PutMapping({"/users/{id}", "/users/{id}/"})
+    @PreAuthorize("hasRole('ADMIN')")
+    @RequestMapping(value = {"/users/{id}", "/users/{id}/"}, method = {RequestMethod.PATCH, RequestMethod.PUT})
     public ResponseEntity<?> updateUserRoleOrStatus(@PathVariable Long id, @RequestBody Map<String, Object> body) {
         return userRepository.findById(id).map(u -> {
             if (body.get("role") != null) u.setRole((String) body.get("role"));
@@ -76,6 +77,7 @@ public class AdminController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping({"/users/{id}", "/users/{id}/"})
     public ResponseEntity<?> deleteUser(@PathVariable Long id) {
         if (userRepository.existsById(id)) {

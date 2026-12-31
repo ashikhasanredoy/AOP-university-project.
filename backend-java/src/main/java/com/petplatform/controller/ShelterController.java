@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -21,7 +22,7 @@ import java.time.Instant;
 import java.util.*;
 
 @RestController
-@RequestMapping("/api/shelters")
+@RequestMapping({"/api/shelters", "/shelters"})
 public class ShelterController {
 
     @Autowired
@@ -51,6 +52,26 @@ public class ShelterController {
         return ResponseEntity.ok(res);
     }
 
+    @GetMapping({"/locations", "/locations/"})
+    public ResponseEntity<?> getShelterLocations() {
+        List<String> locs = jdbcTemplate.queryForList(
+                "SELECT DISTINCT location FROM shelters_shelter WHERE location IS NOT NULL AND TRIM(location) != '' ORDER BY location ASC",
+                String.class);
+        return ResponseEntity.ok(locs);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping({"/admin/all", "/admin/all/"})
+    public ResponseEntity<?> getAdminAllShelters() {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+            SELECT s.*, u.username AS owner_username, u.email AS owner_email
+            FROM shelters_shelter s
+            LEFT JOIN accounts_customuser u ON s.owner_id = u.id
+            ORDER BY s.id DESC
+            """);
+        return ResponseEntity.ok(Map.of("count", rows.size(), "results", rows));
+    }
+
     @GetMapping({"/mine", "/mine/"})
     public ResponseEntity<?> getMyShelters(@AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) {
@@ -66,6 +87,58 @@ public class ShelterController {
         return shelterRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @RequestMapping(value = {"/{id}", "/{id}/"}, method = {RequestMethod.PATCH, RequestMethod.PUT}, consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> updateShelterJson(@PathVariable Long id, @RequestBody Map<String, Object> body) {
+        return shelterRepository.findById(id).map(s -> {
+            if (body.get("name") != null) s.setName(body.get("name").toString());
+            if (body.get("location") != null) s.setLocation(body.get("location").toString());
+            if (body.get("address") != null) s.setAddress(body.get("address").toString());
+            if (body.get("description") != null) s.setDescription(body.get("description").toString());
+            if (body.get("phone") != null) s.setPhone(body.get("phone").toString());
+            if (body.get("contact_email") != null) s.setContactEmail(body.get("contact_email").toString());
+            if (body.get("website") != null) s.setWebsite(body.get("website").toString());
+            if (body.get("is_verified") != null) s.setIsVerified(Boolean.parseBoolean(body.get("is_verified").toString()));
+            if (body.get("capacity") != null && !body.get("capacity").toString().isBlank()) {
+                try { s.setCapacity(Integer.parseInt(body.get("capacity").toString())); } catch (Exception ignored) {}
+            }
+            s.setUpdatedAt(Instant.now().toString());
+            return ResponseEntity.ok(shelterRepository.save(s));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @RequestMapping(value = {"/{id}", "/{id}/"}, method = {RequestMethod.PATCH, RequestMethod.PUT}, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> updateShelterMultipart(@PathVariable Long id, MultipartHttpServletRequest request) {
+        return shelterRepository.findById(id).map(s -> {
+            if (request.getParameter("name") != null) s.setName(request.getParameter("name"));
+            if (request.getParameter("location") != null) s.setLocation(request.getParameter("location"));
+            if (request.getParameter("address") != null) s.setAddress(request.getParameter("address"));
+            if (request.getParameter("description") != null) s.setDescription(request.getParameter("description"));
+            if (request.getParameter("phone") != null) s.setPhone(request.getParameter("phone"));
+            if (request.getParameter("contact_email") != null) s.setContactEmail(request.getParameter("contact_email"));
+            if (request.getParameter("website") != null) s.setWebsite(request.getParameter("website"));
+            if (request.getParameter("is_verified") != null) s.setIsVerified(Boolean.parseBoolean(request.getParameter("is_verified")));
+            String capStr = request.getParameter("capacity");
+            if (capStr != null && !capStr.isBlank()) {
+                try { s.setCapacity(Integer.parseInt(capStr)); } catch (Exception ignored) {}
+            }
+            MultipartFile logoFile = request.getFile("logo");
+            if (logoFile != null && !logoFile.isEmpty()) {
+                try {
+                    Path uploadDir = Path.of("uploads/shelters");
+                    Files.createDirectories(uploadDir);
+                    String ext = ".jpg";
+                    String orig = logoFile.getOriginalFilename();
+                    if (orig != null && orig.contains(".")) ext = orig.substring(orig.lastIndexOf("."));
+                    String fileName = "shelter_" + id + "_" + System.currentTimeMillis() + ext;
+                    Files.write(uploadDir.resolve(fileName), logoFile.getBytes());
+                    s.setLogo("/uploads/shelters/" + fileName);
+                } catch (Exception ignored) {}
+            }
+            s.setUpdatedAt(Instant.now().toString());
+            return ResponseEntity.ok(shelterRepository.save(s));
+        }).orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping({"/{id}/services", "/{id}/services/"})

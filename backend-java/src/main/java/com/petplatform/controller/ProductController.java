@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -231,5 +232,124 @@ public class ProductController {
         List<Map<String, Object>> orders = jdbcTemplate.queryForList(
                 "SELECT * FROM products_order WHERE user_id = ? ORDER BY id DESC", principal.getId());
         return ResponseEntity.ok(orders);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       SELLER ANALYTICS & ADMIN ORDER MANAGEMENT
+       ═══════════════════════════════════════════════════════════════ */
+
+    @GetMapping({"/seller/analytics/summary", "/seller/analytics/summary/"})
+    public ResponseEntity<?> getSellerAnalyticsSummary(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        long sid = principal.getId();
+        Integer totalProducts = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM products_product WHERE seller_id = ?", Integer.class, sid);
+        List<Map<String, Object>> revRows = jdbcTemplate.queryForList("""
+            SELECT COALESCE(SUM(oi.price_at_purchase * oi.quantity), 0) AS total_revenue,
+                   COUNT(DISTINCT oi.order_id) AS total_orders,
+                   COALESCE(SUM(oi.quantity), 0) AS total_units
+            FROM products_orderitem oi
+            INNER JOIN products_product p ON oi.product_id = p.id
+            INNER JOIN products_order o ON oi.order_id = o.id
+            WHERE p.seller_id = ? AND lower(o.status) IN ('delivered', 'completed')
+            """, sid);
+        Map<String, Object> r = !revRows.isEmpty() ? revRows.get(0) : Map.of();
+        return ResponseEntity.ok(Map.of(
+                "total_products", totalProducts != null ? totalProducts : 0,
+                "total_revenue", r.getOrDefault("total_revenue", 0),
+                "total_orders", r.getOrDefault("total_orders", 0),
+                "total_units_sold", r.getOrDefault("total_units", 0)
+        ));
+    }
+
+    @GetMapping({"/seller/analytics/revenue-trend", "/seller/analytics/revenue-trend/"})
+    public ResponseEntity<?> getSellerRevenueTrend(
+            @RequestParam(value = "range", defaultValue = "30d") String range,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+            SELECT substr(o.created_at, 1, 10) AS date,
+                   COALESCE(SUM(oi.price_at_purchase * oi.quantity), 0) AS revenue,
+                   COUNT(DISTINCT o.id) AS orders
+            FROM products_orderitem oi
+            INNER JOIN products_product p ON oi.product_id = p.id
+            INNER JOIN products_order o ON oi.order_id = o.id
+            WHERE p.seller_id = ? AND lower(o.status) IN ('delivered', 'completed')
+            GROUP BY substr(o.created_at, 1, 10)
+            ORDER BY date ASC
+            LIMIT 60
+            """, principal.getId());
+        return ResponseEntity.ok(Map.of("range", range, "trend", rows, "results", rows));
+    }
+
+    @GetMapping({"/seller/analytics/best-products", "/seller/analytics/best-products/"})
+    public ResponseEntity<?> getSellerBestProducts(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+            SELECT p.id, p.name, p.price, p.stock, COALESCE(SUM(oi.quantity), 0) AS sold,
+                   COALESCE(SUM(oi.price_at_purchase * oi.quantity), 0) AS revenue
+            FROM products_product p
+            LEFT JOIN products_orderitem oi ON oi.product_id = p.id
+            WHERE p.seller_id = ?
+            GROUP BY p.id
+            ORDER BY sold DESC, revenue DESC
+            LIMIT 10
+            """, principal.getId());
+        return ResponseEntity.ok(rows);
+    }
+
+    @GetMapping({"/seller/analytics/low-products", "/seller/analytics/low-products/"})
+    public ResponseEntity<?> getSellerLowProducts(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+            SELECT p.id, p.name, p.price, p.stock, COALESCE(SUM(oi.quantity), 0) AS sold
+            FROM products_product p
+            LEFT JOIN products_orderitem oi ON oi.product_id = p.id
+            WHERE p.seller_id = ?
+            GROUP BY p.id
+            ORDER BY p.stock ASC, sold ASC
+            LIMIT 10
+            """, principal.getId());
+        return ResponseEntity.ok(rows);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping({"/admin/orders", "/admin/orders/"})
+    public ResponseEntity<?> getAdminOrders(
+            @RequestParam(value = "page", defaultValue = "1") int page,
+            @RequestParam(value = "page_size", defaultValue = "50") int pageSize) {
+        int limit = Math.max(1, pageSize);
+        int offset = (Math.max(1, page) - 1) * limit;
+        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM products_order", Integer.class);
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+            SELECT o.*, u.username, u.email
+            FROM products_order o
+            LEFT JOIN accounts_customuser u ON o.user_id = u.id
+            ORDER BY o.id DESC
+            LIMIT ? OFFSET ?
+            """, limit, offset);
+        return ResponseEntity.ok(Map.of("count", total != null ? total : 0, "results", rows));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping({"/orders/{id}/status", "/orders/{id}/status/"})
+    public ResponseEntity<?> updateAdminOrderStatus(@PathVariable Long id, @RequestBody Map<String, Object> body) {
+        String status = body.get("status") != null ? body.get("status").toString()
+                : (body.get("order_status") != null ? body.get("order_status").toString() : null);
+        if (status == null || status.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "status is required"));
+        }
+        int updated = jdbcTemplate.update("UPDATE products_order SET status = ?, updated_at = ? WHERE id = ?", status, Instant.now().toString(), id);
+        if (updated == 0) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Order not found"));
+        return ResponseEntity.ok(jdbcTemplate.queryForList("SELECT * FROM products_order WHERE id = ?", id).get(0));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping({"/orders/{id}/delete", "/orders/{id}/delete/"})
+    public ResponseEntity<?> deleteAdminOrder(@PathVariable Long id) {
+        jdbcTemplate.update("DELETE FROM products_order_archived_by WHERE order_id = ?", id);
+        jdbcTemplate.update("DELETE FROM products_orderitem WHERE order_id = ?", id);
+        jdbcTemplate.update("UPDATE payments_payment SET order_id = NULL WHERE order_id = ?", id);
+        jdbcTemplate.update("DELETE FROM products_order WHERE id = ?", id);
+        return ResponseEntity.ok(Map.of("ok", true, "deleted_id", id));
     }
 }

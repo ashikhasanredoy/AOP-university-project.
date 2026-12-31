@@ -3453,6 +3453,15 @@ public class AdminWebViewController {
         long totalSellers = userRepository.countByRole("seller");
         long totalDoctors = userRepository.countByRole("doctor");
 
+        long totalAdoptions = 0;
+        long approvedAdoptions = 0;
+        try {
+            Long ta = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM adoptions_adoptionrequest", Long.class);
+            Long aa = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM adoptions_adoptionrequest WHERE lower(status) IN ('approved','accepted','completed')", Long.class);
+            if (ta != null) totalAdoptions = ta;
+            if (aa != null) approvedAdoptions = aa;
+        } catch (Exception ignored) {}
+
         Map<String, Object> stats = new LinkedHashMap<>();
         stats.put("total_users", totalUsers);
         stats.put("total_pets", totalPets);
@@ -3464,7 +3473,8 @@ public class AdminWebViewController {
         stats.put("total_sellers", totalSellers);
         stats.put("active_shops", totalSellers);
         stats.put("inactive_sellers", 0);
-        stats.put("total_adoptions", 3961);
+        stats.put("total_adoptions", totalAdoptions);
+        stats.put("approved_adoptions", approvedAdoptions);
         stats.put("total_appointments", totalAppointments);
         stats.put("total_orders", totalOrders);
         stats.put("database_engine", "SQLite 3");

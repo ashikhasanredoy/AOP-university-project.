@@ -280,6 +280,11 @@ public class AuthController {
         return ResponseEntity.ok(saved);
     }
 
+    @PostMapping({"/logout", "/logout/"})
+    public ResponseEntity<?> logout(@RequestBody(required = false) Map<String, Object> body) {
+        return ResponseEntity.ok(Map.of("ok", true, "message", "Logged out successfully"));
+    }
+
     @DeleteMapping({"/profile", "/profile/", "/me", "/me/"})
     public ResponseEntity<?> deleteProfile(@AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) {

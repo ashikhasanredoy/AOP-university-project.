@@ -34,6 +34,17 @@ public class SecurityConfig {
                 .cors(org.springframework.security.config.Customizer.withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // Strictly Admin-only REST APIs
+                        .requestMatchers(
+                                "/api/admin/**",
+                                "/api/accounts/users/**",
+                                "/accounts/users/**",
+                                "/accounts/analytics/**",
+                                "/shelters/admin/**",
+                                "/api/vet/admin/**",
+                                "/api/products/admin/**"
+                        ).hasRole("ADMIN")
+
                         // Admin portal and login
                         .requestMatchers("/admin/login", "/admin/login/", "/admin/logout", "/admin/logout/").permitAll()
                         .requestMatchers("/static/**", "/admin/static/**", "/admin/css/**", "/admin/js/**", "/media/**", "/uploads/**").permitAll()
@@ -57,6 +68,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/veterinary/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/vet/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/appointments/bookings/slots/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/bookings/track/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/bootcamps/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/health-blogs/**").permitAll()

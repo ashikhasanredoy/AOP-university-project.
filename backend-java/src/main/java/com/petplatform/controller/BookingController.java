@@ -25,7 +25,7 @@ public class BookingController {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    @GetMapping({"", "/"})
+    @GetMapping({"", "/", "/mine", "/mine/"})
     public ResponseEntity<?> getBookings(@AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         return ResponseEntity.ok(bookingRepository.findByUserId(principal.getId()));
@@ -110,9 +110,26 @@ public class BookingController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
+    @DeleteMapping({"/{id}", "/{id}/"})
+    public ResponseEntity<?> deleteBooking(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        if (!bookingRepository.existsById(id)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Booking not found"));
+        }
+        jdbcTemplate.update("UPDATE payments_payment SET booking_id = NULL WHERE booking_id = ?", id);
+        bookingRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping({"/track", "/track/"})
-    public ResponseEntity<?> trackBooking(@RequestParam("tracking_id") String trackingId) {
-        return bookingRepository.findByTrackingId(trackingId)
+    public ResponseEntity<?> trackBooking(
+            @RequestParam(value = "tracking_id", required = false) String trackingId,
+            @RequestParam(value = "order_id", required = false) String orderId) {
+        String key = (trackingId != null && !trackingId.isBlank()) ? trackingId : orderId;
+        if (key == null || key.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "tracking_id or order_id is required"));
+        }
+        return bookingRepository.findByTrackingId(key)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }

@@ -23,7 +23,25 @@ public class PaymentController {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    @PostMapping({"", "/"})
+    @GetMapping({"", "/"})
+    public ResponseEntity<?> getMyPayments(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT * FROM payments_payment WHERE user_id = ? ORDER BY id DESC LIMIT 100",
+                principal.getId());
+        return ResponseEntity.ok(rows);
+    }
+
+    @GetMapping({"/{id}", "/{id}/"})
+    public ResponseEntity<?> getPaymentDetail(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT * FROM payments_payment WHERE id = ? LIMIT 1", id);
+        if (rows.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Payment not found"));
+        return ResponseEntity.ok(rows.get(0));
+    }
+
+    @PostMapping({"", "/", "/create", "/create/"})
     public ResponseEntity<?> createPayment(@RequestBody Map<String, Object> body, @AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
@@ -39,8 +57,10 @@ public class PaymentController {
                 "INSERT INTO payments_payment (amount, method, status, transaction_id, gateway_response, notes, created_at, updated_at, booking_id, user_id, payment_id, order_id) " +
                 "VALUES (?, ?, 'pending', ?, '{}', '', ?, ?, ?, ?, ?, ?)",
                 amount, method, paymentId, now, now, bookingId, principal.getId(), paymentId, orderId);
+        Long id = jdbcTemplate.queryForObject("SELECT last_insert_rowid()", Long.class);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "id", id,
                 "ok", true,
                 "payment_id", paymentId,
                 "amount", amount,

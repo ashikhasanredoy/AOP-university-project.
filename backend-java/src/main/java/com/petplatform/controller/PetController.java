@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -32,6 +33,9 @@ public class PetController {
 
     @Autowired
     private HealthRecordRepository healthRecordRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Autowired
     private ShelterRepository shelterRepository;
@@ -345,11 +349,28 @@ public class PetController {
     }
 
     @PostMapping({ "/{id}/health", "/{id}/health/", "/{id}/health-records", "/{id}/health-records/" })
-    public ResponseEntity<?> addHealthRecord(@PathVariable Long id, @RequestBody HealthRecord record) {
-        record.setPetId(id);
-        record.setCreatedAt(Instant.now().toString());
-        HealthRecord saved = healthRecordRepository.save(record);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    public ResponseEntity<?> addHealthRecord(@PathVariable Long id, @RequestBody Map<String, Object> body) {
+        String recordType = body.get("record_type") != null ? body.get("record_type").toString() : "checkup";
+        String title = body.get("title") != null ? body.get("title").toString() : "Health Checkup";
+        String date = body.get("date") != null ? body.get("date").toString() : java.time.LocalDate.now().toString();
+        String notes = body.get("notes") != null ? body.get("notes").toString() : "";
+        String nextDue = body.get("next_due_date") != null && !body.get("next_due_date").toString().isBlank()
+                ? body.get("next_due_date").toString() : null;
+        String vetName = body.get("vet_name") != null ? body.get("vet_name").toString() : "";
+        Double cost = null;
+        if (body.get("cost") != null && !body.get("cost").toString().isBlank()) {
+            try { cost = Double.parseDouble(body.get("cost").toString()); } catch (Exception ignored) {}
+        }
+        String now = Instant.now().toString();
+        jdbcTemplate.update("""
+            INSERT INTO pets_healthrecord (record_type, title, date, notes, next_due_date, vet_name, cost, created_at, pet_id, reminder_sent)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+            """, recordType, title, date, notes, nextDue, vetName, cost, now, id);
+        Long recId = jdbcTemplate.queryForObject("SELECT last_insert_rowid()", Long.class);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "id", recId, "pet_id", id, "record_type", recordType, "title", title,
+                "date", date, "notes", notes, "vet_name", vetName, "created_at", now
+        ));
     }
 
     @PostMapping({ "/{id}/health/sync-vaccinations", "/{id}/health/sync-vaccinations/" })

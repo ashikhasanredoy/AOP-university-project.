@@ -111,6 +111,84 @@ public class BootcampController {
         ));
     }
 
+    @GetMapping({"/my_calendar", "/my_calendar/"})
+    public ResponseEntity<?> getMyCalendarBootcamps(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
+        }
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+            SELECT b.*, COALESCE(s.name, 'PawHub Shelter') AS shelter_name,
+                   (SELECT COUNT(*) FROM bootcamps_bootcamp_marked_by m2 WHERE m2.bootcamp_id = b.id) AS enrolled_count
+            FROM bootcamps_bootcamp b
+            INNER JOIN bootcamps_bootcamp_marked_by m ON m.bootcamp_id = b.id
+            LEFT JOIN shelters_shelter s ON b.shelter_id = s.id
+            WHERE m.customuser_id = ?
+            ORDER BY b.start_date ASC
+            """, principal.getId());
+        for (Map<String, Object> item : rows) {
+            item.put("is_marked", true);
+        }
+        return ResponseEntity.ok(rows);
+    }
+
+    @GetMapping({"/metrics", "/metrics/"})
+    public ResponseEntity<?> getBootcampMetrics(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
+        }
+        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM bootcamps_bootcamp", Integer.class);
+        Integer totalEnrollments = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM bootcamps_bootcamp_marked_by", Integer.class);
+        return ResponseEntity.ok(Map.of(
+                "total_bootcamps", total != null ? total : 0,
+                "total_enrollments", totalEnrollments != null ? totalEnrollments : 0
+        ));
+    }
+
+    @GetMapping({"/{id}", "/{id}/"})
+    public ResponseEntity<?> getBootcampById(@PathVariable Long id) {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+            SELECT b.*, COALESCE(s.name, 'PawHub Shelter') AS shelter_name,
+                   (SELECT COUNT(*) FROM bootcamps_bootcamp_marked_by m WHERE m.bootcamp_id = b.id) AS enrolled_count
+            FROM bootcamps_bootcamp b
+            LEFT JOIN shelters_shelter s ON b.shelter_id = s.id
+            WHERE b.id = ? LIMIT 1
+            """, id);
+        if (rows.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Bootcamp not found"));
+        return ResponseEntity.ok(rows.get(0));
+    }
+
+    @RequestMapping(value = {"/{id}", "/{id}/"}, method = {RequestMethod.PATCH, RequestMethod.PUT})
+    public ResponseEntity<?> updateBootcamp(@PathVariable Long id, @RequestBody Map<String, Object> body) {
+        return bootcampRepository.findById(id).map(b -> {
+            if (body.get("title") != null) b.setTitle(body.get("title").toString());
+            if (body.get("description") != null) b.setDescription(body.get("description").toString());
+            if (body.get("location") != null) b.setLocation(body.get("location").toString());
+            if (body.get("bootcamp_type") != null) b.setBootcampType(body.get("bootcamp_type").toString());
+            if (body.get("start_date") != null) b.setStartDate(body.get("start_date").toString());
+            if (body.get("end_date") != null) b.setEndDate(body.get("end_date").toString());
+            if (body.get("capacity") != null && !body.get("capacity").toString().isBlank()) {
+                try { b.setCapacity(Integer.parseInt(body.get("capacity").toString())); } catch (Exception ignored) {}
+            }
+            if (body.get("price") != null && !body.get("price").toString().isBlank()) {
+                try { b.setPrice(Double.parseDouble(body.get("price").toString())); } catch (Exception ignored) {}
+            }
+            return ResponseEntity.ok(bootcampRepository.save(b));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping({"/{id}/participants", "/{id}/participants/"})
+    public ResponseEntity<?> getBootcampParticipants(@PathVariable Long id) {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+            SELECT u.id, u.username, u.email, u.first_name, u.last_name, u.phone,
+                   COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username) AS full_name
+            FROM bootcamps_bootcamp_marked_by m
+            INNER JOIN accounts_customuser u ON m.customuser_id = u.id
+            WHERE m.bootcamp_id = ?
+            ORDER BY m.id DESC
+            """, id);
+        return ResponseEntity.ok(Map.of("count", rows.size(), "participants", rows, "results", rows));
+    }
+
     @GetMapping({"/mine", "/mine/"})
     public ResponseEntity<?> getMyBootcamps(@AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) {
