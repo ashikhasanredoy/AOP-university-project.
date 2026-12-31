@@ -2006,7 +2006,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
               <div className="admin-stat-card">
-                <div className="admin-stat-icon" style={{ background: 'rgba(216, 117, 89, 0.12)', color: '#d87559' }}>
+                <div className="admin-stat-icon" style={{ background: 'rgba(255, 107, 26, 0.12)', color: '#ff6b1a' }}>
                   <DollarSign size={22} />
                 </div>
                 <div className="admin-stat-info">
@@ -2114,7 +2114,7 @@ export default function AdminDashboard() {
                                         {order.items[0].product?.name || order.items[0].product_name || 'Product'} (x{order.items[0].quantity || 1})
                                       </span>
                                       {order.items.length > 1 && (
-                                        <span style={{ marginLeft: 6, fontSize: '0.72rem', background: 'rgba(216, 117, 89, 0.1)', color: '#d87559', padding: '2px 6px', borderRadius: 4, fontWeight: 700 }}>
+                                        <span style={{ marginLeft: 6, fontSize: '0.72rem', background: 'rgba(255, 107, 26, 0.1)', color: '#ff6b1a', padding: '2px 6px', borderRadius: 4, fontWeight: 700 }}>
                                           +{order.items.length - 1} more
                                         </span>
                                       )}

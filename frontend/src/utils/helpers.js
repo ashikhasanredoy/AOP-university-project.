@@ -92,7 +92,7 @@ export function getNotificationCardStyle(n) {
       transition: 'var(--transition)',
       display: 'flex',
       flexDirection: 'column',
-      background: read ? 'rgba(216, 117, 89, 0.1)' : 'rgba(16, 185, 129, 0.14)',
+      background: read ? 'rgba(255, 107, 26, 0.1)' : 'rgba(16, 185, 129, 0.14)',
       border: read ? '1px solid rgba(45, 212, 191, 0.22)' : '1px solid rgba(45, 212, 191, 0.38)',
     }
   }
@@ -104,8 +104,8 @@ export function getNotificationCardStyle(n) {
     transition: 'var(--transition)',
     display: 'flex',
     flexDirection: 'column',
-    background: read ? 'var(--gray-800)' : 'rgba(216, 117, 89,.07)',
-    border: read ? '1px solid rgba(128,128,128,.1)' : '1px solid rgba(216, 117, 89,.2)',
+    background: read ? 'var(--gray-800)' : 'rgba(255, 107, 26,.07)',
+    border: read ? '1px solid rgba(128,128,128,.1)' : '1px solid rgba(255, 107, 26,.2)',
   }
 }
 
@@ -125,8 +125,8 @@ export function getNavbarNotificationRowStyle(n) {
   return {
     padding: '10px 12px',
     cursor: 'pointer',
-    background: read ? 'transparent' : 'rgba(216, 117, 89,.06)',
+    background: read ? 'transparent' : 'rgba(255, 107, 26,.06)',
     borderBottom: '1px solid rgba(128,128,128,.08)',
-    borderLeft: '3px solid rgba(216, 117, 89, 0.45)',
+    borderLeft: '3px solid rgba(255, 107, 26, 0.45)',
   }
 }

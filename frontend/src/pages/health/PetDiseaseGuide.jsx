@@ -226,7 +226,7 @@ const DISEASES = [
 
 const URGENCY_STYLE = {
   Emergency: { bg: 'rgba(239, 68, 68, 0.1)', color: '#dc2626', border: 'rgba(239, 68, 68, 0.25)' },
-  'Vet Visit': { bg: 'rgba(216, 117, 89, 0.12)', color: '#c25e42', border: 'rgba(216, 117, 89, 0.3)' },
+  'Vet Visit': { bg: 'rgba(255, 107, 26, 0.12)', color: '#c25e42', border: 'rgba(255, 107, 26, 0.3)' },
   Treatable: { bg: 'rgba(16, 185, 129, 0.1)', color: '#059669', border: 'rgba(16, 185, 129, 0.25)' },
 }
 
@@ -260,7 +260,7 @@ export default function PetDiseaseGuide() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <div style={{ width: 60, height: 60, borderRadius: '16px', background: 'rgba(216, 117, 89, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#d87559', flexShrink: 0 }}>
+          <div style={{ width: 60, height: 60, borderRadius: '16px', background: 'rgba(255, 107, 26, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ff6b1a', flexShrink: 0 }}>
             <Heart size={28} />
           </div>
           <div>
@@ -287,8 +287,8 @@ export default function PetDiseaseGuide() {
                   fontSize: '0.84rem',
                   fontWeight: 700,
                   cursor: 'pointer',
-                  border: active ? '1px solid #d87559' : '1px solid var(--border-color)',
-                  background: active ? '#d87559' : 'var(--gray-800)',
+                  border: active ? '1px solid #ff6b1a' : '1px solid var(--border-color)',
+                  background: active ? '#ff6b1a' : 'var(--gray-800)',
                   color: active ? '#fff' : 'var(--gray-200)',
                   transition: 'all 0.2s ease',
                 }}
@@ -367,8 +367,8 @@ export default function PetDiseaseGuide() {
       ))}
 
       {/* Advice Section */}
-      <div className="card" style={{ padding: '36px', textAlign: 'center', background: 'rgba(216, 117, 89, 0.04)', border: '1px solid rgba(216, 117, 89, 0.15)', borderRadius: '20px' }} data-aos="zoom-in">
-        <div style={{ width: 54, height: 54, borderRadius: '50%', background: '#d87559', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', margin: '0 auto 18px' }}>
+      <div className="card" style={{ padding: '36px', textAlign: 'center', background: 'rgba(255, 107, 26, 0.04)', border: '1px solid rgba(255, 107, 26, 0.15)', borderRadius: '20px' }} data-aos="zoom-in">
+        <div style={{ width: 54, height: 54, borderRadius: '50%', background: '#ff6b1a', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', margin: '0 auto 18px' }}>
           <Stethoscope size={26} />
         </div>
         <h2 style={{ fontSize: '1.45rem', fontWeight: 800, marginBottom: 10 }}>Unsure about your pet's health?</h2>

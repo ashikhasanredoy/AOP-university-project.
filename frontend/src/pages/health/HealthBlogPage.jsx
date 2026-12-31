@@ -121,9 +121,9 @@ export default function HealthBlogPage() {
           <span style={{ 
             display: 'inline-flex', alignItems: 'center', gap: 8,
             padding: '7px 18px', borderRadius: 999, 
-            background: 'rgba(216, 117, 89, 0.12)', color: 'var(--orange-400)',
+            background: 'rgba(255, 107, 26, 0.12)', color: 'var(--orange-400)',
             fontWeight: 800, fontSize: '.84rem', marginBottom: 14,
-            border: '1px solid rgba(216, 117, 89, 0.25)',
+            border: '1px solid rgba(255, 107, 26, 0.25)',
             textTransform: 'uppercase', letterSpacing: '0.05em'
           }}>
             <Activity size={17} /> BVC-Verified Veterinary Advice
@@ -192,7 +192,7 @@ export default function HealthBlogPage() {
                     color: isActive ? '#ffffff' : 'var(--gray-300)',
                     border: isActive ? '1.5px solid var(--orange-500)' : '1.5px solid rgba(255,255,255,0.08)',
                     cursor: 'pointer', transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                    boxShadow: isActive ? '0 4px 14px rgba(216, 117, 89, 0.35)' : 'none'
+                    boxShadow: isActive ? '0 4px 14px rgba(255, 107, 26, 0.35)' : 'none'
                   }}
                 >
                   <span>{cat.label}</span>
@@ -421,7 +421,7 @@ export default function HealthBlogPage() {
                     color: isCurrent ? '#ffffff' : 'var(--gray-300)',
                     border: isCurrent ? '1.5px solid var(--orange-500)' : '1px solid rgba(255,255,255,0.08)',
                     cursor: 'pointer', transition: 'all 0.18s ease',
-                    boxShadow: isCurrent ? '0 4px 12px rgba(216, 117, 89, 0.3)' : 'none'
+                    boxShadow: isCurrent ? '0 4px 12px rgba(255, 107, 26, 0.3)' : 'none'
                   }}
                 >
                   {pageNum}

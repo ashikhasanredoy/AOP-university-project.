@@ -183,7 +183,7 @@ export default function DoctorRegisterPage() {
   // ── Teal CSS variables (inline so we don't pollute global CSS) ──
   const teal = {
     '--teal-400': '#2dd4bf',
-    '--teal-500': '#e39179',
+    '--teal-500': '#ff9436',
     '--teal-600': '#0d9488',
   }
 
@@ -192,7 +192,7 @@ export default function DoctorRegisterPage() {
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(20,184,166,.12) 0%, transparent 70%)' }}>
         <div style={{ textAlign: 'center', maxWidth: 480, ...teal }}>
           <div style={{ width: 80, height: 80, borderRadius: '50%', background: 'rgba(20,184,166,.15)', border: '2px solid rgba(20,184,166,.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px', animation: 'popIn .6s cubic-bezier(0.34,1.56,0.64,1)' }}>
-            <ShieldCheck size={38} color="#e39179" />
+            <ShieldCheck size={38} color="#ff9436" />
           </div>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 800, background: 'linear-gradient(135deg,#fff 40%,#2dd4bf)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginBottom: 12 }}>
             Application Submitted!
@@ -204,7 +204,7 @@ export default function DoctorRegisterPage() {
             Our team will review your BVC credentials (<strong style={{ color: '#2dd4bf' }}>{form.bvc_number}</strong>) and notify you by email once your account is activated.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link to="/login" className="btn btn-primary" style={{ background: '#e39179' }}>
+            <Link to="/login" className="btn btn-primary" style={{ background: '#ff9436' }}>
               Go to Login
             </Link>
             <Link to="/" className="btn btn-secondary">
@@ -272,7 +272,7 @@ export default function DoctorRegisterPage() {
                   </div>
                   <p style={{ fontSize: '.7rem', color: 'var(--gray-500)', marginTop: 4 }}>Used for emergency notifications and appointment reminders</p>
                 </div>
-                <button type="button" className="btn btn-primary" onClick={nextStep} style={{ width: '100%', justifyContent: 'center', padding: '12px', background: '#e39179', marginTop: 4 }}>
+                <button type="button" className="btn btn-primary" onClick={nextStep} style={{ width: '100%', justifyContent: 'center', padding: '12px', background: '#ff9436', marginTop: 4 }}>
                   Continue <ArrowRight size={16} />
                 </button>
               </div>
@@ -320,7 +320,7 @@ export default function DoctorRegisterPage() {
                       value={form.bvc_number}
                       onChange={handleChange}
                       style={{
-                        borderColor: bvcStatus === 'valid' ? '#e39179' : bvcStatus === 'invalid' ? '#ef4444' : 'rgba(20,184,166,.3)',
+                        borderColor: bvcStatus === 'valid' ? '#ff9436' : bvcStatus === 'invalid' ? '#ef4444' : 'rgba(20,184,166,.3)',
                         fontFamily: 'monospace', letterSpacing: '.04em', flex: 1
                       }}
                     />
@@ -334,7 +334,7 @@ export default function DoctorRegisterPage() {
                         fontWeight: 700,
                         fontSize: '.82rem',
                         cursor: bvcStatus === 'checking' || bvcStatus === 'valid' ? 'default' : 'pointer',
-                        background: bvcStatus === 'valid' ? '#e39179' : bvcStatus === 'invalid' ? '#ef4444' : 'rgba(20,184,166,.15)',
+                        background: bvcStatus === 'valid' ? '#ff9436' : bvcStatus === 'invalid' ? '#ef4444' : 'rgba(20,184,166,.15)',
                         color: bvcStatus === 'valid' || bvcStatus === 'invalid' ? '#fff' : '#2dd4bf',
                         border: '1px solid rgba(20,184,166,.3)',
                         transition: 'all .3s',
@@ -348,7 +348,7 @@ export default function DoctorRegisterPage() {
                     </button>
                   </div>
                   {bvcStatus === 'valid' && (
-                    <p style={{ color: '#e39179', fontSize: '.78rem', marginTop: 6, display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <p style={{ color: '#ff9436', fontSize: '.78rem', marginTop: 6, display: 'flex', alignItems: 'center', gap: 4 }}>
                       <CheckCircle size={13} /> Format verified. Final verification is performed by admin.
                     </p>
                   )}
@@ -358,7 +358,7 @@ export default function DoctorRegisterPage() {
                   <button type="button" className="btn btn-secondary" onClick={() => setStep(0)} style={{ flex: 1, justifyContent: 'center', padding: '12px' }}>
                     ← Back
                   </button>
-                  <button type="button" className="btn btn-primary" onClick={nextStep} disabled={bvcStatus !== 'valid'} style={{ flex: 2, justifyContent: 'center', padding: '12px', background: bvcStatus === 'valid' ? '#e39179' : undefined }}>
+                  <button type="button" className="btn btn-primary" onClick={nextStep} disabled={bvcStatus !== 'valid'} style={{ flex: 2, justifyContent: 'center', padding: '12px', background: bvcStatus === 'valid' ? '#ff9436' : undefined }}>
                     Continue <ArrowRight size={16} />
                   </button>
                 </div>
@@ -426,7 +426,7 @@ export default function DoctorRegisterPage() {
                   <button type="button" className="btn btn-secondary" onClick={() => setStep(1)} style={{ flex: 1, justifyContent: 'center', padding: '12px' }}>
                     ← Back
                   </button>
-                  <button type="submit" className="btn btn-primary" disabled={loading} style={{ flex: 2, justifyContent: 'center', padding: '12px', background: '#e39179' }}>
+                  <button type="submit" className="btn btn-primary" disabled={loading} style={{ flex: 2, justifyContent: 'center', padding: '12px', background: '#ff9436' }}>
                     {loading ? <span className="spinner spinner-sm" /> : <><ShieldCheck size={16} /> Submit Application</>}
                   </button>
                 </div>

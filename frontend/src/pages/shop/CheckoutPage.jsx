@@ -217,7 +217,7 @@ export default function CheckoutPage() {
                 <label style={{ 
                   display: 'flex', alignItems: 'center', gap: 16, padding: '20px',
                   borderRadius: '16px', border: `2px solid ${paymentMethod === 'bkash' ? 'var(--orange-500)' : 'rgba(128,128,128,0.1)'}`,
-                  background: paymentMethod === 'bkash' ? 'rgba(216, 117, 89,0.05)' : 'rgba(128,128,128,0.02)',
+                  background: paymentMethod === 'bkash' ? 'rgba(255, 107, 26,0.05)' : 'rgba(128,128,128,0.02)',
                   cursor: 'pointer', transition: 'var(--transition)'
                 }}>
                   <input 
@@ -237,7 +237,7 @@ export default function CheckoutPage() {
                 <label style={{ 
                   display: 'flex', alignItems: 'center', gap: 16, padding: '20px',
                   borderRadius: '16px', border: `2px solid ${paymentMethod === 'cash' ? 'var(--orange-500)' : 'rgba(128,128,128,0.1)'}`,
-                  background: paymentMethod === 'cash' ? 'rgba(216, 117, 89,0.05)' : 'rgba(128,128,128,0.02)',
+                  background: paymentMethod === 'cash' ? 'rgba(255, 107, 26,0.05)' : 'rgba(128,128,128,0.02)',
                   cursor: 'pointer', transition: 'var(--transition)'
                 }}>
                   <input 

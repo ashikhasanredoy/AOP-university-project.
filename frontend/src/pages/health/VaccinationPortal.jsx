@@ -168,8 +168,8 @@ export default function VaccinationPortal() {
             padding: 24, 
             width: '100%', 
             maxWidth: 400, 
-            background: 'linear-gradient(145deg, rgba(216, 117, 89,0.1) 0%, rgba(20,20,35,0.8) 100%)',
-            border: '1px solid rgba(216, 117, 89,0.2)'
+            background: 'linear-gradient(145deg, rgba(255, 107, 26,0.1) 0%, rgba(20,20,35,0.8) 100%)',
+            border: '1px solid rgba(255, 107, 26,0.2)'
           }} data-aos="zoom-in">
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
               <Bell size={18} className="text-orange" /> Track My Pet
@@ -247,7 +247,7 @@ export default function VaccinationPortal() {
         {VACCINE_DATA.map((section, sectionIdx) => (
           <section key={section.id} id={section.id} style={{ scrollMarginTop: 100 }} data-aos="fade-up" data-aos-delay={(sectionIdx % 4) * 100}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-              <div style={{ width: 48, height: 48, borderRadius: '12px', background: 'rgba(216, 117, 89,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--orange-400)' }}>
+              <div style={{ width: 48, height: 48, borderRadius: '12px', background: 'rgba(255, 107, 26,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--orange-400)' }}>
                 {section.icon}
               </div>
               <h2 style={{ fontSize: '1.8rem', fontWeight: 800 }}>{section.species} Vaccination Schedule</h2>

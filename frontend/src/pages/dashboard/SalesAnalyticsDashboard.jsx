@@ -171,7 +171,7 @@ export default function SalesAnalyticsDashboard() {
     border: 'rgba(255,255,255,0.08)',
     green:  '#10B981',
     red:    '#EF4444',
-    orange: '#d87559',
+    orange: '#ff6b1a',
     gray:   '#9494B8',
     lblue:  'rgba(74,144,226,0.15)',
     tableRow: 'rgba(255,255,255,0.03)',

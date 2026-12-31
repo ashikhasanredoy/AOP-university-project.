@@ -192,18 +192,18 @@ export default function ReviewCarousel() {
   const rowOne = [...displayList.slice(0, half), ...displayList.slice(0, half)]
   const rowTwo = [...displayList.slice(half), ...displayList.slice(half)]
 
-  const sectionBg = isLightMode ? '#f7f4ed' : '#0f172a'
-  const fadeBg = isLightMode ? '#f7f4ed' : '#0f172a'
-  const titleColor = isLightMode ? '#14142b' : '#f8fafc'
-  const subColor = isLightMode ? '#525266' : '#94a3b8'
-  const borderHairline = isLightMode ? 'rgba(20, 20, 43, 0.08)' : 'rgba(255, 255, 255, 0.08)'
+  const sectionBg = isLightMode ? '#f7f4ed' : '#0f1a1f'
+  const fadeBg = isLightMode ? '#f7f4ed' : '#0f1a1f'
+  const titleColor = isLightMode ? '#14142b' : '#eef4f7'
+  const subColor = isLightMode ? '#525266' : '#93aab5'
+  const borderHairline = isLightMode ? 'rgba(20, 20, 43, 0.08)' : 'rgba(214, 226, 232, 0.1)'
 
   return (
     <section
       style={{
         padding: '88px 0 96px',
         background: sectionBg,
-        borderTop: `1px solid ${borderHairline}`,
+        borderTop: 'none',
         overflow: 'hidden',
         position: 'relative',
         transition: 'background 0.3s ease'
@@ -227,7 +227,7 @@ export default function ReviewCarousel() {
                 fontWeight: 700,
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
-                color: '#d87559',
+                color: '#ff6b1a',
                 marginBottom: 10
               }}
             >
@@ -299,7 +299,7 @@ export default function ReviewCarousel() {
                 padding: '11px 20px',
                 borderRadius: '10px',
                 border: 'none',
-                background: isLightMode ? '#14142b' : '#d87559',
+                background: isLightMode ? '#14142b' : '#ff6b1a',
                 color: '#ffffff',
                 fontWeight: 700,
                 fontSize: '0.88rem',
@@ -433,7 +433,7 @@ export default function ReviewCarousel() {
 
         .editorial-review-card:hover {
           transform: translateY(-3px);
-          border-color: rgba(216, 117, 89, 0.45) !important;
+          border-color: rgba(255, 107, 26, 0.45) !important;
           box-shadow: ${isLightMode
             ? '0 12px 28px -10px rgba(20, 20, 43, 0.12)'
             : '0 14px 30px -10px rgba(0, 0, 0, 0.45)'} !important;
@@ -460,13 +460,13 @@ function ReviewCard({ review, isLightMode }) {
     cleanComment = cleanComment.replace(/\s*\(Experience with [^)]+\)\s*$/i, '').trim()
   }
 
-  const cardBg = isLightMode ? '#ffffff' : '#1e293b'
-  const cardBorder = isLightMode ? '1px solid rgba(20, 20, 43, 0.08)' : '1px solid rgba(255, 255, 255, 0.08)'
-  const cardShadow = isLightMode ? '0 2px 10px rgba(20, 20, 43, 0.04)' : '0 4px 16px rgba(0, 0, 0, 0.25)'
-  const textColor = isLightMode ? '#2b2b3d' : '#e2e8f0'
-  const nameColor = isLightMode ? '#14142b' : '#f8fafc'
-  const metaColor = isLightMode ? '#6b6b80' : '#94a3b8'
-  const dividerColor = isLightMode ? 'rgba(20, 20, 43, 0.07)' : 'rgba(255, 255, 255, 0.08)'
+  const cardBg = isLightMode ? '#ffffff' : '#16262e'
+  const cardBorder = isLightMode ? '1px solid rgba(20, 20, 43, 0.08)' : '1px solid rgba(214, 226, 232, 0.1)'
+  const cardShadow = isLightMode ? '0 2px 10px rgba(20, 20, 43, 0.04)' : '0 4px 16px rgba(0, 0, 0, 0.28)'
+  const textColor = isLightMode ? '#2b2b3d' : '#d6e2e8'
+  const nameColor = isLightMode ? '#14142b' : '#eef4f7'
+  const metaColor = isLightMode ? '#6b6b80' : '#93aab5'
+  const dividerColor = isLightMode ? 'rgba(20, 20, 43, 0.07)' : 'rgba(214, 226, 232, 0.1)'
 
   return (
     <article
@@ -513,7 +513,7 @@ function ReviewCard({ review, isLightMode }) {
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: '#d87559'
+              color: '#ff6b1a'
             }}
           >
             {category}
@@ -552,7 +552,7 @@ function ReviewCard({ review, isLightMode }) {
             width: '36px',
             height: '36px',
             borderRadius: '50%',
-            background: isLightMode ? '#f2ebe3' : 'rgba(216, 117, 89, 0.18)',
+            background: isLightMode ? '#f2ebe3' : 'rgba(255, 107, 26, 0.18)',
             color: isLightMode ? '#9a4a33' : '#f0a690',
             display: 'flex',
             alignItems: 'center',

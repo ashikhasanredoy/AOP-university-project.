@@ -122,7 +122,7 @@ export default function FeedbackSection() {
       style={{
         padding: '88px 0 96px',
         background: sectionBg,
-        borderTop: `1px solid ${borderCol}`,
+        borderTop: 'none',
         position: 'relative',
       }}
     >
@@ -143,7 +143,7 @@ export default function FeedbackSection() {
                 fontWeight: 700,
                 letterSpacing: '0.14em',
                 textTransform: 'uppercase',
-                color: '#d87559',
+                color: '#ff6b1a',
                 marginBottom: 14,
               }}
             >
@@ -175,7 +175,7 @@ export default function FeedbackSection() {
                 { num: '03', title: 'Continuous fixes', desc: 'Reported bugs and usability suggestions feed straight into our release queue.' },
               ].map(item => (
                 <div key={item.num} style={{ display: 'flex', gap: 16, alignItems: 'baseline' }}>
-                  <span style={{ fontSize: '.78rem', fontWeight: 700, color: '#d87559', fontVariantNumeric: 'tabular-nums', minWidth: 22 }}>
+                  <span style={{ fontSize: '.78rem', fontWeight: 700, color: '#ff6b1a', fontVariantNumeric: 'tabular-nums', minWidth: 22 }}>
                     {item.num}
                   </span>
                   <div>
@@ -220,7 +220,7 @@ export default function FeedbackSection() {
                     fontSize: '.8rem',
                     fontFamily: 'monospace',
                     fontWeight: 700,
-                    color: '#d87559',
+                    color: '#ff6b1a',
                     display: 'inline-block',
                     marginBottom: 10,
                   }}
@@ -243,7 +243,7 @@ export default function FeedbackSection() {
                     borderRadius: '10px',
                     fontWeight: 700,
                     fontSize: '.9rem',
-                    background: '#d87559',
+                    background: '#ff6b1a',
                     color: '#fff',
                     border: 'none',
                     cursor: 'pointer',
@@ -271,10 +271,10 @@ export default function FeedbackSection() {
                             padding: '8px 14px',
                             borderRadius: '999px',
                             border: isSelected
-                              ? `1px solid ${isLightMode ? '#14142b' : '#d87559'}`
+                              ? `1px solid ${isLightMode ? '#14142b' : '#ff6b1a'}`
                               : `1px solid ${borderCol}`,
                             background: isSelected
-                              ? (isLightMode ? '#14142b' : '#d87559')
+                              ? (isLightMode ? '#14142b' : '#ff6b1a')
                               : inputBg,
                             color: isSelected ? '#ffffff' : headingColor,
                             fontSize: '.83rem',
@@ -414,7 +414,7 @@ export default function FeedbackSection() {
                           {filePreview ? (
                             <img src={filePreview} alt="Preview" style={{ width: 34, height: 34, borderRadius: 6, objectFit: 'cover' }} />
                           ) : (
-                            <FileText size={18} style={{ color: '#d87559' }} />
+                            <FileText size={18} style={{ color: '#ff6b1a' }} />
                           )}
                           <div>
                             <div style={{ fontSize: '.84rem', color: headingColor, fontWeight: 600 }}>{formData.document.name}</div>
@@ -481,7 +481,7 @@ export default function FeedbackSection() {
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: 8,
-                      background: '#d87559',
+                      background: '#ff6b1a',
                       color: '#ffffff',
                       border: 'none',
                       opacity: loading ? 0.7 : 1,

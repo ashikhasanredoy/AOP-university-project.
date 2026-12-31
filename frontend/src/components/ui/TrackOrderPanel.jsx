@@ -97,17 +97,17 @@ function OrderProgressBar({ status }) {
                 height: active ? 36 : 28,
                 borderRadius: '50%',
                 background: done
-                  ? 'linear-gradient(135deg, var(--orange-500), #d87559)'
+                  ? 'linear-gradient(135deg, var(--orange-500), #ff6b1a)'
                   : active
                     ? 'linear-gradient(135deg, var(--orange-400), #c084fc)'
                     : 'var(--gray-800)',
                 border: active
-                  ? '3px solid rgba(216, 117, 89,.5)'
+                  ? '3px solid rgba(255, 107, 26,.5)'
                   : done
                     ? '2px solid var(--orange-500)'
                     : '2px solid rgba(128,128,128,.2)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: active ? '0 0 16px rgba(216, 117, 89,.4)' : 'none',
+                boxShadow: active ? '0 0 16px rgba(255, 107, 26,.4)' : 'none',
                 transition: 'all .4s ease',
               }}>
                 <Icon size={active ? 16 : 12} color={done || active ? '#fff' : 'var(--gray-600)'} />
@@ -247,8 +247,8 @@ export default function TrackOrderPanel() {
         style={{
           display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 32,
           padding: '24px 28px',
-          background: 'linear-gradient(135deg, rgba(216, 117, 89,.06), rgba(192,132,252,.04))',
-          border: '1px solid rgba(216, 117, 89,.15)',
+          background: 'linear-gradient(135deg, rgba(255, 107, 26,.06), rgba(192,132,252,.04))',
+          border: '1px solid rgba(255, 107, 26,.15)',
           borderRadius: 16,
         }}
       >

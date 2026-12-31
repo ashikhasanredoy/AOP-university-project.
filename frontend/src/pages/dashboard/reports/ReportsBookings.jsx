@@ -77,7 +77,7 @@ export default function ReportsBookings({ startDate, endDate }) {
       {/* Summary Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16 }}>
         <div className="card" style={{ padding: 20, display: 'flex', alignItems: 'center', gap: 16 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 12, background: '#d8755922', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#d87559' }}><CalendarRange size={22} /></div>
+          <div style={{ width: 44, height: 44, borderRadius: 12, background: '#ff6b1a22', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ff6b1a' }}><CalendarRange size={22} /></div>
           <div>
             <div style={{ fontSize: '1.6rem', fontWeight: 900, lineHeight: 1 }}>{data.total_bookings}</div>
             <div style={{ color: 'var(--gray-400)', fontSize: '0.8rem', marginTop: 4 }}>Total Bookings</div>
@@ -104,7 +104,7 @@ export default function ReportsBookings({ startDate, endDate }) {
                 <XAxis dataKey="date" tick={{ fill: '#9494b8', fontSize: 10 }} />
                 <YAxis tick={{ fill: '#9494b8', fontSize: 10 }} />
                 <Tooltip contentStyle={{ background: '#1a1a2e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10 }} />
-                <Line type="monotone" dataKey="bookings" stroke="#d87559" strokeWidth={2} dot={{ fill: '#d87559', r: 4 }} />
+                <Line type="monotone" dataKey="bookings" stroke="#ff6b1a" strokeWidth={2} dot={{ fill: '#ff6b1a', r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
           )}

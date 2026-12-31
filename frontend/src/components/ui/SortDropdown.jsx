@@ -66,7 +66,7 @@ export default function SortDropdown({ currentSort, onSort, options = ['time', '
                   display: 'flex', 
                   alignItems: 'center', 
                   gap: 10, 
-                  background: currentSort === opt.key ? 'rgba(216, 117, 89,0.1)' : 'transparent',
+                  background: currentSort === opt.key ? 'rgba(255, 107, 26,0.1)' : 'transparent',
                   color: currentSort === opt.key ? 'var(--orange-400)' : 'var(--gray-200)',
                   border: 'none',
                   fontSize: '0.85rem',
@@ -75,7 +75,7 @@ export default function SortDropdown({ currentSort, onSort, options = ['time', '
                   transition: '0.2s'
                 }}
                 onMouseOver={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
-                onMouseOut={e => e.currentTarget.style.background = currentSort === opt.key ? 'rgba(216, 117, 89,0.1)' : 'transparent'}
+                onMouseOut={e => e.currentTarget.style.background = currentSort === opt.key ? 'rgba(255, 107, 26,0.1)' : 'transparent'}
               >
                 {opt.icon}
                 {opt.label}

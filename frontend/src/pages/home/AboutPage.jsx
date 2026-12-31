@@ -72,9 +72,9 @@ const ServiceCard = ({ icon: Icon, title, description, color, link, badge }) => 
         letterSpacing: '0.06em',
         padding: '3px 10px',
         borderRadius: '999px',
-        background: 'rgba(216, 117, 89,0.14)',
+        background: 'rgba(255, 107, 26,0.14)',
         color: 'var(--orange-500)',
-        border: '1px solid rgba(216, 117, 89,0.25)'
+        border: '1px solid rgba(255, 107, 26,0.25)'
       }}>
         {badge}
       </span>
@@ -83,13 +83,13 @@ const ServiceCard = ({ icon: Icon, title, description, color, link, badge }) => 
       width: '64px', 
       height: '64px', 
       borderRadius: '20px', 
-      backgroundColor: `var(--${color}-50, rgba(216, 117, 89,0.1))`, 
+      backgroundColor: `var(--${color}-50, rgba(255, 107, 26,0.1))`, 
       display: 'flex', 
       alignItems: 'center', 
       justifyContent: 'center', 
       marginBottom: '20px',
       color: `var(--${color}-500)`,
-      boxShadow: '0 8px 20px rgba(216, 117, 89,0.15)'
+      boxShadow: '0 8px 20px rgba(255, 107, 26,0.15)'
     }}>
       <Icon size={30} />
     </div>
@@ -271,12 +271,12 @@ export default function AboutPage() {
   ]
 
   return (
-    <div style={{ minHeight: '100vh', background: isLightMode ? '#ffffff' : 'var(--gray-950)', transition: 'background 0.3s ease' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--gray-950)', transition: 'background 0.3s ease' }}>
       
       {/* ── 1. Hero Section ── */}
       <section style={{ 
-        padding: '120px 0 80px', 
-        background: isLightMode ? 'radial-gradient(circle at 50% 0%, rgba(216, 117, 89,0.08) 0%, transparent 60%)' : 'radial-gradient(circle at 50% 0%, rgba(216, 117, 89,0.12) 0%, transparent 50%)',
+        padding: '96px 0 80px', 
+        background: 'transparent',
         textAlign: 'center',
         position: 'relative'
       }}>
@@ -287,14 +287,14 @@ export default function AboutPage() {
             gap: 8,
             padding: '8px 20px', 
             borderRadius: '999px', 
-            backgroundColor: 'rgba(216, 117, 89,0.12)', 
+            backgroundColor: 'rgba(255, 107, 26,0.12)', 
             color: 'var(--orange-500)', 
             fontSize: '0.85rem', 
             fontWeight: 800, 
             marginBottom: '24px',
             textTransform: 'uppercase',
             letterSpacing: '0.06em',
-            border: '1px solid rgba(216, 117, 89,0.25)'
+            border: '1px solid rgba(255, 107, 26,0.25)'
           }}>
             <Sparkles size={16} />
             <span>About PawHub Community & Mission</span>
@@ -342,8 +342,8 @@ export default function AboutPage() {
       {/* ── 2. Enhanced Impact Metrics & Status Bar ── */}
       <section style={{ 
         padding: '50px 0', 
-        borderTop: isLightMode ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.06)', 
-        borderBottom: isLightMode ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.06)',
+        borderTop: 'none', 
+        borderBottom: 'none',
         background: isLightMode ? '#f8fafc' : 'rgba(255,255,255,0.015)'
       }}>
         <div className="container">
@@ -455,7 +455,7 @@ export default function AboutPage() {
                 display: 'inline-block', 
                 padding: '6px 14px', 
                 borderRadius: '16px', 
-                backgroundColor: 'rgba(216, 117, 89,0.1)', 
+                backgroundColor: 'rgba(255, 107, 26,0.1)', 
                 color: 'var(--orange-500)', 
                 fontSize: '0.82rem', 
                 fontWeight: 800, 
@@ -549,8 +549,8 @@ export default function AboutPage() {
       <section style={{ 
         padding: '90px 0', 
         backgroundColor: isLightMode ? '#f8fafc' : 'rgba(255,255,255,0.015)',
-        borderTop: isLightMode ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.05)',
-        borderBottom: isLightMode ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.05)'
+        borderTop: 'none',
+        borderBottom: 'none'
       }}>
         <div className="container">
           <div style={{ textAlign: 'center', marginBottom: '60px' }}>
@@ -558,7 +558,7 @@ export default function AboutPage() {
               display: 'inline-block', 
               padding: '6px 16px', 
               borderRadius: '16px', 
-              backgroundColor: 'rgba(216, 117, 89,0.1)', 
+              backgroundColor: 'rgba(255, 107, 26,0.1)', 
               color: 'var(--orange-500)', 
               fontSize: '0.82rem', 
               fontWeight: 800, 
@@ -635,7 +635,7 @@ export default function AboutPage() {
                   <span style={{ 
                     fontSize: '2rem', 
                     fontWeight: 900, 
-                    color: 'rgba(216, 117, 89,0.3)', 
+                    color: 'rgba(255, 107, 26,0.3)', 
                     fontFamily: 'var(--font-display)',
                     lineHeight: 1
                   }}>
@@ -646,9 +646,9 @@ export default function AboutPage() {
                     fontWeight: 800,
                     padding: '4px 10px',
                     borderRadius: '999px',
-                    background: 'rgba(216, 117, 89,0.12)',
+                    background: 'rgba(255, 107, 26,0.12)',
                     color: 'var(--orange-500)',
-                    border: '1px solid rgba(216, 117, 89,0.2)'
+                    border: '1px solid rgba(255, 107, 26,0.2)'
                   }}>
                     {st.badge}
                   </span>
@@ -657,7 +657,7 @@ export default function AboutPage() {
                   width: 50,
                   height: 50,
                   borderRadius: 16,
-                  background: 'rgba(216, 117, 89,0.1)',
+                  background: 'rgba(255, 107, 26,0.1)',
                   color: 'var(--orange-500)',
                   display: 'flex',
                   alignItems: 'center',
@@ -686,7 +686,7 @@ export default function AboutPage() {
               display: 'inline-block', 
               padding: '6px 16px', 
               borderRadius: '16px', 
-              backgroundColor: 'rgba(216, 117, 89,0.1)', 
+              backgroundColor: 'rgba(255, 107, 26,0.1)', 
               color: 'var(--orange-500)', 
               fontSize: '0.82rem', 
               fontWeight: 800, 
@@ -735,8 +735,8 @@ export default function AboutPage() {
       <section style={{ 
         padding: '100px 0', 
         backgroundColor: isLightMode ? '#f8fafc' : 'rgba(255,255,255,0.015)',
-        borderTop: isLightMode ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.05)',
-        borderBottom: isLightMode ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.05)'
+        borderTop: 'none',
+        borderBottom: 'none'
       }}>
         <div className="container">
           <div style={{ textAlign: 'center', marginBottom: '60px' }}>
@@ -744,7 +744,7 @@ export default function AboutPage() {
               display: 'inline-block', 
               padding: '6px 16px', 
               borderRadius: '16px', 
-              backgroundColor: 'rgba(216, 117, 89,0.1)', 
+              backgroundColor: 'rgba(255, 107, 26,0.1)', 
               color: 'var(--orange-500)', 
               fontSize: '0.82rem', 
               fontWeight: 800, 
@@ -791,7 +791,7 @@ export default function AboutPage() {
                   width: 48,
                   height: 48,
                   borderRadius: 14,
-                  background: 'rgba(216, 117, 89,0.12)',
+                  background: 'rgba(255, 107, 26,0.12)',
                   color: 'var(--orange-500)',
                   display: 'flex',
                   alignItems: 'center',
@@ -822,7 +822,7 @@ export default function AboutPage() {
               display: 'inline-block', 
               padding: '6px 16px', 
               borderRadius: '16px', 
-              backgroundColor: 'rgba(216, 117, 89,0.1)', 
+              backgroundColor: 'rgba(255, 107, 26,0.1)', 
               color: 'var(--orange-500)', 
               fontSize: '0.82rem', 
               fontWeight: 800, 
@@ -876,7 +876,7 @@ export default function AboutPage() {
                       borderRadius: '50%',
                       objectFit: 'cover',
                       border: '3px solid var(--orange-500)',
-                      boxShadow: '0 8px 24px rgba(216, 117, 89,0.2)'
+                      boxShadow: '0 8px 24px rgba(255, 107, 26,0.2)'
                     }}
                   />
                   <span style={{
@@ -919,8 +919,8 @@ export default function AboutPage() {
       <section style={{ 
         padding: '100px 0', 
         backgroundColor: isLightMode ? '#f8fafc' : 'rgba(255,255,255,0.015)',
-        borderTop: isLightMode ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.05)',
-        borderBottom: isLightMode ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.05)'
+        borderTop: 'none',
+        borderBottom: 'none'
       }}>
         <div className="container">
           <div style={{ textAlign: 'center', marginBottom: '60px' }}>
@@ -928,7 +928,7 @@ export default function AboutPage() {
               display: 'inline-block', 
               padding: '6px 16px', 
               borderRadius: '16px', 
-              backgroundColor: 'rgba(216, 117, 89,0.1)', 
+              backgroundColor: 'rgba(255, 107, 26,0.1)', 
               color: 'var(--orange-500)', 
               fontSize: '0.82rem', 
               fontWeight: 800, 
@@ -1047,7 +1047,7 @@ export default function AboutPage() {
               gap: 8,
               padding: '6px 16px', 
               borderRadius: '16px', 
-              backgroundColor: 'rgba(216, 117, 89,0.1)', 
+              backgroundColor: 'rgba(255, 107, 26,0.1)', 
               color: 'var(--orange-500)', 
               fontSize: '0.82rem', 
               fontWeight: 800, 
@@ -1077,7 +1077,7 @@ export default function AboutPage() {
                     background: isLightMode ? '#ffffff' : 'rgba(255,255,255,0.025)',
                     overflow: 'hidden',
                     transition: 'all 0.25s ease',
-                    boxShadow: isOpen ? '0 10px 30px rgba(216, 117, 89,0.08)' : 'none'
+                    boxShadow: isOpen ? '0 10px 30px rgba(255, 107, 26,0.08)' : 'none'
                   }}
                 >
                   <button
@@ -1141,12 +1141,12 @@ export default function AboutPage() {
           <div style={{
             position: 'relative',
             borderRadius: '32px',
-            background: 'linear-gradient(135deg, rgba(216, 117, 89,0.18) 0%, rgba(234,88,12,0.28) 100%)',
-            border: '1.5px solid rgba(216, 117, 89,0.4)',
+            background: 'linear-gradient(135deg, rgba(255, 107, 26,0.18) 0%, rgba(234,88,12,0.28) 100%)',
+            border: '1.5px solid rgba(255, 107, 26,0.4)',
             padding: '60px 40px',
             textAlign: 'center',
             overflow: 'hidden',
-            boxShadow: '0 30px 60px -20px rgba(216, 117, 89,0.25)'
+            boxShadow: '0 30px 60px -20px rgba(255, 107, 26,0.25)'
           }}>
             {/* Background Glow Mesh */}
             <div style={{
@@ -1157,7 +1157,7 @@ export default function AboutPage() {
               width: '600px',
               height: '350px',
               borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(216, 117, 89,0.3) 0%, transparent 70%)',
+              background: 'radial-gradient(circle, rgba(255, 107, 26,0.3) 0%, transparent 70%)',
               filter: 'blur(50px)',
               pointerEvents: 'none',
               zIndex: 0

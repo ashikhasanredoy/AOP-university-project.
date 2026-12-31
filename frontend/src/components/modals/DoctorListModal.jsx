@@ -148,7 +148,7 @@ export default function DoctorListModal({ isOpen, onClose }) {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--gray-500)', fontSize: '.8rem' }}>
                           <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><MapPin size={12} /> {doctor.clinic_name}</span>
                           {doctor.rating_stats && (
-                            <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#e39179' }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#ff9436' }}>
                               <Star size={12} fill="currentColor" /> 
                               {doctor.rating_stats.average || '0.0'} 
                               <span style={{ color: 'var(--gray-600)', fontSize: '.7rem' }}>({doctor.rating_stats.count})</span>

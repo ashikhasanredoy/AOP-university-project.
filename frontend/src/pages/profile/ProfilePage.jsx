@@ -117,7 +117,7 @@ export default function ProfilePage() {
         justifyContent: 'space-between',
         flexWrap: 'wrap',
         gap: 20,
-        background: 'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(216, 117, 89,0.04) 100%)',
+        background: 'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255, 107, 26,0.04) 100%)',
         border: '1px solid rgba(255,255,255,0.08)',
         borderRadius: 'var(--radius-xl)'
       }}>
@@ -128,10 +128,10 @@ export default function ProfilePage() {
               <img 
                 src={preview} 
                 alt="avatar" 
-                style={{ width: 92, height: 92, borderRadius: '24px', objectFit: 'cover', border: '3px solid var(--orange-500)', boxShadow: '0 8px 24px rgba(216, 117, 89,0.25)' }} 
+                style={{ width: 92, height: 92, borderRadius: '24px', objectFit: 'cover', border: '3px solid var(--orange-500)', boxShadow: '0 8px 24px rgba(255, 107, 26,0.25)' }} 
               />
             ) : (
-              <div className="avatar" style={{ width: 92, height: 92, fontSize: '1.9rem', borderRadius: '24px', background: 'linear-gradient(135deg, var(--orange-500) 0%, #c26247 100%)', color: '#fff', fontWeight: 800 }}>
+              <div className="avatar" style={{ width: 92, height: 92, fontSize: '1.9rem', borderRadius: '24px', background: 'linear-gradient(135deg, var(--orange-500) 0%, #ea580c 100%)', color: '#fff', fontWeight: 800 }}>
                 {form.username?.slice(0, 2).toUpperCase() || 'PH'}
               </div>
             )}

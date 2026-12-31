@@ -188,7 +188,7 @@ export default function Navbar() {
                   >
                     <Bell size={18} strokeWidth={2} className={unreadCount > 0 ? 'ringing' : ''} />
                     {unreadCount > 0 && (
-                      <span className="notif-dot" style={{ position: 'absolute', top: 3, right: 3, background: '#d87559', width: 7, height: 7, borderRadius: '50%' }} />
+                      <span className="notif-dot" style={{ position: 'absolute', top: 3, right: 3, background: '#ff6b1a', width: 7, height: 7, borderRadius: '50%' }} />
                     )}
                   </button>
                   {notifOpen && (

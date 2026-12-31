@@ -74,8 +74,8 @@ export default function AdoptionDogInBox({
 
             {/* Dog Fur Gradient */}
             <linearGradient id="corgiFurGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#e39179" />
-              <stop offset="100%" stopColor="#c26247" />
+              <stop offset="0%" stopColor="#ff9436" />
+              <stop offset="100%" stopColor="#ea580c" />
             </linearGradient>
 
             {/* Inner Ear Gradient */}

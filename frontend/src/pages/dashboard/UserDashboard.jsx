@@ -424,7 +424,7 @@ export default function UserDashboard() {
             }}
             onMouseOver={(e) => {
               e.currentTarget.style.transform = 'translateY(-2px)'
-              e.currentTarget.style.borderColor = 'rgba(216, 117, 89,.3)'
+              e.currentTarget.style.borderColor = 'rgba(255, 107, 26,.3)'
               e.currentTarget.style.boxShadow = 'var(--shadow-glow)'
             }}
             onMouseOut={(e) => {
@@ -826,7 +826,7 @@ export default function UserDashboard() {
                             ) : (
                               <>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-                              <div style={{ padding: 10, background: 'rgba(216, 117, 89,.1)', borderRadius: 12, color: 'var(--orange-500)' }}>
+                              <div style={{ padding: 10, background: 'rgba(255, 107, 26,.1)', borderRadius: 12, color: 'var(--orange-500)' }}>
                                 <Calendar size={24} />
                               </div>
                               <div>
@@ -1007,11 +1007,11 @@ export default function UserDashboard() {
                         ).values()]
 
                         const STATUS_COLORS = {
-                          pending: 'rgba(216, 117, 89,0.15)', processing: 'rgba(59,130,246,0.15)',
+                          pending: 'rgba(255, 107, 26,0.15)', processing: 'rgba(59,130,246,0.15)',
                           shipped: 'rgba(168,85,247,0.15)', delivered: 'rgba(34,197,94,0.15)', cancelled: 'rgba(239,68,68,0.15)'
                         }
                         const TEXT_COLORS = {
-                          pending: '#d87559', processing: '#3b82f6',
+                          pending: '#ff6b1a', processing: '#3b82f6',
                           shipped: '#a855f7', delivered: '#22c55e', cancelled: '#ef4444'
                         }
 
@@ -1020,7 +1020,7 @@ export default function UserDashboard() {
                             {/* Accordion Header */}
                             <div
                               onClick={() => setExpandedOrderId(isExpanded ? null : order.id)}
-                              style={{ padding: '16px 24px', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: isExpanded ? 'rgba(216, 117, 89,0.03)' : 'transparent', transition: 'all 0.3s' }}
+                              style={{ padding: '16px 24px', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: isExpanded ? 'rgba(255, 107, 26,0.03)' : 'transparent', transition: 'all 0.3s' }}
                             >
                               <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                                 <div style={{ width: 42, height: 42, borderRadius: '10px', background: 'var(--gray-700)', color: 'var(--gray-900)', boxShadow: 'var(--shadow-sm)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: '0.75rem', letterSpacing: '0.5px' }}>
@@ -1459,7 +1459,7 @@ export default function UserDashboard() {
                                 setPrescriptionOpen(true)
                               }}
                               className="btn btn-sm" 
-                              style={{ flex: 1, background: '#d8755915', color: '#d87559', border: '1px solid #d8755922', gap: 8, justifyContent: 'center' }}
+                              style={{ flex: 1, background: '#ff6b1a15', color: '#ff6b1a', border: '1px solid #ff6b1a22', gap: 8, justifyContent: 'center' }}
                             >
                               <Download size={14} /> View & Download PDF
                             </button>

@@ -254,7 +254,7 @@ export default function ShelterDetailPage() {
                     borderRadius: 20,
                     fontSize: '.8rem',
                     fontWeight: 700,
-                    boxShadow: '0 2px 10px rgba(216, 117, 89,0.35)',
+                    boxShadow: '0 2px 10px rgba(255, 107, 26,0.35)',
                     cursor: 'pointer'
                   }}
                   title="Directly acquire live GPS pin & share via Google Maps"
@@ -274,8 +274,8 @@ export default function ShelterDetailPage() {
                   borderRadius: 20,
                   fontSize: '.8rem',
                   fontWeight: 600,
-                  background: 'rgba(216, 117, 89,.12)',
-                  border: '1px solid rgba(216, 117, 89,.35)',
+                  background: 'rgba(255, 107, 26,.12)',
+                  border: '1px solid rgba(255, 107, 26,.35)',
                   color: 'var(--orange-400)',
                   cursor: 'pointer',
                   boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
@@ -319,7 +319,7 @@ export default function ShelterDetailPage() {
       {tab === 'reviews' && (
         <div style={{ maxWidth: 700 }} data-aos="fade-up">
           {canPostNewReview ? (
-             <div className="card" style={{ padding: 24, marginBottom: 24, background: 'rgba(216, 117, 89,0.02)', border: '1px solid rgba(216, 117, 89,0.1)' }}>
+             <div className="card" style={{ padding: 24, marginBottom: 24, background: 'rgba(255, 107, 26,0.02)', border: '1px solid rgba(255, 107, 26,0.1)' }}>
               <h3 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: 20 }}>Leave a Review ({myReviewsCount}/2)</h3>
               <form onSubmit={handleReview}>
                 <div style={{ marginBottom: 14 }}>
@@ -474,7 +474,7 @@ export default function ShelterDetailPage() {
                   <label className="form-label">Special Instructions</label>
                   <textarea className="form-textarea" placeholder="Any special care notes…" value={booking.special_instructions} onChange={e => setBooking(b => ({ ...b, special_instructions: e.target.value }))} style={{ minHeight: 80 }} />
                 </div>
-                <div style={{ background: 'rgba(216, 117, 89,.08)', border: '1px solid rgba(216, 117, 89,.2)', borderRadius: 'var(--radius-md)', padding: '12px 16px', fontSize: '.85rem', color: 'var(--gray-300)' }}>
+                <div style={{ background: 'rgba(255, 107, 26,.08)', border: '1px solid rgba(255, 107, 26,.2)', borderRadius: 'var(--radius-md)', padding: '12px 16px', fontSize: '.85rem', color: 'var(--gray-300)' }}>
                   <strong style={{ color: 'var(--orange-400)' }}>Total Price: </strong>
                   {bookService.discount_percentage > 0 && (
                     <span style={{ textDecoration: 'line-through', color: 'var(--gray-500)', marginRight: 8 }}>{formatPrice(bookService.price)}</span>

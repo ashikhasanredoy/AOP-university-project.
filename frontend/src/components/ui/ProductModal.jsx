@@ -46,7 +46,7 @@ export default function ProductModal({ isOpen, onClose, product }) {
     toast.success(inWishlist ? 'Removed from wishlist' : 'Saved to wishlist! 🧡')
   }
 
-  const DetailItem = ({ icon: Icon, label, value, color = 'var(--orange-500)', bg = 'rgba(216, 117, 89,0.1)' }) => (
+  const DetailItem = ({ icon: Icon, label, value, color = 'var(--orange-500)', bg = 'rgba(255, 107, 26,0.1)' }) => (
     <div style={{
       display: 'flex',
       alignItems: 'center',
@@ -150,7 +150,7 @@ export default function ProductModal({ isOpen, onClose, product }) {
             {hasDiscount && (
               <div style={{ 
                 position: 'absolute', top: 14, left: 14, 
-                background: 'linear-gradient(135deg, #d87559 0%, #c26247 100%)',
+                background: 'linear-gradient(135deg, #ff6b1a 0%, #ea580c 100%)',
                 color: 'white', 
                 padding: '6px 12px', borderRadius: '10px', 
                 fontWeight: 800, fontSize: '0.82rem',
@@ -184,7 +184,7 @@ export default function ProductModal({ isOpen, onClose, product }) {
             <div style={{ marginBottom: 16 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                 <span style={{
-                  background: product.category === 'food' ? 'rgba(216, 117, 89,0.15)' : 'rgba(59,130,246,0.15)',
+                  background: product.category === 'food' ? 'rgba(255, 107, 26,0.15)' : 'rgba(59,130,246,0.15)',
                   color: product.category === 'food' ? 'var(--orange-400)' : 'var(--blue-400)',
                   fontSize: '0.78rem',
                   fontWeight: 800,
@@ -221,12 +221,12 @@ export default function ProductModal({ isOpen, onClose, product }) {
 
             {/* Spec Matrix */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '10px', marginBottom: 20 }}>
-              <DetailItem icon={Tag} label="Brand" value={product.brand || 'Authentic'} color="#d87559" bg="rgba(216, 117, 89,0.12)" />
+              <DetailItem icon={Tag} label="Brand" value={product.brand || 'Authentic'} color="#ff6b1a" bg="rgba(255, 107, 26,0.12)" />
               <DetailItem icon={Package} label="Package Weight" value={product.weight || 'Standard'} color="#3b82f6" bg="rgba(59,130,246,0.12)" />
               <DetailItem icon={Calendar} label="Production Date" value={product.production_date ? formatDate(product.production_date) : 'Fresh Batch'} color="#10b981" bg="rgba(16,185,129,0.12)" />
               <DetailItem icon={Calendar} label="Expiry Date" value={product.expiry_date ? formatDate(product.expiry_date) : 'Long Shelf Life'} color="#8b5cf6" bg="rgba(139,92,246,0.12)" />
               <DetailItem icon={ShoppingBag} label="Availability" value={product.stock > 0 ? `${product.stock} units available` : 'Restocking Soon'} color="#ec4899" bg="rgba(236,72,153,0.12)" />
-              <DetailItem icon={ShieldCheck} label="Authenticity" value="100% Genuine Guaranteed" color="#e39179" bg="rgba(20,184,166,0.12)" />
+              <DetailItem icon={ShieldCheck} label="Authenticity" value="100% Genuine Guaranteed" color="#ff9436" bg="rgba(20,184,166,0.12)" />
             </div>
 
             {/* Verified Seller Information Card */}
@@ -245,7 +245,7 @@ export default function ProductModal({ isOpen, onClose, product }) {
                     width: 38,
                     height: 38,
                     borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #d87559, #ef4444)',
+                    background: 'linear-gradient(135deg, #ff6b1a, #ef4444)',
                     color: '#fff',
                     display: 'flex',
                     alignItems: 'center',
@@ -298,8 +298,8 @@ export default function ProductModal({ isOpen, onClose, product }) {
                     gap: 6,
                     padding: '4px 10px',
                     borderRadius: '8px',
-                    background: 'rgba(216, 117, 89,0.12)',
-                    border: '1px solid rgba(216, 117, 89,0.3)',
+                    background: 'rgba(255, 107, 26,0.12)',
+                    border: '1px solid rgba(255, 107, 26,0.3)',
                     color: 'var(--orange-400)',
                     fontSize: '0.78rem',
                     fontWeight: 600,
@@ -379,7 +379,7 @@ export default function ProductModal({ isOpen, onClose, product }) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
-                boxShadow: '0 4px 16px rgba(216, 117, 89,0.3)',
+                boxShadow: '0 4px 16px rgba(255, 107, 26,0.3)',
                 cursor: product.stock <= 0 ? 'not-allowed' : 'pointer',
                 opacity: product.stock <= 0 ? 0.6 : 1
               }}

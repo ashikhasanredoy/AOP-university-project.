@@ -136,8 +136,8 @@ function ShelterCard({ shelter, onLocationClick, onOpenMap }) {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 3,
-                    background: 'rgba(216, 117, 89,0.12)',
-                    border: '1px solid rgba(216, 117, 89,0.3)',
+                    background: 'rgba(255, 107, 26,0.12)',
+                    border: '1px solid rgba(255, 107, 26,0.3)',
                     color: 'var(--orange-400)',
                     borderRadius: 6,
                     padding: '2px 7px',
@@ -523,7 +523,7 @@ export default function ShelterListPage() {
             <div style={{ color: 'var(--gray-400)', fontSize: '.88rem', fontWeight: 500 }}>
               Showing <span style={{ color: 'var(--gray-100)', fontWeight: 700 }}>{startIdx}–{endIdx}</span> of <span style={{ color: 'var(--primary)', fontWeight: 700 }}>{total.toLocaleString()}</span> shelters
               {filters.location && (
-                <span style={{ marginLeft: 8, background: 'rgba(216, 117, 89,0.12)', color: 'var(--orange-400)', padding: '3px 10px', borderRadius: 999, fontSize: '.8rem', fontWeight: 700, border: '1px solid rgba(216, 117, 89,0.25)' }}>
+                <span style={{ marginLeft: 8, background: 'rgba(255, 107, 26,0.12)', color: 'var(--orange-400)', padding: '3px 10px', borderRadius: 999, fontSize: '.8rem', fontWeight: 700, border: '1px solid rgba(255, 107, 26,0.25)' }}>
                   📍 in "{filters.location}"
                 </span>
               )}

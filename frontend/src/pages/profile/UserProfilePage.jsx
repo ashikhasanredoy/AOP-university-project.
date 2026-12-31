@@ -131,7 +131,7 @@ export default function UserProfilePage() {
     <div className="container page-wrapper">
       <div style={{ maxWidth: 880, margin: '0 auto' }}>
         <div className="card" style={{ padding: '40px 30px', marginBottom: 24, position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', top: -40, right: -40, width: 200, height: 200, borderRadius: '50%', background: 'rgba(216, 117, 89,0.03)', zIndex: 0 }} />
+          <div style={{ position: 'absolute', top: -40, right: -40, width: 200, height: 200, borderRadius: '50%', background: 'rgba(255, 107, 26,0.03)', zIndex: 0 }} />
           
           <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
             <div style={{ display: 'inline-block', position: 'relative', marginBottom: 20 }}>
@@ -174,7 +174,7 @@ export default function UserProfilePage() {
                 <User size={20} className="text-orange" /> About User
               </h3>
               {profile.doctor_profile && (
-                <div style={{ marginBottom: 20, padding: '16px 20px', background: 'rgba(216, 117, 89,0.06)', borderRadius: '12px', border: '1px solid rgba(216, 117, 89,0.15)' }}>
+                <div style={{ marginBottom: 20, padding: '16px 20px', background: 'rgba(255, 107, 26,0.06)', borderRadius: '12px', border: '1px solid rgba(255, 107, 26,0.15)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                     <div>
                       <p style={{ color: 'var(--orange-400)', fontSize: '.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Veterinary Expert</p>
@@ -202,12 +202,12 @@ export default function UserProfilePage() {
               </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'rgba(216, 117, 89,.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--orange-500)' }}><Mail size={18} /></div>
+                  <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'rgba(255, 107, 26,.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--orange-500)' }}><Mail size={18} /></div>
                   <div><p style={{ fontSize: '.8rem', color: 'var(--gray-400)' }}>Email</p><p style={{ fontWeight: 500, color: 'var(--gray-100)' }}>{profile.email || 'Contact via platform'}</p></div>
                 </div>
                 {profile.phone && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'rgba(216, 117, 89,.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--orange-500)' }}><Phone size={18} /></div>
+                    <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'rgba(255, 107, 26,.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--orange-500)' }}><Phone size={18} /></div>
                     <div><p style={{ fontSize: '.8rem', color: 'var(--gray-400)' }}>Phone</p><p style={{ fontWeight: 500, color: 'var(--gray-100)' }}>{profile.phone}</p></div>
                   </div>
                 )}
@@ -217,7 +217,7 @@ export default function UserProfilePage() {
         ) : (
           <div style={{ maxWidth: 700, margin: '0 auto' }}>
              {canReview && canPostNewReview && (
-                <div className="card" style={{ padding: 24, marginBottom: 32, border: '1px solid rgba(216, 117, 89,0.2)', background: 'rgba(216, 117, 89,0.02)' }}>
+                <div className="card" style={{ padding: 24, marginBottom: 32, border: '1px solid rgba(255, 107, 26,0.2)', background: 'rgba(255, 107, 26,0.02)' }}>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}><Star size={20} className="text-orange" fill="currentColor" /><h3 style={{ fontWeight: 700, color: 'var(--gray-100)' }}>Leave a Seller Review ({myReviewsCount}/2)</h3></div>
                    <form onSubmit={handleReview}>
                      <div style={{ marginBottom: 20 }}><label className="form-label" style={{ marginBottom: 10, display: 'block', fontSize: '.85rem' }}>Your Rating</label><StarRow value={reviewForm.rating} onChange={v => setReviewForm(f => ({ ...f, rating: v }))} /></div>

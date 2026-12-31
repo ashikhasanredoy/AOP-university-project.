@@ -8,7 +8,7 @@ import ConfirmModal from '../../components/ui/ConfirmModal'
 import OrderReceiptModal from '../../components/ui/OrderReceiptModal'
 
 const STATUS_COLORS = {
-  pending: 'rgba(216, 117, 89,0.15)',     // Orange
+  pending: 'rgba(255, 107, 26,0.15)',     // Orange
   processing: 'rgba(59,130,246,0.15)',  // Blue
   shipped: 'rgba(168,85,247,0.15)',     // Purple
   delivered: 'rgba(34,197,94,0.15)',    // Green
@@ -16,7 +16,7 @@ const STATUS_COLORS = {
 }
 
 const TEXT_COLORS = {
-  pending: '#d87559',
+  pending: '#ff6b1a',
   processing: '#3b82f6',
   shipped: '#a855f7',
   delivered: '#22c55e',
@@ -215,7 +215,7 @@ export default function SellerOrders({ mode = 'inbox' }) {
                   onClick={() => toggleExpand(order.id)}
                   style={{ 
                     padding: '16px 24px', 
-                    background: isExpanded ? 'rgba(216, 117, 89,0.03)' : 'transparent',
+                    background: isExpanded ? 'rgba(255, 107, 26,0.03)' : 'transparent',
                     cursor: 'pointer',
                     display: 'flex', 
                     justifyContent: 'space-between', 

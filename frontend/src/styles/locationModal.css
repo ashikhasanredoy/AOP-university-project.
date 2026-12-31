@@ -40,7 +40,7 @@
   border-radius: 24px;
   box-shadow: 
     0 35px 90px rgba(0, 0, 0, 0.75), 
-    0 0 60px rgba(216, 117, 89, 0.12),
+    0 0 60px rgba(255, 107, 26, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   display: flex;
   flex-direction: column;
@@ -61,7 +61,7 @@
   border-color: rgba(0, 0, 0, 0.08);
   box-shadow: 
     0 30px 80px rgba(15, 23, 42, 0.18), 
-    0 10px 30px rgba(216, 117, 89, 0.08),
+    0 10px 30px rgba(255, 107, 26, 0.08),
     inset 0 1px 0 #ffffff;
 }
 
@@ -73,7 +73,7 @@
   right: -60px;
   width: 320px;
   height: 320px;
-  background: radial-gradient(circle, rgba(216, 117, 89, 0.15) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 107, 26, 0.15) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
@@ -85,7 +85,7 @@
   left: -50px;
   width: 300px;
   height: 300px;
-  background: radial-gradient(circle, rgba(216, 117, 89, 0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 107, 26, 0.12) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
@@ -120,8 +120,8 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--orange-400);
-  background: rgba(216, 117, 89, 0.12);
-  border: 1px solid rgba(216, 117, 89, 0.28);
+  background: rgba(255, 107, 26, 0.12);
+  border: 1px solid rgba(255, 107, 26, 0.28);
   padding: 4px 12px;
   border-radius: 999px;
 }
@@ -232,8 +232,8 @@
 
 .location-modal-search-input:focus {
   border-color: var(--orange-500);
-  background: rgba(216, 117, 89, 0.04);
-  box-shadow: 0 0 0 3px rgba(216, 117, 89, 0.18);
+  background: rgba(255, 107, 26, 0.04);
+  box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.18);
 }
 
 .location-modal-search-icon {
@@ -278,7 +278,7 @@
   background: var(--orange-500);
   border-color: var(--orange-500);
   color: #ffffff;
-  box-shadow: 0 2px 10px rgba(216, 117, 89, 0.35);
+  box-shadow: 0 2px 10px rgba(255, 107, 26, 0.35);
 }
 
 /* ── Modal Body Content (Scrollable) ── */
@@ -310,8 +310,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px;
-  background: linear-gradient(135deg, rgba(216, 117, 89, 0.14), rgba(216, 117, 89, 0.1));
-  border: 1.5px solid rgba(216, 117, 89, 0.35);
+  background: linear-gradient(135deg, rgba(255, 107, 26, 0.14), rgba(255, 107, 26, 0.1));
+  border: 1.5px solid rgba(255, 107, 26, 0.35);
   border-radius: var(--radius-lg);
   cursor: pointer;
   transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
@@ -320,21 +320,21 @@
 }
 
 .location-modal-hero-card:hover {
-  background: linear-gradient(135deg, rgba(216, 117, 89, 0.24), rgba(216, 117, 89, 0.18));
+  background: linear-gradient(135deg, rgba(255, 107, 26, 0.24), rgba(255, 107, 26, 0.18));
   border-color: var(--orange-500);
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(216, 117, 89, 0.25);
+  box-shadow: 0 8px 25px rgba(255, 107, 26, 0.25);
 }
 
 .location-modal-hero-card.active {
-  background: linear-gradient(135deg, rgba(216, 117, 89, 0.26), rgba(216, 117, 89, 0.2));
+  background: linear-gradient(135deg, rgba(255, 107, 26, 0.26), rgba(255, 107, 26, 0.2));
   border: 2px solid var(--orange-500);
-  box-shadow: 0 0 24px rgba(216, 117, 89, 0.3);
+  box-shadow: 0 0 24px rgba(255, 107, 26, 0.3);
 }
 
 [data-theme='light'] .location-modal-hero-card {
   background: linear-gradient(135deg, #fcf6f3 0%, #ede9fe 100%);
-  border-color: rgba(216, 117, 89, 0.4);
+  border-color: rgba(255, 107, 26, 0.4);
 }
 
 .location-modal-hero-left {
@@ -348,11 +348,11 @@
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: rgba(216, 117, 89, 0.15);
+  background: rgba(255, 107, 26, 0.15);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(216, 117, 89, 0.3);
+  border: 1px solid rgba(255, 107, 26, 0.3);
 }
 
 .location-modal-hero-name {
@@ -385,7 +385,7 @@
   background: var(--orange-500);
   padding: 5px 14px;
   border-radius: 999px;
-  box-shadow: 0 2px 8px rgba(216, 117, 89, 0.4);
+  box-shadow: 0 2px 8px rgba(255, 107, 26, 0.4);
 }
 
 /* ── Section Dividers ── */
@@ -441,8 +441,8 @@
 }
 
 .location-modal-card:hover {
-  background: rgba(216, 117, 89, 0.09);
-  border-color: rgba(216, 117, 89, 0.4);
+  background: rgba(255, 107, 26, 0.09);
+  border-color: rgba(255, 107, 26, 0.4);
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
 }
@@ -450,13 +450,13 @@
 [data-theme='light'] .location-modal-card:hover {
   background: #fcf6f3;
   border-color: var(--orange-400);
-  box-shadow: 0 6px 16px rgba(216, 117, 89, 0.15);
+  box-shadow: 0 6px 16px rgba(255, 107, 26, 0.15);
 }
 
 .location-modal-card.active {
-  background: rgba(216, 117, 89, 0.16);
+  background: rgba(255, 107, 26, 0.16);
   border: 1.5px solid var(--orange-500);
-  box-shadow: 0 0 20px rgba(216, 117, 89, 0.25);
+  box-shadow: 0 0 20px rgba(255, 107, 26, 0.25);
 }
 
 [data-theme='light'] .location-modal-card.active {
@@ -529,7 +529,7 @@
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--orange-400);
-  background: rgba(216, 117, 89, 0.12);
+  background: rgba(255, 107, 26, 0.12);
   padding: 3px 8px;
   border-radius: 999px;
   min-width: 32px;
@@ -595,8 +595,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(135deg, rgba(216, 117, 89, 0.12), rgba(216, 117, 89, 0.08));
-  border: 1.5px solid rgba(216, 117, 89, 0.35);
+  background: linear-gradient(135deg, rgba(255, 107, 26, 0.12), rgba(255, 107, 26, 0.08));
+  border: 1.5px solid rgba(255, 107, 26, 0.35);
   color: var(--gray-100);
   font-weight: 700;
   font-size: 0.88rem;
@@ -609,20 +609,20 @@
 
 [data-theme='light'] .location-modal-trigger-btn {
   background: #ffffff;
-  border-color: rgba(216, 117, 89, 0.4);
+  border-color: rgba(255, 107, 26, 0.4);
   color: #1e293b;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .location-modal-trigger-btn:hover {
-  background: linear-gradient(135deg, rgba(216, 117, 89, 0.2), rgba(216, 117, 89, 0.15));
+  background: linear-gradient(135deg, rgba(255, 107, 26, 0.2), rgba(255, 107, 26, 0.15));
   border-color: var(--orange-500);
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(216, 117, 89, 0.25);
+  box-shadow: 0 4px 14px rgba(255, 107, 26, 0.25);
 }
 
 .location-modal-trigger-btn.has-filter {
-  background: rgba(216, 117, 89, 0.18);
+  background: rgba(255, 107, 26, 0.18);
   border-color: var(--orange-500);
   color: var(--orange-300);
 }

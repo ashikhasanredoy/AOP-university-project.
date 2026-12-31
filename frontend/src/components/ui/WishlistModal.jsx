@@ -84,7 +84,7 @@ export default function WishlistModal() {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{ 
-              background: 'rgba(216, 117, 89,0.1)', 
+              background: 'rgba(255, 107, 26,0.1)', 
               padding: '10px', 
               borderRadius: '12px',
               color: 'var(--orange-500)'
@@ -189,7 +189,7 @@ export default function WishlistModal() {
                     <button 
                       onClick={() => handleAddToCart(item)}
                       style={{ 
-                        background: 'rgba(216, 117, 89,0.1)', 
+                        background: 'rgba(255, 107, 26,0.1)', 
                         border: 'none', 
                         borderRadius: '10px', 
                         width: 38, height: 38,

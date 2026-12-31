@@ -48,7 +48,7 @@ export default function BroadcastModal({
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{ 
               width: 40, height: 40, borderRadius: 10, 
-              background: 'rgba(216, 117, 89, 0.1)', 
+              background: 'rgba(255, 107, 26, 0.1)', 
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               color: 'var(--orange-400)'
             }}>
@@ -73,8 +73,8 @@ export default function BroadcastModal({
         {/* Content */}
         <form onSubmit={handleSubmit} style={{ padding: 24 }}>
           <div style={{ 
-            background: 'rgba(216, 117, 89, 0.05)', 
-            border: '1px solid rgba(216, 117, 89, 0.12)', 
+            background: 'rgba(255, 107, 26, 0.05)', 
+            border: '1px solid rgba(255, 107, 26, 0.12)', 
             borderRadius: 12, 
             padding: '12px 16px',
             marginBottom: 20,

@@ -52,7 +52,7 @@
   right: -80px;
   width: 260px;
   height: 260px;
-  background: radial-gradient(circle, rgba(216, 117, 89, 0.15) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 107, 26, 0.15) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
@@ -64,7 +64,7 @@
   left: -60px;
   width: 240px;
   height: 240px;
-  background: radial-gradient(circle, rgba(216, 117, 89, 0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 107, 26, 0.12) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
@@ -112,8 +112,8 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--orange-400);
-  background: rgba(216, 117, 89, 0.12);
-  border: 1px solid rgba(216, 117, 89, 0.25);
+  background: rgba(255, 107, 26, 0.12);
+  border: 1px solid rgba(255, 107, 26, 0.25);
   padding: 3px 10px;
   border-radius: 999px;
 }
@@ -193,8 +193,8 @@
 
 .location-slide-search-input:focus {
   border-color: var(--orange-500);
-  background: rgba(216, 117, 89, 0.03);
-  box-shadow: 0 0 0 3px rgba(216, 117, 89, 0.15);
+  background: rgba(255, 107, 26, 0.03);
+  box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.15);
 }
 
 .location-slide-search-icon {
@@ -238,7 +238,7 @@
   background: var(--orange-500);
   border-color: var(--orange-500);
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(216, 117, 89, 0.35);
+  box-shadow: 0 2px 8px rgba(255, 107, 26, 0.35);
 }
 
 /* ── Location Items List ── */
@@ -299,36 +299,36 @@
 }
 
 .location-slide-item:hover {
-  background: rgba(216, 117, 89, 0.08);
-  border-color: rgba(216, 117, 89, 0.35);
+  background: rgba(255, 107, 26, 0.08);
+  border-color: rgba(255, 107, 26, 0.35);
   transform: translateX(4px);
   color: #ffffff;
 }
 
 [data-theme='light'] .location-slide-item:hover {
   background: #fcf6f3;
-  border-color: rgba(216, 117, 89, 0.4);
+  border-color: rgba(255, 107, 26, 0.4);
   color: #c2410c;
 }
 
 /* Hero "All Locations" item */
 .location-slide-item.hero-all {
-  background: linear-gradient(135deg, rgba(216, 117, 89, 0.12), rgba(216, 117, 89, 0.1));
-  border: 1.5px solid rgba(216, 117, 89, 0.3);
+  background: linear-gradient(135deg, rgba(255, 107, 26, 0.12), rgba(255, 107, 26, 0.1));
+  border: 1.5px solid rgba(255, 107, 26, 0.3);
   margin-bottom: 6px;
 }
 
 .location-slide-item.hero-all:hover {
-  background: linear-gradient(135deg, rgba(216, 117, 89, 0.2), rgba(216, 117, 89, 0.2));
+  background: linear-gradient(135deg, rgba(255, 107, 26, 0.2), rgba(255, 107, 26, 0.2));
   border-color: var(--orange-500);
-  box-shadow: 0 4px 16px rgba(216, 117, 89, 0.2);
+  box-shadow: 0 4px 16px rgba(255, 107, 26, 0.2);
 }
 
 /* Active Selected Item */
 .location-slide-item.active {
-  background: rgba(216, 117, 89, 0.16);
+  background: rgba(255, 107, 26, 0.16);
   border: 1.5px solid var(--orange-500);
-  box-shadow: 0 0 16px rgba(216, 117, 89, 0.25);
+  box-shadow: 0 0 16px rgba(255, 107, 26, 0.25);
   color: #ffffff;
 }
 
@@ -368,7 +368,7 @@
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--orange-400);
-  background: rgba(216, 117, 89, 0.12);
+  background: rgba(255, 107, 26, 0.12);
   padding: 3px 8px;
   border-radius: 999px;
   min-width: 32px;
@@ -430,8 +430,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(135deg, rgba(216, 117, 89, 0.12), rgba(216, 117, 89, 0.08));
-  border: 1.5px solid rgba(216, 117, 89, 0.35);
+  background: linear-gradient(135deg, rgba(255, 107, 26, 0.12), rgba(255, 107, 26, 0.08));
+  border: 1.5px solid rgba(255, 107, 26, 0.35);
   color: var(--gray-100);
   font-weight: 700;
   font-size: 0.88rem;
@@ -443,15 +443,15 @@
 }
 
 .location-slide-trigger-btn:hover {
-  background: linear-gradient(135deg, rgba(216, 117, 89, 0.22), rgba(216, 117, 89, 0.16));
+  background: linear-gradient(135deg, rgba(255, 107, 26, 0.22), rgba(255, 107, 26, 0.16));
   border-color: var(--orange-500);
   color: #ffffff;
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(216, 117, 89, 0.25);
+  box-shadow: 0 4px 14px rgba(255, 107, 26, 0.25);
 }
 
 .location-slide-trigger-btn.has-filter {
-  background: rgba(216, 117, 89, 0.18);
+  background: rgba(255, 107, 26, 0.18);
   border-color: var(--orange-500);
   color: var(--orange-300);
 }
@@ -476,7 +476,7 @@
   align-items: center;
   gap: 6px;
   background: #0f0f1a;
-  border: 1.5px solid rgba(216, 117, 89, 0.4);
+  border: 1.5px solid rgba(255, 107, 26, 0.4);
   border-left: none;
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
   padding: 10px 14px 10px 10px;
@@ -484,13 +484,13 @@
   font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5), 0 0 15px rgba(216, 117, 89, 0.15);
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5), 0 0 15px rgba(255, 107, 26, 0.15);
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 [data-theme='light'] .location-floating-trigger {
   background: #ffffff;
-  border-color: rgba(216, 117, 89, 0.5);
+  border-color: rgba(255, 107, 26, 0.5);
   box-shadow: 4px 0 20px rgba(0, 0, 0, 0.12);
 }
 
@@ -499,7 +499,7 @@
   border-color: var(--orange-500);
   color: #ffffff;
   transform: translateY(-50%) translateX(4px);
-  box-shadow: 6px 0 25px rgba(216, 117, 89, 0.4);
+  box-shadow: 6px 0 25px rgba(255, 107, 26, 0.4);
 }
 
 .location-floating-trigger:hover .location-floating-badge {
@@ -508,7 +508,7 @@
 }
 
 .location-floating-badge {
-  background: rgba(216, 117, 89, 0.15);
+  background: rgba(255, 107, 26, 0.15);
   color: var(--orange-400);
   font-size: 0.72rem;
   padding: 2px 6px;

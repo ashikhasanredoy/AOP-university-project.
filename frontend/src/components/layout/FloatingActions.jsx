@@ -53,7 +53,7 @@ export default function FloatingActions() {
           <Heart 
             size={21} 
             className="floating-action-icon" 
-            fill={wishlistCount > 0 ? "rgba(216, 117, 89, 0.25)" : "none"} 
+            fill={wishlistCount > 0 ? "rgba(255, 107, 26, 0.25)" : "none"} 
           />
 
           {wishlistCount > 0 && (

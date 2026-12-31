@@ -610,11 +610,11 @@ export default function ShelterDashboard() {
               cursor: 'pointer', 
               transition: 'var(--transition)',
               border: tab === tabKey ? '1px solid var(--orange-500)' : '1px solid rgba(255,255,255,.06)',
-              background: tab === tabKey ? 'rgba(216, 117, 89,.05)' : 'var(--gray-800)'
+              background: tab === tabKey ? 'rgba(255, 107, 26,.05)' : 'var(--gray-800)'
             }}
             onMouseOver={(e) => {
               e.currentTarget.style.transform = 'translateY(-2px)'
-              e.currentTarget.style.borderColor = 'rgba(216, 117, 89,.3)'
+              e.currentTarget.style.borderColor = 'rgba(255, 107, 26,.3)'
               e.currentTarget.style.boxShadow = 'var(--shadow-glow)'
             }}
             onMouseOut={(e) => {
@@ -815,7 +815,7 @@ export default function ShelterDashboard() {
                             onClick={() => handleDirectGpsShare(s)} 
                             className="btn btn-primary btn-sm" 
                             title="Directly share live GPS coordinates on Google Maps"
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700, boxShadow: '0 2px 8px rgba(216, 117, 89,0.3)' }}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700, boxShadow: '0 2px 8px rgba(255, 107, 26,0.3)' }}
                           >
                             <Locate size={14} /> 📡 Direct GPS Share
                           </button>
@@ -823,7 +823,7 @@ export default function ShelterDashboard() {
                             onClick={() => setShareLocationShelter(s)} 
                             className="btn btn-secondary btn-sm" 
                             title="View on Google Maps & Location Settings"
-                            style={{ background: 'rgba(216, 117, 89,0.12)', borderColor: 'rgba(216, 117, 89,0.35)', color: 'var(--orange-400)' }}
+                            style={{ background: 'rgba(255, 107, 26,0.12)', borderColor: 'rgba(255, 107, 26,0.35)', color: 'var(--orange-400)' }}
                           >
                             <MapPin size={14} /> 📍 Map & Details
                           </button>

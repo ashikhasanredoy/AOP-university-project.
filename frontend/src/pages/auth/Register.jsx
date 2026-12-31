@@ -114,7 +114,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(216, 117, 89,.1) 0%, transparent 70%)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255, 107, 26,.1) 0%, transparent 70%)' }}>
       <div style={{ width: '100%', maxWidth: 500 }}>
         <div style={{ textAlign: 'center', marginBottom: 36 }}>
           <Link to="/">
@@ -143,7 +143,7 @@ export default function RegisterPage() {
                 style={{
                   padding: '14px', borderRadius: 'var(--radius-md)', cursor: 'pointer', transition: 'var(--transition)',
                   border: `2px solid ${form.role === value ? 'var(--orange-500)' : 'rgba(255,255,255,.08)'}`,
-                  background: form.role === value ? 'rgba(216, 117, 89,.08)' : 'rgba(255,255,255,.02)',
+                  background: form.role === value ? 'rgba(255, 107, 26,.08)' : 'rgba(255,255,255,.02)',
                   textAlign: 'center',
                 }}
               >
@@ -197,7 +197,7 @@ export default function RegisterPage() {
                           style={{
                             padding: '10px', borderRadius: 'var(--radius-sm)', cursor: 'pointer', transition: 'var(--transition)',
                             border: `1.5px solid ${form.identity_type === value ? 'var(--orange-500)' : 'rgba(255,255,255,.05)'}`,
-                            background: form.identity_type === value ? 'rgba(216, 117, 89,.05)' : 'rgba(255,255,255,.01)',
+                            background: form.identity_type === value ? 'rgba(255, 107, 26,.05)' : 'rgba(255,255,255,.01)',
                             textAlign: 'center', fontSize: '.8rem', fontWeight: 600
                           }}
                         >
@@ -216,7 +216,7 @@ export default function RegisterPage() {
                       value={form.identity_document} 
                       onChange={handleChange} 
                       required 
-                      style={{ borderColor: 'var(--orange-500)', background: 'rgba(216, 117, 89,.02)' }}
+                      style={{ borderColor: 'var(--orange-500)', background: 'rgba(255, 107, 26,.02)' }}
                     />
                     <p style={{ fontSize: '.7rem', color: 'var(--gray-500)', marginTop: 4 }}>
                       {selectedDocType.help}
@@ -254,7 +254,7 @@ export default function RegisterPage() {
           </p>
           <div style={{ marginTop: 12, textAlign: 'center', padding: '12px', background: 'rgba(20,184,166,.05)', border: '1px solid rgba(20,184,166,.15)', borderRadius: 'var(--radius-md)' }}>
             <p style={{ fontSize: '.82rem', color: 'var(--gray-400)', marginBottom: 6 }}>🩺 Are you a licensed veterinarian?</p>
-            <Link to="/doctor-register" style={{ color: '#e39179', fontWeight: 700, fontSize: '.88rem' }}>
+            <Link to="/doctor-register" style={{ color: '#ff9436', fontWeight: 700, fontSize: '.88rem' }}>
               Register as a Veterinary Doctor →
             </Link>
           </div>
