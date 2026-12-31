@@ -107,7 +107,8 @@ export default function PetDetailPage() {
 
   if (!pet) return <div className="container page-wrapper"><div className="empty-state"><div className="empty-icon">🐾</div><h3>Pet not found</h3><Link to="/pets" className="btn btn-primary" style={{ marginTop: 16 }}>Back to Pets</Link></div></div>
 
-  const isOwner = user?.id === pet.owner?.id
+  const ownerId = pet.owner?.id ?? pet.owner_id ?? pet.ownerId ?? (typeof pet.owner === 'number' ? pet.owner : null)
+  const isOwner = Boolean(user?.id && ownerId && Number(user.id) === Number(ownerId))
   const emoji = PET_EMOJI[pet.pet_type] || '🐾'
 
   return (

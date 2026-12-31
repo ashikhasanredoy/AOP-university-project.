@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +21,9 @@ public class AdoptionController {
 
     @Autowired
     private AdoptionRequestRepository adoptionRequestRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @GetMapping({"", "/"})
     public ResponseEntity<?> getAdoptions(
@@ -50,7 +54,19 @@ public class AdoptionController {
         if (principal != null) req.setRequesterId(principal.getId());
         Object petObj = body.get("pet_id") != null ? body.get("pet_id") : body.get("pet");
         if (petObj != null && !petObj.toString().isBlank()) {
-            req.setPetId(Long.parseLong(petObj.toString()));
+            Long petId = Long.parseLong(petObj.toString());
+            if (principal != null) {
+                List<Map<String, Object>> petRows = jdbcTemplate.queryForList(
+                        "SELECT owner_id FROM pets_pet WHERE id = ? LIMIT 1", petId);
+                if (!petRows.isEmpty() && petRows.get(0).get("owner_id") != null) {
+                    long petOwnerId = ((Number) petRows.get(0).get("owner_id")).longValue();
+                    if (petOwnerId == principal.getId()) {
+                        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                                .body(Map.of("error", "You cannot send an adoption request for your own pet."));
+                    }
+                }
+            }
+            req.setPetId(petId);
         }
         req.setMessage(body.get("message") != null ? body.get("message").toString() : "");
         req.setOwnerResponse(body.get("owner_response") != null ? body.get("owner_response").toString() : "");
