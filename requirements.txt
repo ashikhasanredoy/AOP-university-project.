@@ -1,0 +1,7 @@
+# Python dependencies for PawHub helper scripts and API tests.
+# Run `bash setup.sh` to install frontend (npm), backend (Maven), and these packages together.
+
+requests>=2.32.0
+Pillow>=10.4.0
+reportlab>=4.2.0
+pytest>=8.3.0

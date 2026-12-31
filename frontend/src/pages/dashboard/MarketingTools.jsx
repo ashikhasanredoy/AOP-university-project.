@@ -89,9 +89,6 @@ export default function MarketingTools() {
     <div style={{ paddingBottom: '40px' }}>
       <div style={{ marginBottom: '32px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
-          <div style={{ background: 'linear-gradient(135deg, #ff6b1a, #fbbf24)', padding: '10px', borderRadius: '14px', color: '#fff' }}>
-            <Sparkles size={24} />
-          </div>
           <h2 style={{ fontSize: '1.8rem', fontWeight: 800, color: C.dark, margin: 0, fontFamily: 'var(--font-display)' }}>
              Marketing Tools
           </h2>

@@ -76,6 +76,27 @@ export default function Navbar() {
     return () => clearInterval(timer)
   }, [])
 
+  // Keyboard shortcut: press '/' to open Spotlight Search, 'Escape' to close
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && searchModalOpen) {
+        setSearchModalOpen(false)
+        return
+      }
+      if (
+        e.key === '/' &&
+        !searchModalOpen &&
+        !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) &&
+        !document.activeElement?.isContentEditable
+      ) {
+        e.preventDefault()
+        setSearchModalOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [searchModalOpen])
+
   const handleLogout = async () => {
     try {
       const refresh = localStorage.getItem('refresh_token')
@@ -298,61 +319,46 @@ export default function Navbar() {
       </nav>
       <ComplaintModal isOpen={complainOpen} onClose={() => setComplainOpen(false)} />
 
-      {/* Global Spotlight Search Modal */}
-      {searchModalOpen && (
+      {/* 21st.dev-Style Spotlight Command Search Overlay */}
+      <div
+        aria-hidden={!searchModalOpen}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          background: searchModalOpen ? 'rgba(8, 14, 18, 0.62)' : 'rgba(8, 14, 18, 0)',
+          backdropFilter: searchModalOpen ? 'blur(10px)' : 'blur(0px)',
+          WebkitBackdropFilter: searchModalOpen ? 'blur(10px)' : 'blur(0px)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'flex-start',
+          padding: '8vh 16px 24px',
+          zIndex: 9999,
+          opacity: searchModalOpen ? 1 : 0,
+          visibility: searchModalOpen ? 'visible' : 'hidden',
+          pointerEvents: searchModalOpen ? 'auto' : 'none',
+          transition: 'opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease, background 0.28s ease, backdrop-filter 0.28s ease',
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setSearchModalOpen(false)
+        }}
+      >
         <div
           style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0, 0, 0, 0.65)',
-            backdropFilter: 'blur(6px)',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'flex-start',
-            paddingTop: '12vh',
-            zIndex: 9999,
-            animation: 'fadeIn 0.2s ease-out',
-          }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSearchModalOpen(false)
+            width: '100%',
+            maxWidth: '680px',
+            opacity: searchModalOpen ? 1 : 0,
+            transform: searchModalOpen ? 'translateY(0) scale(1)' : 'translateY(-36px) scale(0.95)',
+            transition: 'transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease',
+            willChange: 'transform, opacity',
           }}
         >
-          <div
-            style={{
-              width: '100%',
-              maxWidth: '560px',
-              margin: '0 16px',
-              position: 'relative'
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
-              <button
-                onClick={() => setSearchModalOpen(false)}
-                style={{
-                  background: 'rgba(255, 255, 255, 0.15)',
-                  border: 'none',
-                  borderRadius: '50%',
-                  width: 32,
-                  height: 32,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#fff',
-                  cursor: 'pointer',
-                }}
-                title="Close (Esc)"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <GlobalSearchBar
-              role={user?.role || 'user'}
-              onClose={() => setSearchModalOpen(false)}
-              onSelect={() => setSearchModalOpen(false)}
-            />
-          </div>
+          <GlobalSearchBar
+            isOpenModal={searchModalOpen}
+            onClose={() => setSearchModalOpen(false)}
+            onSelect={() => setSearchModalOpen(false)}
+          />
         </div>
-      )}
+      </div>
     </>
   )
 }

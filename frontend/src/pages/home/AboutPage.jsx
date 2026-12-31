@@ -296,7 +296,6 @@ export default function AboutPage() {
             letterSpacing: '0.06em',
             border: '1px solid rgba(255, 107, 26,0.25)'
           }}>
-            <Sparkles size={16} />
             <span>About PawHub Community & Mission</span>
           </div>
           <h1 style={{ 

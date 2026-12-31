@@ -387,13 +387,14 @@ The administrative control center is accessible at `/admin/` and offers 17 opera
 
 ---
 
-## 📋 Prerequisites & Installation
+## Prerequisites & Installation
 
 ### System Requirements
-- **Java Development Kit (JDK)**: Java 21 or higher
-- **Build Tool**: Apache Maven 3.9+
-- **JavaScript Runtime**: Node.js 18.x or 20.x
-- **Package Manager**: npm 9.x+
+- **Java (JDK):** 21 or higher (`java -version`)
+- **Apache Maven:** 3.9 or higher (`mvn -version`)
+- **Node.js:** 20 or higher (`node -v`)
+- **npm:** 9 or higher (`npm -v`)
+- **Python 3 (optional):** Only needed for running helper or QA scripts (`requirements.txt`)
 
 ### 1. Clone the Repository
 ```bash
@@ -401,41 +402,92 @@ git clone https://github.com/ashikhasanredoy/AOP-university-project..git "aop pr
 cd "aop project"
 ```
 
-### 2. Backend Installation & Build
-```bash
-cd backend-java
-mvn clean package -DskipTests
-cd ..
-```
+### 2. Install All Dependencies
 
-### 3. Frontend Installation
+**Option A — One-command setup (macOS / Linux):**
 ```bash
+bash setup.sh
+```
+This installs all frontend npm packages (`frontend/package.json`), downloads Maven dependencies & builds the Spring Boot JAR (`backend-java/pom.xml`), and installs optional Python packages (`requirements.txt`).
+
+**Option B — Manual setup (macOS / Linux / Windows):**
+```bash
+# Install frontend packages
 cd frontend
 npm install
 cd ..
+
+# Build Java backend JAR
+cd backend-java
+mvn clean package -DskipTests
+cd ..
+
+# (Optional) Install Python helper/test packages
+pip3 install -r requirements.txt
 ```
 
 ---
 
-## 🚀 Running the Application
+## Running the Application
 
-### Option A: Running Backend & Frontend Together
+Open **two terminals** from the project root folder (`aop project`):
 
-Open two terminal windows:
+### Terminal 1 — Start the Backend (Port `8001`)
 
-**Terminal 1: Start Backend (Port 8001)**
+**macOS / Linux:**
 ```bash
 cd backend-java
 SQLITE_DB_PATH="../sqlite3.db" java -jar target/pawhub-backend-1.0.0-SNAPSHOT.jar
 ```
-*The backend will start on `http://localhost:8001`.*
 
-**Terminal 2: Start Frontend (Port 5174)**
+**Windows (PowerShell):**
+```powershell
+cd backend-java
+$env:SQLITE_DB_PATH="../sqlite3.db"
+java -jar target/pawhub-backend-1.0.0-SNAPSHOT.jar
+```
+
+Wait until you see `Started PawHubApplication` in the terminal. The backend API and Admin Portal will be running on `http://localhost:8001`.
+
+### Terminal 2 — Start the Frontend (Port `5174`)
+
 ```bash
 cd frontend
 npm run dev
 ```
-*The React application will be available at `http://localhost:5174`.*
+
+Vite will start the React app on `http://localhost:5174`.
+
+### Application URLs
+- **User Website:** `http://localhost:5174`
+- **Backend REST API:** `http://localhost:8001/api/`
+- **Admin Command Center:** `http://localhost:8001/admin/login/`
+
+### Optional Environment Variables
+Default values work out of the box for local development. For production or custom setups, you can set:
+
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `SQLITE_DB_PATH` | `../sqlite3.db` | Path to the SQLite database file |
+| `PAWHUB_JWT_SECRET` | local dev key | Secret key for signing JWT access/refresh tokens |
+| `PAWHUB_CORS_ORIGINS` | `http://localhost:5174,...` | Comma-separated allowed frontend origins |
+| `SPRING_MAIL_USERNAME` | *(empty)* | SMTP email address for password reset emails |
+| `SPRING_MAIL_PASSWORD` | *(empty)* | SMTP app password |
+| `VITE_API_URL` | `http://localhost:8001` | Backend URL used by the React frontend |
+
+### Production Frontend Build
+```bash
+cd frontend
+npm run build
+```
+
+### Troubleshooting
+- **Port `8001` or `5174` already in use (macOS/Linux):**
+  ```bash
+  lsof -ti :8001 | xargs kill -9
+  lsof -ti :5174 | xargs kill -9
+  ```
+- **Database not found:** Make sure you start the backend from inside `backend-java/` with `SQLITE_DB_PATH="../sqlite3.db"` so it points to the root `sqlite3.db` file.
 
 ---
 

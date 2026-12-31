@@ -659,9 +659,6 @@ export default function ChatPage() {
             <div className="chat-empty-state">
               <div className="chat-empty-illustration">
                 <MessageSquare size={42} strokeWidth={1.8} />
-                <div className="chat-empty-sparkle">
-                  <Sparkles size={15} />
-                </div>
               </div>
 
               <h2 className="chat-empty-title">Select a conversation</h2>
