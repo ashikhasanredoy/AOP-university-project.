@@ -331,7 +331,7 @@ export default function DoctorDashboard() {
             <div style={{ position: 'relative', flexShrink: 0 }}>
               <div style={{
                 width: 80, height: 80, borderRadius: '24px',
-                background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                background: 'linear-gradient(135deg, #d87559 0%, #c26247 100%)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 boxShadow: '0 10px 25px rgba(234, 88, 12, 0.4)',
               }}>
@@ -354,9 +354,9 @@ export default function DoctorDashboard() {
                   Welcome, Dr. {fullName}
                 </h1>
                 <span style={{
-                  background: 'rgba(99, 102, 241,0.1)', border: '1px solid rgba(99, 102, 241,0.2)',
+                  background: 'rgba(216, 117, 89,0.1)', border: '1px solid rgba(216, 117, 89,0.2)',
                   borderRadius: '8px', padding: '4px 10px',
-                  fontSize: '0.65rem', fontWeight: 800, color: '#818cf8', letterSpacing: '0.1em'
+                  fontSize: '0.65rem', fontWeight: 800, color: '#e39179', letterSpacing: '0.1em'
                 }}>
                   VETERINARY SPECIALIST
                 </span>
@@ -546,7 +546,7 @@ export default function DoctorDashboard() {
                 >
                   <div style={{
                     position: 'absolute', top: 12, right: 12,
-                    background: 'rgba(99, 102, 241, 0.1)', borderRadius: 'var(--radius-full)',
+                    background: 'rgba(216, 117, 89, 0.1)', borderRadius: 'var(--radius-full)',
                     padding: '3px 10px', fontSize: '.6rem', fontWeight: 800,
                     color: 'var(--orange-500)', letterSpacing: '.06em'
                   }}>
@@ -554,7 +554,7 @@ export default function DoctorDashboard() {
                   </div>
                   <div style={{
                     width: 44, height: 44, borderRadius: 'var(--radius-md)',
-                    background: 'rgba(99, 102, 241, 0.1)', display: 'flex', alignItems: 'center',
+                    background: 'rgba(216, 117, 89, 0.1)', display: 'flex', alignItems: 'center',
                     justifyContent: 'center', marginBottom: 14
                   }}>
                     <CreditCard size={22} color="var(--orange-500)" />
@@ -649,7 +649,7 @@ export default function DoctorDashboard() {
                 </p>
               </div>
               <div style={{ textAlign: 'right', background: 'var(--card-bg)', padding: '16px 24px', borderRadius: '16px', border: '1px solid var(--border-color)' }}>
-                <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#818cf8', lineHeight: 1 }}>
+                <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#e39179', lineHeight: 1 }}>
                   {user?.doctor_profile?.rating_stats?.average || '0.0'}
                 </div>
                 <div style={{ fontSize: '.6rem', color: 'var(--gray-500)', fontWeight: 800, textTransform: 'uppercase', marginTop: 4, letterSpacing: '.05em' }}>
@@ -723,10 +723,10 @@ export default function DoctorDashboard() {
             </div>
 
             {/* 0. Schedule Management (Date-based limits) */}
-            <div className="card" style={{ padding: 32, background: 'rgba(99, 102, 241, 0.02)', border: '1px solid var(--orange-500)', opacity: 0.9 }}>
+            <div className="card" style={{ padding: 32, background: 'rgba(216, 117, 89, 0.02)', border: '1px solid var(--orange-500)', opacity: 0.9 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div style={{ width: 40, height: 40, borderRadius: '10px', background: 'rgba(99, 102, 241,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--orange-500)' }}>
+                  <div style={{ width: 40, height: 40, borderRadius: '10px', background: 'rgba(216, 117, 89,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--orange-500)' }}>
                     <Activity size={20} />
                   </div>
                   <div>
@@ -796,7 +796,7 @@ export default function DoctorDashboard() {
             {/* 1. Pending Requests */}
             <section>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-                <div style={{ width: 40, height: 40, borderRadius: '10px', background: 'rgba(99, 102, 241,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--orange-500)' }}>
+                <div style={{ width: 40, height: 40, borderRadius: '10px', background: 'rgba(216, 117, 89,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--orange-500)' }}>
                   <Zap size={20} />
                 </div>
                 <div>
@@ -1050,7 +1050,7 @@ export default function DoctorDashboard() {
                           borderRadius: '10px',
                           fontSize: '0.85rem',
                           fontWeight: 600,
-                          background: availability.days.includes(idx) ? 'rgba(99, 102, 241,0.1)' : 'var(--gray-800)',
+                          background: availability.days.includes(idx) ? 'rgba(216, 117, 89,0.1)' : 'var(--gray-800)',
                           color: availability.days.includes(idx) ? 'var(--orange-400)' : 'var(--gray-400)',
                           border: '1px solid',
                           borderColor: availability.days.includes(idx) ? 'var(--orange-500)' : 'var(--border-color)',
@@ -1124,7 +1124,7 @@ function ReviewsList({ targetUserId }) {
             </div>
             <div style={{ display: 'flex', gap: 2 }}>
               {[...Array(5)].map((_, i) => (
-                <Star key={i} size={14} fill={i < r.rating ? "#818cf8" : "none"} stroke={i < r.rating ? "#818cf8" : "var(--gray-600)"} />
+                <Star key={i} size={14} fill={i < r.rating ? "#e39179" : "none"} stroke={i < r.rating ? "#e39179" : "var(--gray-600)"} />
               ))}
             </div>
           </div>

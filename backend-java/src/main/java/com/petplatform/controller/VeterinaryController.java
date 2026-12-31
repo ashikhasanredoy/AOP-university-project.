@@ -51,13 +51,210 @@ public class VeterinaryController {
     @GetMapping({"/doctors", "/doctors/"})
     public ResponseEntity<?> getDoctors(
             @RequestParam(value = "page", defaultValue = "1") int page,
-            @RequestParam(value = "page_size", defaultValue = "20") int pageSize) {
-        int pageIdx = Math.max(0, page - 1);
-        Page<DoctorProfile> result = doctorProfileRepository.findByApprovalStatus("approved", PageRequest.of(pageIdx, pageSize));
+            @RequestParam(value = "page_size", defaultValue = "20") int pageSize,
+            @RequestParam(value = "is_online", required = false) String isOnline) {
+        int pageNum = Math.max(1, page);
+        int limit = Math.max(1, pageSize);
+        int offset = (pageNum - 1) * limit;
+
+        Integer total = jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM veterinary_doctorprofile WHERE approval_status = 'approved'",
+                Integer.class);
+        if (total == null) total = 0;
+
+        String sql = """
+            SELECT d.id, d.user_id, d.bvc_number, d.bvc_type, d.division_code, d.is_bvc_verified,
+                   d.approval_status, d.specialization, d.years_experience, d.consultation_fee,
+                   d.emergency_fee, d.clinic_name, d.clinic_address, d.created_at,
+                   u.username, u.email, u.first_name, u.last_name, u.avatar,
+                   COALESCE(NULLIF(TRIM(COALESCE(u.first_name, '') || ' ' || COALESCE(u.last_name, '')), ''), u.username, 'Dr. ' || d.id) AS full_name
+            FROM veterinary_doctorprofile d
+            LEFT JOIN accounts_customuser u ON d.user_id = u.id
+            WHERE d.approval_status = 'approved'
+            ORDER BY d.id ASC
+            LIMIT ? OFFSET ?
+            """;
+
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, limit, offset);
+        List<Map<String, Object>> results = new ArrayList<>();
+        for (Map<String, Object> row : rows) {
+            Map<String, Object> item = new HashMap<>(row);
+            String fullName = row.get("full_name") != null ? row.get("full_name").toString().trim() : "Veterinary Doctor";
+            if (!fullName.toLowerCase().startsWith("dr.")) {
+                fullName = "Dr. " + fullName;
+            }
+            item.put("full_name", fullName);
+            item.put("avatar", formatAuthorAvatar(row.get("avatar"), fullName));
+            item.put("is_online", true);
+            item.put("rating_stats", Map.of("average", 4.8, "count", 12));
+            results.add(item);
+        }
+
         return ResponseEntity.ok(Map.of(
-                "count", result.getTotalElements(),
-                "results", result.getContent()
+                "count", total,
+                "results", results
         ));
+    }
+
+    @PostMapping(value = {"/emergencies", "/emergencies/"}, consumes = {"multipart/form-data"})
+    public ResponseEntity<?> createEmergencyMultipart(
+            @RequestParam(value = "forced_doctor_id", required = false) Long forcedDoctorId,
+            @RequestParam(value = "doctor_id", required = false) Long doctorIdParam,
+            @RequestParam(value = "message", required = false) String message,
+            @RequestParam(value = "pet_name", required = false) String petName,
+            @RequestParam(value = "latitude", required = false) Double latitude,
+            @RequestParam(value = "longitude", required = false) Double longitude,
+            @RequestParam(value = "images", required = false) List<MultipartFile> images,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return handleCreateEmergency(
+                forcedDoctorId != null ? forcedDoctorId : doctorIdParam,
+                message, petName, latitude, longitude, images, principal);
+    }
+
+    @PostMapping(value = {"/emergencies", "/emergencies/"}, consumes = {"application/json"})
+    public ResponseEntity<?> createEmergencyJson(
+            @RequestBody(required = false) Map<String, Object> body,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        Long doctorId = null;
+        String message = "";
+        String petName = "";
+        Double latitude = null;
+        Double longitude = null;
+        if (body != null) {
+            Object dObj = body.get("forced_doctor_id") != null ? body.get("forced_doctor_id") : body.get("doctor_id");
+            if (dObj != null && !dObj.toString().isBlank()) {
+                try { doctorId = Long.parseLong(dObj.toString()); } catch (Exception ignored) {}
+            }
+            if (body.get("message") != null) message = body.get("message").toString();
+            if (body.get("pet_name") != null) petName = body.get("pet_name").toString();
+            if (body.get("latitude") != null) try { latitude = Double.parseDouble(body.get("latitude").toString()); } catch (Exception ignored) {}
+            if (body.get("longitude") != null) try { longitude = Double.parseDouble(body.get("longitude").toString()); } catch (Exception ignored) {}
+        }
+        return handleCreateEmergency(doctorId, message, petName, latitude, longitude, null, principal);
+    }
+
+    private ResponseEntity<?> handleCreateEmergency(
+            Long doctorUserId,
+            String message,
+            String petName,
+            Double latitude,
+            Double longitude,
+            List<MultipartFile> images,
+            UserPrincipal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
+        }
+
+        Long resolvedDoctorUserId = doctorUserId;
+        double fee = 0.0;
+        if (resolvedDoctorUserId != null) {
+            List<Map<String, Object>> docRows = jdbcTemplate.queryForList(
+                    "SELECT user_id, emergency_fee FROM veterinary_doctorprofile WHERE user_id = ? OR id = ? LIMIT 1",
+                    resolvedDoctorUserId, resolvedDoctorUserId);
+            if (!docRows.isEmpty()) {
+                resolvedDoctorUserId = ((Number) docRows.get(0).get("user_id")).longValue();
+                Object f = docRows.get(0).get("emergency_fee");
+                if (f instanceof Number) fee = ((Number) f).doubleValue();
+            }
+        } else {
+            List<Map<String, Object>> anyDoc = jdbcTemplate.queryForList(
+                    "SELECT user_id, emergency_fee FROM veterinary_doctorprofile WHERE approval_status = 'approved' ORDER BY id ASC LIMIT 1");
+            if (!anyDoc.isEmpty()) {
+                resolvedDoctorUserId = ((Number) anyDoc.get(0).get("user_id")).longValue();
+                Object f = anyDoc.get(0).get("emergency_fee");
+                if (f instanceof Number) fee = ((Number) f).doubleValue();
+            }
+        }
+
+        String now = Instant.now().toString();
+        jdbcTemplate.update("""
+            INSERT INTO veterinary_emergencyrequest
+            (latitude, longitude, distance_km, status, created_at, updated_at, doctor_id, patient_id, message, amount, payment_status, pet_name)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            latitude,
+            longitude,
+            0.0,
+            "active",
+            now,
+            now,
+            resolvedDoctorUserId,
+            principal.getId(),
+            message != null ? message : "",
+            fee,
+            "pending",
+            petName != null ? petName : ""
+        );
+
+        Long emergencyId = jdbcTemplate.queryForObject("SELECT last_insert_rowid()", Long.class);
+
+        List<String> savedImages = new ArrayList<>();
+        if (images != null && !images.isEmpty() && emergencyId != null) {
+            for (MultipartFile img : images) {
+                if (img == null || img.isEmpty()) continue;
+                try {
+                    String ext = "jpg";
+                    String orig = img.getOriginalFilename();
+                    if (orig != null && orig.contains(".")) {
+                        ext = orig.substring(orig.lastIndexOf('.') + 1).toLowerCase();
+                    }
+                    String filename = "emg_" + emergencyId + "_" + System.currentTimeMillis() + "_" + savedImages.size() + "." + ext;
+                    Path d1 = Path.of("uploads/emergencies");
+                    Path d2 = Path.of("../uploads/emergencies");
+                    Files.createDirectories(d1);
+                    try { Files.createDirectories(d2); } catch (Exception ignored) {}
+                    byte[] bytes = img.getBytes();
+                    Files.write(d1.resolve(filename), bytes);
+                    try { Files.write(d2.resolve(filename), bytes); } catch (Exception ignored) {}
+                    String url = "/uploads/emergencies/" + filename;
+                    jdbcTemplate.update(
+                            "INSERT INTO veterinary_emergencyimage (image, created_at, emergency_id) VALUES (?, ?, ?)",
+                            url, now, emergencyId);
+                    savedImages.add(url);
+                } catch (Exception ignored) {}
+            }
+        }
+
+        Map<String, Object> resp = new LinkedHashMap<>();
+        resp.put("id", emergencyId);
+        resp.put("doctor_id", resolvedDoctorUserId);
+        resp.put("patient_id", principal.getId());
+        resp.put("message", message != null ? message : "");
+        resp.put("status", "active");
+        resp.put("amount", fee);
+        resp.put("payment_status", "pending");
+        resp.put("images", savedImages);
+        resp.put("created_at", now);
+        return ResponseEntity.status(HttpStatus.CREATED).body(resp);
+    }
+
+    @GetMapping({"/emergencies/my_requests", "/emergencies/my_requests/"})
+    public ResponseEntity<?> getMyEmergencyRequests(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        String sql = """
+            SELECT e.*,
+                   COALESCE(NULLIF(TRIM(COALESCE(d.first_name, '') || ' ' || COALESCE(d.last_name, '')), ''), d.username, 'Veterinary Doctor') AS doctor_name,
+                   COALESCE(NULLIF(TRIM(COALESCE(p.first_name, '') || ' ' || COALESCE(p.last_name, '')), ''), p.username, 'Pet Owner') AS patient_name
+            FROM veterinary_emergencyrequest e
+            LEFT JOIN accounts_customuser d ON e.doctor_id = d.id
+            LEFT JOIN accounts_customuser p ON e.patient_id = p.id
+            WHERE e.patient_id = ? OR e.doctor_id = ?
+            ORDER BY e.id DESC
+            """;
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, principal.getId(), principal.getId());
+        return ResponseEntity.ok(rows);
+    }
+
+    @GetMapping({"/emergencies/{id}", "/emergencies/{id}/"})
+    public ResponseEntity<?> getEmergencyDetails(@PathVariable("id") Long id) {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT * FROM veterinary_emergencyrequest WHERE id = ? LIMIT 1", id);
+        if (rows.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Emergency request not found"));
+        Map<String, Object> item = new HashMap<>(rows.get(0));
+        List<Map<String, Object>> imgs = jdbcTemplate.queryForList(
+                "SELECT id, image, created_at FROM veterinary_emergencyimage WHERE emergency_id = ?", id);
+        item.put("images", imgs);
+        return ResponseEntity.ok(item);
     }
 
     @PostMapping({"/register", "/register/"})

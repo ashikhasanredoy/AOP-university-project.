@@ -92,7 +92,7 @@ export default function ReviewModal({
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{ 
               width: 48, height: 48, borderRadius: '14px', 
-              background: 'rgba(99, 102, 241, 0.1)', 
+              background: 'rgba(216, 117, 89, 0.1)', 
               display: 'flex', alignItems: 'center', justifyContent: 'center', 
               color: 'var(--orange-400)' 
             }}>

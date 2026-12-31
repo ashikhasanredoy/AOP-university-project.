@@ -16,7 +16,7 @@ const useChatStore = create((set, get) => ({
       set({ conversations: data.results || data })
       const total = (data.results || data).reduce((acc, c) => acc + c.unread_count, 0)
       set({ unreadTotal: total })
-    } catch {
+    } catch (err) {
       console.error('Fetch conversations error', err)
     }
   },
@@ -33,7 +33,7 @@ const useChatStore = create((set, get) => ({
       })
       get().setActiveConversation(data)
       return data
-    } catch {
+    } catch (err) {
       console.error('startConversationWithUser error', err)
       throw err
     }
@@ -62,9 +62,29 @@ const useChatStore = create((set, get) => ({
     }
   },
 
-  sendMessage: (content) => {
-    if (wsInstance && wsInstance.readyState === WebSocket.OPEN) {
-      wsInstance.send(JSON.stringify({ message: content }))
+  sendMessage: async (content) => {
+    const activeConv = get().activeConversation
+    if (!activeConv || !content || !content.trim()) return
+    try {
+      const { data: savedMsg } = await api.post('/api/chat/messages/', {
+        conversation_id: activeConv.id,
+        content: content.trim()
+      })
+      set(state => {
+        const exists = state.messages.some(m => m.id === savedMsg.id)
+        const nextMessages = exists ? state.messages : [...state.messages, savedMsg]
+        const nextConvs = state.conversations.map(c =>
+          c.id === activeConv.id
+            ? { ...c, last_message: savedMsg, updated_at: savedMsg.created_at }
+            : c
+        )
+        return { messages: nextMessages, conversations: nextConvs }
+      })
+      if (wsInstance && wsInstance.readyState === WebSocket.OPEN) {
+        wsInstance.send(JSON.stringify({ type: 'CHAT_MESSAGE', data: savedMsg }))
+      }
+    } catch (err) {
+      console.error('Send message error', err)
     }
   },
 
@@ -74,11 +94,17 @@ const useChatStore = create((set, get) => ({
     formData.append('conversation_id', convId)
     
     try {
-      await api.post('/api/chat/messages/upload_image/', formData, {
+      const { data: savedMsg } = await api.post('/api/chat/messages/upload_image/', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       })
-      // The WebSocket will handle the message update for us
-    } catch {
+      set(state => {
+        const exists = state.messages.some(m => m.id === savedMsg.id)
+        return exists ? state : { messages: [...state.messages, savedMsg] }
+      })
+      if (wsInstance && wsInstance.readyState === WebSocket.OPEN) {
+        wsInstance.send(JSON.stringify({ type: 'CHAT_MESSAGE', data: savedMsg }))
+      }
+    } catch (err) {
       console.error('Image upload error', err)
     }
   },
@@ -88,8 +114,8 @@ const useChatStore = create((set, get) => ({
     
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
     const host = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
-      ? '127.0.0.1:8000' 
-      : (window.location.port === '5174' ? `${window.location.hostname}:8000` : window.location.host)
+      ? '127.0.0.1:8001' 
+      : (window.location.port === '5174' ? `${window.location.hostname}:8001` : window.location.host)
     
     const token = sessionStorage.getItem('access_token')
     const wsUrl = `${protocol}//${host}/ws/chat/${convId}/?token=${token}`
@@ -100,16 +126,19 @@ const useChatStore = create((set, get) => ({
     wsInstance.onerror = (err) => console.error('[ChatWS] Error ❌', err)
     
     wsInstance.onmessage = (event) => {
-      const data = JSON.parse(event.data)
-      if (data.type === 'CHAT_MESSAGE') {
-        set(state => ({
-          messages: [...state.messages, data.data]
-        }))
-        // Automatically mark as read if this is the active chat
-        if (get().activeConversation?.id === convId) {
-           api.post('/api/chat/messages/mark_as_read/', { conversation_id: convId })
+      try {
+        const data = JSON.parse(event.data)
+        if (data.type === 'CHAT_MESSAGE' && data.data) {
+          set(state => {
+            if (state.messages.some(m => m.id === data.data.id)) return state
+            return { messages: [...state.messages, data.data] }
+          })
+          // Automatically mark as read if this is the active chat
+          if (get().activeConversation?.id === convId) {
+             api.post('/api/chat/messages/mark_as_read/', { conversation_id: convId })
+          }
         }
-      }
+      } catch { /* ignore non-json frames */ }
     }
 
     wsInstance.onclose = () => {

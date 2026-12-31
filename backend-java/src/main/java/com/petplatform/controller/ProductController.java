@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -26,6 +27,9 @@ public class ProductController {
 
     @Autowired
     private ProductRepository productRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @GetMapping({"", "/"})
     public ResponseEntity<?> getProducts(
@@ -155,5 +159,77 @@ public class ProductController {
             return ResponseEntity.ok(Map.of("message", "Product deleted"));
         }
         return ResponseEntity.notFound().build();
+    }
+
+    @PostMapping({"/checkout", "/checkout/"})
+    @SuppressWarnings("unchecked")
+    public ResponseEntity<?> checkoutOrder(@RequestBody Map<String, Object> body, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
+        }
+
+        List<Map<String, Object>> items = (List<Map<String, Object>>) body.get("items");
+        if (items == null || items.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Cart is empty"));
+        }
+
+        double totalAmount = 0.0;
+        List<Map<String, Object>> resolvedItems = new ArrayList<>();
+        for (Map<String, Object> it : items) {
+            long pid = ((Number) it.get("product_id")).longValue();
+            int qty = it.get("quantity") != null ? ((Number) it.get("quantity")).intValue() : 1;
+            List<Map<String, Object>> pRows = jdbcTemplate.queryForList("SELECT id, price, discount_percent, stock FROM products_product WHERE id = ?", pid);
+            if (!pRows.isEmpty()) {
+                Map<String, Object> p = pRows.get(0);
+                double price = p.get("price") != null ? ((Number) p.get("price")).doubleValue() : 0.0;
+                int disc = p.get("discount_percent") != null ? ((Number) p.get("discount_percent")).intValue() : 0;
+                double unitPrice = disc > 0 ? Math.round(price * (1.0 - disc / 100.0)) : price;
+                totalAmount += unitPrice * qty;
+                resolvedItems.add(Map.of("product_id", pid, "quantity", qty, "unit_price", unitPrice));
+                jdbcTemplate.update("UPDATE products_product SET stock = MAX(0, stock - ?) WHERE id = ?", qty, pid);
+            }
+        }
+
+        String homeAddress = body.get("home_address") != null ? body.get("home_address").toString() : "";
+        String roadNumber = body.get("road_number") != null ? body.get("road_number").toString() : "";
+        String contactPhone = body.get("contact_phone") != null ? body.get("contact_phone").toString() : "";
+        String shippingEmail = body.get("shipping_email") != null ? body.get("shipping_email").toString() : "";
+        String couponCode = body.get("coupon_code") != null ? body.get("coupon_code").toString() : "";
+        String customId = "ORD-" + (100000 + (System.currentTimeMillis() % 900000));
+        String now = Instant.now().toString();
+
+        jdbcTemplate.update(
+                "INSERT INTO products_order (total_amount, status, payment_status, home_address, contact_phone, created_at, updated_at, user_id, road_number, shipping_email, custom_id, coupon_code, discount_amount) " +
+                "VALUES (?, 'pending', 'unpaid', ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)",
+                totalAmount, homeAddress, contactPhone, now, now, principal.getId(), roadNumber, shippingEmail, customId, couponCode);
+
+        Long orderId = jdbcTemplate.queryForObject("SELECT id FROM products_order WHERE user_id = ? ORDER BY id DESC LIMIT 1", Long.class, principal.getId());
+        if (orderId != null) {
+            for (Map<String, Object> ri : resolvedItems) {
+                jdbcTemplate.update(
+                        "INSERT INTO products_orderitem (quantity, price_at_purchase, order_id, product_id) VALUES (?, ?, ?, ?)",
+                        ri.get("quantity"), ri.get("unit_price"), orderId, ri.get("product_id"));
+            }
+        }
+
+        Map<String, Object> res = new HashMap<>();
+        res.put("id", orderId);
+        res.put("custom_id", customId);
+        res.put("total_amount", totalAmount);
+        res.put("status", "pending");
+        res.put("payment_status", "unpaid");
+        res.put("home_address", homeAddress);
+        res.put("contact_phone", contactPhone);
+        return ResponseEntity.status(HttpStatus.CREATED).body(res);
+    }
+
+    @GetMapping({"/orders/my", "/orders/my/"})
+    public ResponseEntity<?> getMyOrders(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
+        }
+        List<Map<String, Object>> orders = jdbcTemplate.queryForList(
+                "SELECT * FROM products_order WHERE user_id = ? ORDER BY id DESC", principal.getId());
+        return ResponseEntity.ok(orders);
     }
 }

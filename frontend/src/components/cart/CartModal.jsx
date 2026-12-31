@@ -65,7 +65,7 @@ export default function CartModal() {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{ 
-              background: 'rgba(99, 102, 241,0.1)', 
+              background: 'rgba(216, 117, 89,0.1)', 
               padding: '10px', 
               borderRadius: '12px',
               color: 'var(--orange-500)'

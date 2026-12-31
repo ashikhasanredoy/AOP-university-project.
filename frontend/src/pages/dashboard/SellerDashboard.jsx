@@ -355,7 +355,7 @@ export default function SellerDashboard() {
                     type="button"
                     onClick={handleDirectGpsShare}
                     className="btn btn-primary btn-sm"
-                    style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, boxShadow: '0 2px 10px rgba(99, 102, 241,0.35)' }}
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, boxShadow: '0 2px 10px rgba(216, 117, 89,0.35)' }}
                   >
                     <Compass size={15} /> 📡 Direct GPS Share
                   </button>
@@ -512,7 +512,7 @@ export default function SellerDashboard() {
                     />
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(99, 102, 241,0.08)', padding: '12px 14px', borderRadius: 12, border: '1px solid rgba(99, 102, 241,0.18)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(216, 117, 89,0.08)', padding: '12px 14px', borderRadius: 12, border: '1px solid rgba(216, 117, 89,0.18)' }}>
                     <MapPin size={18} color="var(--orange-400)" style={{ flexShrink: 0 }} />
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <p style={{ margin: 0, fontSize: '.85rem', fontWeight: 700, color: 'var(--gray-200)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>

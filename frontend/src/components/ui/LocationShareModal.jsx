@@ -247,7 +247,7 @@ export default function LocationShareModal({
           color: 'var(--gray-100)',
           borderRadius: 24,
           border: '1.5px solid var(--border-color, rgba(128,128,128,0.2))',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 30px rgba(99, 102, 241, 0.12)',
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 30px rgba(216, 117, 89, 0.12)',
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
@@ -262,7 +262,7 @@ export default function LocationShareModal({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: 'rgba(99, 102, 241, 0.05)',
+            background: 'rgba(216, 117, 89, 0.05)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
@@ -271,11 +271,11 @@ export default function LocationShareModal({
                 width: 42,
                 height: 42,
                 borderRadius: 12,
-                background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                background: 'linear-gradient(135deg, #d87559 0%, #c26247 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 4px 12px rgba(99, 102, 241, 0.35)',
+                boxShadow: '0 4px 12px rgba(216, 117, 89, 0.35)',
                 color: '#ffffff',
                 flexShrink: 0
               }}
@@ -307,9 +307,9 @@ export default function LocationShareModal({
                       fontWeight: 800,
                       padding: '2px 8px',
                       borderRadius: 20,
-                      background: 'rgba(99, 102, 241, 0.14)',
+                      background: 'rgba(216, 117, 89, 0.14)',
                       color: 'var(--orange-500)',
-                      border: '1px solid rgba(99, 102, 241, 0.3)',
+                      border: '1px solid rgba(216, 117, 89, 0.3)',
                       textTransform: 'uppercase',
                       letterSpacing: '0.04em',
                       whiteSpace: 'nowrap'
@@ -420,8 +420,8 @@ export default function LocationShareModal({
                 style={{
                   padding: '12px 14px',
                   borderRadius: 14,
-                  background: 'rgba(99, 102, 241, 0.08)',
-                  border: '1.5px solid rgba(99, 102, 241, 0.3)',
+                  background: 'rgba(216, 117, 89, 0.08)',
+                  border: '1.5px solid rgba(216, 117, 89, 0.3)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -434,12 +434,12 @@ export default function LocationShareModal({
                     width: 36,
                     height: 36,
                     borderRadius: 10,
-                    background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                    background: 'linear-gradient(135deg, #d87559 0%, #c26247 100%)',
                     color: '#fff',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    boxShadow: '0 4px 10px rgba(99, 102, 241, 0.35)',
+                    boxShadow: '0 4px 10px rgba(216, 117, 89, 0.35)',
                     flexShrink: 0
                   }}>
                     <Locate size={18} className={detectingGps ? 'animate-spin' : ''} />
@@ -459,7 +459,7 @@ export default function LocationShareModal({
                   onClick={handleDirectGpsShare}
                   disabled={detectingGps}
                   style={{
-                    background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                    background: 'linear-gradient(135deg, #d87559 0%, #c26247 100%)',
                     color: '#ffffff',
                     border: 'none',
                     borderRadius: 10,
@@ -470,7 +470,7 @@ export default function LocationShareModal({
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 6,
-                    boxShadow: '0 4px 12px rgba(99, 102, 241, 0.35)',
+                    boxShadow: '0 4px 12px rgba(216, 117, 89, 0.35)',
                     flexShrink: 0,
                     transition: 'all 0.2s ease'
                   }}
@@ -524,7 +524,7 @@ export default function LocationShareModal({
                     gap: 4,
                   }}
                 >
-                  <Globe size={11} color="#6366f1" />
+                  <Globe size={11} color="#d87559" />
                   <span>Google Maps Live View</span>
                 </div>
               </div>
@@ -543,9 +543,9 @@ export default function LocationShareModal({
                     gap: 7,
                     padding: '10px 12px',
                     borderRadius: 12,
-                    background: 'rgba(99, 102, 241, 0.12)',
+                    background: 'rgba(216, 117, 89, 0.12)',
                     color: 'var(--orange-500)',
-                    border: '1.5px solid rgba(99, 102, 241, 0.35)',
+                    border: '1.5px solid rgba(216, 117, 89, 0.35)',
                     fontWeight: 700,
                     fontSize: '0.84rem',
                     textDecoration: 'none',
@@ -774,7 +774,7 @@ export default function LocationShareModal({
                     flex: 1,
                     padding: '10px 16px',
                     borderRadius: 12,
-                    background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                    background: 'linear-gradient(135deg, #d87559 0%, #c26247 100%)',
                     color: '#ffffff',
                     border: 'none',
                     fontWeight: 800,
@@ -784,7 +784,7 @@ export default function LocationShareModal({
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: 6,
-                    boxShadow: '0 4px 14px rgba(99, 102, 241, 0.4)',
+                    boxShadow: '0 4px 14px rgba(216, 117, 89, 0.4)',
                   }}
                 >
                   {isSaving ? <span className="spinner spinner-sm" /> : <><CheckCircle size={15} /> Save Location</>}

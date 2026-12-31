@@ -15,7 +15,7 @@ export default function ReportsHealth() {
         const res = await fetchHealthReport()
         setData(res.data)
       } catch {
-        toast.error('Failed to load health report')
+        toast.error('Failed to load health report', { id: 'report-health-error' })
       } finally {
         setLoading(false)
       }

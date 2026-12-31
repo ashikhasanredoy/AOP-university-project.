@@ -45,8 +45,21 @@ public class AdoptionController {
     }
 
     @PostMapping({"", "/"})
-    public ResponseEntity<?> createAdoption(@RequestBody AdoptionRequest req, @AuthenticationPrincipal UserPrincipal principal) {
+    public ResponseEntity<?> createAdoption(@RequestBody Map<String, Object> body, @AuthenticationPrincipal UserPrincipal principal) {
+        AdoptionRequest req = new AdoptionRequest();
         if (principal != null) req.setRequesterId(principal.getId());
+        Object petObj = body.get("pet_id") != null ? body.get("pet_id") : body.get("pet");
+        if (petObj != null && !petObj.toString().isBlank()) {
+            req.setPetId(Long.parseLong(petObj.toString()));
+        }
+        req.setMessage(body.get("message") != null ? body.get("message").toString() : "");
+        req.setOwnerResponse(body.get("owner_response") != null ? body.get("owner_response").toString() : "");
+        req.setHomeDescription(body.get("home_description") != null ? body.get("home_description").toString() : "");
+        req.setExperienceLevel(body.get("experience_level") != null ? body.get("experience_level").toString() : "none");
+        Object hop = body.get("has_other_pets");
+        req.setHasOtherPets(hop instanceof Boolean ? (Boolean) hop : (hop != null && ("true".equalsIgnoreCase(hop.toString()) || "1".equals(hop.toString()))));
+        Object hc = body.get("has_children");
+        req.setHasChildren(hc instanceof Boolean ? (Boolean) hc : (hc != null && ("true".equalsIgnoreCase(hc.toString()) || "1".equals(hc.toString()))));
         req.setStatus("pending");
         req.setCreatedAt(Instant.now().toString());
         req.setUpdatedAt(Instant.now().toString());

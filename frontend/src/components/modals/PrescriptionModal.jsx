@@ -143,7 +143,7 @@ export default function PrescriptionModal({ isOpen, onClose, prescriptionData = 
 
   const handleGeneratePDF = async () => {
     const doc = new jsPDF()
-    const brandOrange = [249, 115, 22] // #6366f1
+    const brandOrange = [249, 115, 22] // #d87559
     
     // 1. Top Bar / Logo Area
     doc.setFillColor(brandOrange[0], brandOrange[1], brandOrange[2])
@@ -275,11 +275,11 @@ export default function PrescriptionModal({ isOpen, onClose, prescriptionData = 
         <div style={{ 
           padding: '28px 32px', borderBottom: '1px solid var(--border-color)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          background: 'rgba(99, 102, 241, 0.05)'
+          background: 'rgba(216, 117, 89, 0.05)'
         }}>
           <div>
             <h2 style={{ fontSize: '1.5rem', fontWeight: 900, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--gray-50)', letterSpacing: '-0.02em' }}>
-              {isDoctor ? <Stethoscope size={26} color="#6366f1" /> : <FileText size={26} color="#6366f1" />} 
+              {isDoctor ? <Stethoscope size={26} color="#d87559" /> : <FileText size={26} color="#d87559" />} 
               {prescriptionData ? (isDoctor ? 'Manage Prescription' : 'Medical Record') : 'Issue New Medical Prescription'}
             </h2>
             <p style={{ fontSize: '.85rem', color: 'var(--gray-400)', marginTop: 4 }}>
@@ -300,7 +300,7 @@ export default function PrescriptionModal({ isOpen, onClose, prescriptionData = 
               {/* Owner Search/Selection */}
               <section>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--gray-200)', marginBottom: 12 }}>
-                  <User size={18} color="#6366f1" /> <span style={{ fontWeight: 800, fontSize: '.9rem', textTransform: 'uppercase' }}>1. Select Pet Owner</span>
+                  <User size={18} color="#d87559" /> <span style={{ fontWeight: 800, fontSize: '.9rem', textTransform: 'uppercase' }}>1. Select Pet Owner</span>
                 </div>
                 
                 {/* Search Bar / Selection */}
@@ -406,7 +406,7 @@ export default function PrescriptionModal({ isOpen, onClose, prescriptionData = 
               {/* Pet Info */}
               <section>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--gray-200)', marginBottom: 12 }}>
-                  <Activity size={18} color="#6366f1" /> <span style={{ fontWeight: 800, fontSize: '.9rem', textTransform: 'uppercase' }}>2. Patient Detail & Diagnosis</span>
+                  <Activity size={18} color="#d87559" /> <span style={{ fontWeight: 800, fontSize: '.9rem', textTransform: 'uppercase' }}>2. Patient Detail & Diagnosis</span>
                 </div>
                 <div className="grid-2" style={{ gap: 16 }}>
                     <div className="form-group">
@@ -454,7 +454,7 @@ export default function PrescriptionModal({ isOpen, onClose, prescriptionData = 
               {isDoctor && (
                 <section>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--gray-200)', marginBottom: 12 }}>
-                    <FileImage size={18} color="#6366f1" /> <span style={{ fontWeight: 800, fontSize: '.9rem', textTransform: 'uppercase' }}>3. Pet Reports (Optional)</span>
+                    <FileImage size={18} color="#d87559" /> <span style={{ fontWeight: 800, fontSize: '.9rem', textTransform: 'uppercase' }}>3. Pet Reports (Optional)</span>
                   </div>
                   <div style={{ position: 'relative' }}>
                       <input 
@@ -474,10 +474,10 @@ export default function PrescriptionModal({ isOpen, onClose, prescriptionData = 
                 <section>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--gray-200)' }}>
-                            <PlusCircle size={18} color="#6366f1" /> <span style={{ fontWeight: 800, fontSize: '.9rem', textTransform: 'uppercase' }}>4. Medicines & Dosage</span>
+                            <PlusCircle size={18} color="#d87559" /> <span style={{ fontWeight: 800, fontSize: '.9rem', textTransform: 'uppercase' }}>4. Medicines & Dosage</span>
                         </div>
                         {isDoctor && (
-                          <button onClick={addMedicine} style={{ background: 'none', border: 'none', color: '#6366f1', fontWeight: 800, fontSize: '.75rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+                          <button onClick={addMedicine} style={{ background: 'none', border: 'none', color: '#d87559', fontWeight: 800, fontSize: '.75rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
                               <Plus size={14} /> ADD ITEM
                           </button>
                         )}
@@ -525,7 +525,7 @@ export default function PrescriptionModal({ isOpen, onClose, prescriptionData = 
                 {/* Additional Advice */}
                 <section>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--gray-200)', marginBottom: 12 }}>
-                        <ClipboardList size={18} color="#6366f1" /> <span style={{ fontWeight: 800, fontSize: '.9rem', textTransform: 'uppercase' }}>5. Additional Advice</span>
+                        <ClipboardList size={18} color="#d87559" /> <span style={{ fontWeight: 800, fontSize: '.9rem', textTransform: 'uppercase' }}>5. Additional Advice</span>
                     </div>
                     <textarea 
                         className="form-input" rows={5} placeholder="Feeding instructions, follow-up schedule, signs to watch for..."
@@ -553,7 +553,7 @@ export default function PrescriptionModal({ isOpen, onClose, prescriptionData = 
                   onClick={handleSave}
                   disabled={saving}
                   className="btn btn-primary" 
-                  style={{ background: '#6366f1', borderColor: '#6366f1', gap: 10, padding: '12px 32px', borderRadius: '14px', minWidth: 200 }}
+                  style={{ background: '#d87559', borderColor: '#d87559', gap: 10, padding: '12px 32px', borderRadius: '14px', minWidth: 200 }}
                 >
                   {saving ? <div className="spinner-sm" /> : <><Save size={18} /> {prescriptionData ? 'Update' : 'Issue'} & Send</>}
                 </button>
@@ -562,7 +562,7 @@ export default function PrescriptionModal({ isOpen, onClose, prescriptionData = 
             <button 
               onClick={handleGeneratePDF}
               className="btn btn-primary"
-              style={{ borderRadius: '14px', gap: 10, background: user?.role === 'doctor' ? 'var(--gray-800)' : '#6366f1', borderColor: user?.role === 'doctor' ? 'var(--border-color)' : '#6366f1' }}
+              style={{ borderRadius: '14px', gap: 10, background: user?.role === 'doctor' ? 'var(--gray-800)' : '#d87559', borderColor: user?.role === 'doctor' ? 'var(--border-color)' : '#d87559' }}
             >
               <Download size={18} /> {user?.role === 'doctor' ? 'Preview PDF' : 'Download Prescription PDF'}
             </button>

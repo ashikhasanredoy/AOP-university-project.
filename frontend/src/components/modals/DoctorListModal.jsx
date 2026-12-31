@@ -45,16 +45,9 @@ export default function DoctorListModal({ isOpen, onClose }) {
     setSubmitting(true)
     try {
       const formData = new FormData()
-      formData.append('forced_doctor_id', selectedDoctor.user_id)
+      const doctorUserId = selectedDoctor.user_id || selectedDoctor.userId || selectedDoctor.id
+      formData.append('forced_doctor_id', doctorUserId)
       formData.append('message', message)
-      
-      // Location (optional, try to get if possible)
-      if ("geolocation" in navigator) {
-        navigator.geolocation.getCurrentPosition((position) => {
-          formData.append('latitude', position.coords.latitude)
-          formData.append('longitude', position.coords.longitude)
-        })
-      }
 
       images.forEach((file) => {
         formData.append('images', file)
@@ -65,10 +58,10 @@ export default function DoctorListModal({ isOpen, onClose }) {
       })
 
       // Find or create conversation with the doctor
-      const chatRes = await api.get(`/api/chat/conversations/find_or_create/?user_id=${selectedDoctor.user_id}`)
+      const chatRes = await api.get(`/api/chat/conversations/find_or_create/?user_id=${doctorUserId}`)
       useChatStore.getState().setActiveConversation(chatRes.data)
 
-      toast.success(`Emergency alert sent to ${selectedDoctor.full_name}!`, { icon: '🚨' })
+      toast.success(`Emergency alert sent to ${selectedDoctor.full_name || 'Doctor'}!`)
       onClose()
       navigate('/chat')
     } catch (err) {
@@ -103,7 +96,7 @@ export default function DoctorListModal({ isOpen, onClose }) {
               <ShieldCheck size={22} className="text-danger" /> Emergency Doctor Portal
             </h2>
             <p style={{ fontSize: '.85rem', color: 'var(--gray-200)', marginTop: 2, fontWeight: 500 }}>
-              {selectedDoctor ? `Contacting ${selectedDoctor.full_name}` : 'Only showing currently online, verified professionals.'}
+              {selectedDoctor ? `Contacting ${selectedDoctor.full_name || selectedDoctor.username || 'Doctor'}` : 'Only showing currently online, verified professionals.'}
             </p>
           </div>
           <button onClick={onClose} className="modal-close" style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '50%' }}>
@@ -155,7 +148,7 @@ export default function DoctorListModal({ isOpen, onClose }) {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--gray-500)', fontSize: '.8rem' }}>
                           <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><MapPin size={12} /> {doctor.clinic_name}</span>
                           {doctor.rating_stats && (
-                            <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#818cf8' }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#e39179' }}>
                               <Star size={12} fill="currentColor" /> 
                               {doctor.rating_stats.average || '0.0'} 
                               <span style={{ color: 'var(--gray-600)', fontSize: '.7rem' }}>({doctor.rating_stats.count})</span>

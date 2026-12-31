@@ -92,9 +92,8 @@ export default function Navbar() {
     <>
       <nav className="navbar">
         <div className="nav-inner">
-          {/* Brand - never translate the logo */}
+          {/* Brand - minimal monochrome wordmark with single accent dot */}
           <Link to="/" className="nav-brand notranslate" translate="no" key={snakeCycle}>
-            <span className="snake-char snake-char-icon notranslate" translate="no" style={{ fontSize: '1.45rem', lineHeight: 1 }}>🐾</span>
             <span className="brand-title snake-brand-title notranslate" translate="no">
               <span className="snake-char snake-char-p notranslate" translate="no">P</span>
               <span className="snake-char snake-char-a notranslate" translate="no">a</span>
@@ -104,21 +103,19 @@ export default function Navbar() {
                 <span className="snake-char snake-char-u notranslate" translate="no">u</span>
                 <span className="snake-char snake-char-b notranslate" translate="no">b</span>
               </span>
+              <span className="brand-dot" aria-hidden="true">.</span>
             </span>
           </Link>
 
-          {/* Nav Links */}
+          {/* Nav Links - clean minimal text-only links */}
           <div className="nav-links">
             <Link to="/" className={`nav-link ${location.pathname === '/' ? 'active' : ''}`} title="Home">
-              <Home size={14} className="nav-link-icon" />
               <span className="nav-link-label">Home</span>
             </Link>
             <Link to="/pets" className={`nav-link ${isActive('/pets') ? 'active' : ''}`} title="Pets">
-              <PawPrint size={14} className="nav-link-icon" />
               <span className="nav-link-label">Pets</span>
             </Link>
             <Link to="/shelters" className={`nav-link ${isActive('/shelters') ? 'active' : ''}`} title="Shelters">
-              <Building2 size={14} className="nav-link-icon" />
               <span className="nav-link-label">Shelters</span>
             </Link>
 
@@ -131,41 +128,37 @@ export default function Navbar() {
                 title="Health & Care"
                 style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}
               >
-                <Stethoscope size={14} className="nav-link-icon" />
                 <span className="nav-link-label">Health & Care</span>
-                <ChevronDown size={12} className="dropdown-chevron" style={{ opacity: 0.7, transform: healthOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease', flexShrink: 0 }} />
+                <ChevronDown size={13} className="dropdown-chevron" style={{ opacity: 0.7, transform: healthOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease', flexShrink: 0 }} />
               </button>
               {healthOpen && (
                 <div className="dropdown-menu nav-health-menu">
                   <Link to="/vaccination-portal" className={`dropdown-item ${isActive('/vaccination-portal') ? 'active' : ''}`} onClick={() => setHealthOpen(false)}>
-                    <span style={{ fontSize: '1rem' }}>💉</span> Vaccination Portal
+                    Vaccination Portal
                   </Link>
                   <Link to="/health-blogs" className={`dropdown-item ${isActive('/health-blogs') ? 'active' : ''}`} onClick={() => setHealthOpen(false)}>
-                    <span style={{ fontSize: '1rem' }}>📝</span> Health Blogs
+                    Health Blogs
                   </Link>
                   <Link to="/animal-hospitals" className={`dropdown-item ${isActive('/animal-hospitals') ? 'active' : ''}`} onClick={() => setHealthOpen(false)}>
-                    <span style={{ fontSize: '1rem' }}>🏥</span> Animal Hospitals
+                    Animal Hospitals
                   </Link>
                   <Link to="/veterinarians" className={`dropdown-item ${isActive('/veterinarians') ? 'active' : ''}`} onClick={() => setHealthOpen(false)}>
-                    <span style={{ fontSize: '1rem' }}>🩺</span> Find Veterinarians
+                    Find Veterinarians
                   </Link>
                   <Link to="/health-guide" className={`dropdown-item ${isActive('/health-guide') ? 'active' : ''}`} onClick={() => setHealthOpen(false)}>
-                    <span style={{ fontSize: '1rem' }}>📋</span> Pet Disease Guide
+                    Pet Disease Guide
                   </Link>
                 </div>
               )}
             </div>
 
             <Link to="/shop" className={`nav-link ${isActive('/shop') ? 'active' : ''}`} title="Shop">
-              <ShoppingBag size={14} className="nav-link-icon" />
               <span className="nav-link-label">Shop</span>
             </Link>
             <Link to="/calendar" className={`nav-link ${isActive('/calendar') ? 'active' : ''}`} title="Calendar">
-              <Calendar size={14} className="nav-link-icon" />
               <span className="nav-link-label">Calendar</span>
             </Link>
             <Link to="/about" className={`nav-link ${isActive('/about') ? 'active' : ''}`} title="About">
-              <Building2 size={14} className="nav-link-icon" />
               <span className="nav-link-label">About</span>
             </Link>
           </div>
@@ -176,33 +169,12 @@ export default function Navbar() {
             {/* Global Search Button */}
             <button
               onClick={() => setSearchModalOpen(true)}
-              className="notranslate"
+              className="nav-minimal-icon notranslate"
               translate="no"
               title="Search Platform (⌘K / Ctrl+K)"
               aria-label="Search Platform"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: 4,
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--gray-100)',
-                cursor: 'pointer',
-                transition: 'opacity 0.2s, transform 0.2s',
-              }}
             >
-              <Search size={20} strokeWidth={1.9} />
-            </button>
-
-            {/* Theme Toggle - UI control, never translate */}
-            <button
-              onClick={toggleTheme}
-              className="nav-icon-btn nav-theme-btn notranslate"
-              translate="no"
-              title="Toggle Theme"
-            >
-              {isLightMode ? <Moon size={18} /> : <Sun size={18} />}
+              <Search size={18} strokeWidth={2} />
             </button>
 
             {isAuthenticated ? (
@@ -211,12 +183,12 @@ export default function Navbar() {
                 <div className="dropdown" ref={notifRef} style={{ position: 'relative' }}>
                   <button
                     onClick={() => { setNotifOpen(o => !o); setUserOpen(false) }}
-                    className="nav-icon-btn"
+                    className="nav-minimal-icon"
                     title="Notifications"
                   >
-                    <Bell size={17} className={unreadCount > 0 ? 'ringing' : ''} />
+                    <Bell size={18} strokeWidth={2} className={unreadCount > 0 ? 'ringing' : ''} />
                     {unreadCount > 0 && (
-                      <span className="notif-dot" style={{ position: 'absolute', top: -2, right: -2, background: 'var(--orange-500)', width: 8, height: 8, borderRadius: '50%', border: '2px solid var(--gray-900)' }} />
+                      <span className="notif-dot" style={{ position: 'absolute', top: 3, right: 3, background: '#d87559', width: 7, height: 7, borderRadius: '50%' }} />
                     )}
                   </button>
                   {notifOpen && (
@@ -260,9 +232,9 @@ export default function Navbar() {
                     aria-label="User profile menu"
                   >
                     {user?.avatar ? (
-                      <img src={user.avatar} alt="avatar" style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
+                      <img src={user.avatar} alt="avatar" style={{ width: 30, height: 30, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
                     ) : (
-                      <div className="avatar" style={{ width: 34, height: 34, fontSize: '.8rem', flexShrink: 0 }}>{initials}</div>
+                      <div className="avatar" style={{ width: 30, height: 30, fontSize: '.75rem', flexShrink: 0 }}>{initials}</div>
                     )}
                   </button>
                   {userOpen && (
@@ -298,25 +270,29 @@ export default function Navbar() {
             ) : (
               <Link
                 to="/login"
+                className="nav-minimal-icon"
                 title="Login"
                 aria-label="Login"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: 4,
-                  background: 'transparent',
-                  border: 'none',
-                  color: 'var(--gray-100)',
-                  transition: 'opacity 0.2s, transform 0.2s',
-                }}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="7.5" r="3.5" />
                   <path d="M5.5 17.5C5.5 15.2 7.5 13.5 12 13.5C16.5 13.5 18.5 15.2 18.5 17.5C18.5 19.3 16 20.5 12 20.5C8 20.5 5.5 19.3 5.5 17.5Z" />
                 </svg>
               </Link>
             )}
+
+            <span className="nav-actions-divider" aria-hidden="true" />
+
+            {/* Theme Toggle - circular outlined button like reference */}
+            <button
+              onClick={toggleTheme}
+              className="nav-theme-ring notranslate"
+              translate="no"
+              title="Toggle Theme"
+              aria-label="Toggle Theme"
+            >
+              {isLightMode ? <Sun size={17} strokeWidth={2} /> : <Moon size={17} strokeWidth={2} />}
+            </button>
           </div>
         </div>
       </nav>

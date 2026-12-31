@@ -44,7 +44,7 @@ export default function ComplaintModal({ isOpen, onClose }) {
       <div className="modal-box" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ background: 'rgba(99, 102, 241, 0.1)', color: 'var(--orange-500)', padding: 8, borderRadius: 10 }}>
+            <div style={{ background: 'rgba(216, 117, 89, 0.1)', color: 'var(--orange-500)', padding: 8, borderRadius: 10 }}>
               <MessageCircle size={20} />
             </div>
             <div>

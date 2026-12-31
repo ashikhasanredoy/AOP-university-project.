@@ -286,7 +286,7 @@ export default function ShopPage() {
       {/* Header */}
       <div style={{ textAlign: 'center', marginBottom: 28 }} data-aos="fade-down">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 6 }}>
-          <span style={{ background: 'rgba(99, 102, 241,0.2)', color: 'var(--orange-400)', padding: '4px 12px', borderRadius: 999, fontSize: '.84rem', fontWeight: 700 }}>
+          <span style={{ background: 'rgba(216, 117, 89,0.2)', color: 'var(--orange-400)', padding: '4px 12px', borderRadius: 999, fontSize: '.84rem', fontWeight: 700 }}>
             🛒 PawHub Pet Supply Marketplace
           </span>
         </div>
@@ -577,7 +577,7 @@ export default function ShopPage() {
                         )}
 
                         {p.discount_percent > 0 && (
-                          <span style={{ position: 'absolute', top: 10, left: 10, background: '#6366f1', color: '#fff', fontSize: '0.74rem', fontWeight: 800, padding: '3px 7px', borderRadius: '6px' }}>
+                          <span style={{ position: 'absolute', top: 10, left: 10, background: '#d87559', color: '#fff', fontSize: '0.74rem', fontWeight: 800, padding: '3px 7px', borderRadius: '6px' }}>
                             -{p.discount_percent}%
                           </span>
                         )}
@@ -594,7 +594,7 @@ export default function ShopPage() {
                           <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {p.brand && <span style={{ fontWeight: 600, color: 'var(--gray-400)', marginRight: 6 }}>{p.brand}</span>}
                             {p.seller_details?.username && (
-                              <span>· By <span style={{ color: '#4f46e5', fontWeight: 600 }}>{p.seller_details.username}</span></span>
+                              <span>· By <span style={{ color: '#c26247', fontWeight: 600 }}>{p.seller_details.username}</span></span>
                             )}
                           </div>
                           {(p.seller_details?.location || p.seller_details?.username) && (
@@ -611,8 +611,8 @@ export default function ShopPage() {
                                 gap: 3,
                                 padding: '2px 6px',
                                 borderRadius: 4,
-                                background: 'rgba(99, 102, 241,0.12)',
-                                border: '1px solid rgba(99, 102, 241,0.25)',
+                                background: 'rgba(216, 117, 89,0.12)',
+                                border: '1px solid rgba(216, 117, 89,0.25)',
                                 color: 'var(--orange-400)',
                                 fontSize: '0.7rem',
                                 fontWeight: 600,

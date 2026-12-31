@@ -215,15 +215,15 @@ export default function PetDetailPage() {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 5,
-                    background: 'rgba(99, 102, 241,0.08)',
+                    background: 'rgba(216, 117, 89,0.08)',
                     padding: '5px 12px',
                     borderRadius: 'var(--radius-full)',
-                    border: '1px solid rgba(99, 102, 241,0.2)',
+                    border: '1px solid rgba(216, 117, 89,0.2)',
                     fontWeight: 600,
                     transition: 'all 0.2s'
                   }}
-                  onMouseOver={e => e.currentTarget.style.background = 'rgba(99, 102, 241,0.18)'}
-                  onMouseOut={e => e.currentTarget.style.background = 'rgba(99, 102, 241,0.08)'}
+                  onMouseOver={e => e.currentTarget.style.background = 'rgba(216, 117, 89,0.18)'}
+                  onMouseOut={e => e.currentTarget.style.background = 'rgba(216, 117, 89,0.08)'}
                   title={`Browse more pets in ${pet.location}`}
                 >
                   <MapPin size={14} /> {pet.location} · Browse nearby
@@ -232,7 +232,7 @@ export default function PetDetailPage() {
             )}
 
             {pet.listing_type === 'sale' && pet.price && (
-              <div style={{ background: 'rgba(99, 102, 241,.1)', border: '1px solid rgba(99, 102, 241,.25)', borderRadius: 'var(--radius-md)', padding: '12px 16px', marginBottom: 20, textAlign: 'center' }}>
+              <div style={{ background: 'rgba(216, 117, 89,.1)', border: '1px solid rgba(216, 117, 89,.25)', borderRadius: 'var(--radius-md)', padding: '12px 16px', marginBottom: 20, textAlign: 'center' }}>
                 <span style={{ fontSize: '.82rem', color: 'var(--orange-300)', display: 'block', marginBottom: 2 }}>Sale Price</span>
                 <span style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--orange-400)' }}>{formatPrice(pet.price, pet.currency)}</span>
               </div>
@@ -281,7 +281,7 @@ export default function PetDetailPage() {
                   <Trash2 size={15} /> Delete Listing
                 </button>
                 
-                <Link to="/vaccination-portal" className="btn btn-ghost" style={{ justifyContent: 'center', marginTop: 10, border: '1px dashed rgba(99, 102, 241,0.3)', color: 'var(--orange-400)' }}>
+                <Link to="/vaccination-portal" className="btn btn-ghost" style={{ justifyContent: 'center', marginTop: 10, border: '1px dashed rgba(216, 117, 89,0.3)', color: 'var(--orange-400)' }}>
                   <Bell size={15} /> Sync Vaccination Roadmap
                 </Link>
               </div>

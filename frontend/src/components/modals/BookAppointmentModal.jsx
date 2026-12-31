@@ -78,7 +78,7 @@ export default function BookAppointmentModal({ doctor, onClose, onSuccess }) {
       <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: '480px' }}>
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 44, height: 44, borderRadius: '12px', background: 'rgba(99, 102, 241,0.1)', display: 'flex', alignItems: 'center', justifyCenter: 'center', color: 'var(--orange-500)' }}>
+            <div style={{ width: 44, height: 44, borderRadius: '12px', background: 'rgba(216, 117, 89,0.1)', display: 'flex', alignItems: 'center', justifyCenter: 'center', color: 'var(--orange-500)' }}>
               <Calendar size={24} style={{ margin: '0 auto' }} />
             </div>
             <div>
@@ -113,9 +113,9 @@ export default function BookAppointmentModal({ doctor, onClose, onSuccess }) {
                   <div style={{ 
                     marginBottom: 16, 
                     padding: '10px 14px', 
-                    background: 'rgba(99, 102, 241,0.1)', 
+                    background: 'rgba(216, 117, 89,0.1)', 
                     borderRadius: '12px', 
-                    border: '1px solid rgba(99, 102, 241,0.2)',
+                    border: '1px solid rgba(216, 117, 89,0.2)',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 10,
@@ -150,7 +150,7 @@ export default function BookAppointmentModal({ doctor, onClose, onSuccess }) {
                           borderRadius: '12px',
                           border: '1px solid',
                           borderColor: selectedSlots.some(s => s.time === slot.time) ? 'var(--orange-500)' : 'var(--border-color)',
-                          background: selectedSlots.some(s => s.time === slot.time) ? 'rgba(99, 102, 241,0.1)' : slot.available ? 'var(--gray-800)' : 'rgba(255,255,255,0.05)',
+                          background: selectedSlots.some(s => s.time === slot.time) ? 'rgba(216, 117, 89,0.1)' : slot.available ? 'var(--gray-800)' : 'rgba(255,255,255,0.05)',
                           color: selectedSlots.some(s => s.time === slot.time) ? 'var(--orange-400)' : slot.available ? 'var(--gray-200)' : 'var(--gray-500)',
                           fontSize: '0.85rem',
                           fontWeight: 600,

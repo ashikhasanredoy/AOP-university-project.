@@ -9,10 +9,15 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.*;
 
@@ -199,8 +204,7 @@ public class AuthController {
         return ResponseEntity.ok(userOpt.get());
     }
 
-    @PatchMapping({"/profile", "/profile/", "/me", "/me/"})
-    @PutMapping({"/profile", "/profile/", "/me", "/me/"})
+    @RequestMapping(value = {"/profile", "/profile/", "/me", "/me/"}, method = {RequestMethod.PATCH, RequestMethod.PUT}, consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> updateProfile(@AuthenticationPrincipal UserPrincipal principal, @RequestBody Map<String, Object> body) {
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
@@ -225,6 +229,51 @@ public class AuthController {
                 return ResponseEntity.badRequest().body(Map.of("error", "Email already in use"));
             }
             user.setEmail(newEmail);
+        }
+
+        User saved = userRepository.save(user);
+        return ResponseEntity.ok(saved);
+    }
+
+    @RequestMapping(value = {"/profile", "/profile/", "/me", "/me/"}, method = {RequestMethod.PATCH, RequestMethod.PUT, RequestMethod.POST}, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> updateProfileMultipart(@AuthenticationPrincipal UserPrincipal principal, MultipartHttpServletRequest request) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
+        }
+
+        Optional<User> userOpt = userRepository.findById(principal.getId());
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "User not found"));
+        }
+
+        User user = userOpt.get();
+        String username = request.getParameter("username");
+        if (username != null && !username.isBlank()) user.setUsername(username.trim());
+        String firstName = request.getParameter("first_name");
+        if (firstName != null) user.setFirstName(firstName);
+        String lastName = request.getParameter("last_name");
+        if (lastName != null) user.setLastName(lastName);
+        String phone = request.getParameter("phone");
+        if (phone != null) user.setPhone(phone);
+        String bio = request.getParameter("bio");
+        if (bio != null) user.setBio(bio);
+        String address = request.getParameter("address");
+        if (address != null) user.setLocation(address);
+        String location = request.getParameter("location");
+        if (location != null) user.setLocation(location);
+
+        MultipartFile avatarFile = request.getFile("avatar");
+        if (avatarFile != null && !avatarFile.isEmpty()) {
+            try {
+                Path uploadDir = Path.of("uploads/avatars");
+                Files.createDirectories(uploadDir);
+                String ext = ".jpg";
+                String orig = avatarFile.getOriginalFilename();
+                if (orig != null && orig.contains(".")) ext = orig.substring(orig.lastIndexOf("."));
+                String fileName = "avatar_" + user.getId() + "_" + System.currentTimeMillis() + ext;
+                Files.write(uploadDir.resolve(fileName), avatarFile.getBytes());
+                user.setAvatar("/uploads/avatars/" + fileName);
+            } catch (Exception ignored) {}
         }
 
         User saved = userRepository.save(user);

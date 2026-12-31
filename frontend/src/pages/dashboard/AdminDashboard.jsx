@@ -2006,7 +2006,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
               <div className="admin-stat-card">
-                <div className="admin-stat-icon" style={{ background: 'rgba(99, 102, 241, 0.12)', color: '#6366f1' }}>
+                <div className="admin-stat-icon" style={{ background: 'rgba(216, 117, 89, 0.12)', color: '#d87559' }}>
                   <DollarSign size={22} />
                 </div>
                 <div className="admin-stat-info">
@@ -2114,7 +2114,7 @@ export default function AdminDashboard() {
                                         {order.items[0].product?.name || order.items[0].product_name || 'Product'} (x{order.items[0].quantity || 1})
                                       </span>
                                       {order.items.length > 1 && (
-                                        <span style={{ marginLeft: 6, fontSize: '0.72rem', background: 'rgba(99, 102, 241, 0.1)', color: '#6366f1', padding: '2px 6px', borderRadius: 4, fontWeight: 700 }}>
+                                        <span style={{ marginLeft: 6, fontSize: '0.72rem', background: 'rgba(216, 117, 89, 0.1)', color: '#d87559', padding: '2px 6px', borderRadius: 4, fontWeight: 700 }}>
                                           +{order.items.length - 1} more
                                         </span>
                                       )}
@@ -2277,7 +2277,7 @@ export default function AdminDashboard() {
                       return list.map((p, i) => (
                         <div key={p.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: 'var(--admin-bg)', borderRadius: 10, border: '1px solid var(--admin-border)' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                            <span style={{ fontWeight: 900, fontSize: '0.9rem', width: 24, height: 24, borderRadius: '50%', background: i === 0 ? '#fef08a' : (i === 1 ? '#e2e8f0' : (i === 2 ? '#c7d2fe' : 'transparent')), color: i === 0 ? '#854d0e' : '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <span style={{ fontWeight: 900, fontSize: '0.9rem', width: 24, height: 24, borderRadius: '50%', background: i === 0 ? '#fef08a' : (i === 1 ? '#e2e8f0' : (i === 2 ? '#f1cfc3' : 'transparent')), color: i === 0 ? '#854d0e' : '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                               {i + 1}
                             </span>
                             <img src={p.image || 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=100'} style={{ width: 38, height: 38, borderRadius: 6, objectFit: 'cover' }} alt="" />

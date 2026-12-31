@@ -84,7 +84,7 @@ export default function WishlistModal() {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{ 
-              background: 'rgba(99, 102, 241,0.1)', 
+              background: 'rgba(216, 117, 89,0.1)', 
               padding: '10px', 
               borderRadius: '12px',
               color: 'var(--orange-500)'
@@ -151,8 +151,8 @@ export default function WishlistModal() {
                   <div style={{ 
                     width: '56px', 
                     height: '56px', 
-                    background: 'var(--orange-50, #eef2ff)', 
-                    border: '1px solid var(--orange-100, #e0e7ff)',
+                    background: 'var(--orange-50, #fcf6f3)', 
+                    border: '1px solid var(--orange-100, #f8e8e2)',
                     borderRadius: '12px',
                     display: 'flex',
                     alignItems: 'center',
@@ -189,7 +189,7 @@ export default function WishlistModal() {
                     <button 
                       onClick={() => handleAddToCart(item)}
                       style={{ 
-                        background: 'rgba(99, 102, 241,0.1)', 
+                        background: 'rgba(216, 117, 89,0.1)', 
                         border: 'none', 
                         borderRadius: '10px', 
                         width: 38, height: 38,

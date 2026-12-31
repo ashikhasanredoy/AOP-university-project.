@@ -52,12 +52,12 @@ export default function HomePage() {
       {/* ── Hero ── */}
       <section className="hero-gradient" style={{ padding: '90px 0 70px', textAlign: 'center', overflow: 'hidden' }}>
         <div className="container" style={{ maxWidth: 1200, padding: '0 16px' }}>
-          <div data-aos="zoom-in" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(99, 102, 241,.12)', border: '1px solid rgba(99, 102, 241,.25)', borderRadius: 'var(--radius-full)', padding: '6px 16px', marginBottom: 24 }}>
+          <div data-aos="zoom-in" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(216, 117, 89,.12)', border: '1px solid rgba(216, 117, 89,.25)', borderRadius: 'var(--radius-full)', padding: '6px 16px', marginBottom: 24 }}>
             <span style={{ fontSize: '.82rem', color: 'var(--orange-400)', fontWeight: 600 }}>🐾 Find your perfect companion</span>
           </div>
           <h1 data-aos="fade-up" data-aos-delay="100" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(2.4rem, 6.5vw, 4.2rem)', fontWeight: 900, lineHeight: 1.1, marginBottom: 20 }}>
             Every Pet Deserves<br />
-            <span style={{ background: 'linear-gradient(135deg, #6366f1, #818cf8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>A Loving Home</span>
+            <span style={{ background: 'linear-gradient(135deg, #d87559, #e39179)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>A Loving Home</span>
           </h1>
           <p data-aos="fade-up" data-aos-delay="150" style={{ color: 'var(--gray-200, #e2e8f0)', fontSize: 'clamp(1rem, 2.2vw, 1.15rem)', maxWidth: 560, margin: '0 auto 36px', lineHeight: 1.7 }}>
             Adopt, buy, board, and care for pets — all on one beautiful platform. Join thousands of pet lovers today.

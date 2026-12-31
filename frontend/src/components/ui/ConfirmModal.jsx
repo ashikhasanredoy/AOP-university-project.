@@ -22,7 +22,7 @@ export default function ConfirmModal({
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
           <div style={{ 
             width: 56, height: 56, borderRadius: '50%', 
-            background: variant === 'danger' ? 'rgba(239, 68, 68, 0.15)' : variant === 'purple' ? 'rgba(139, 92, 246, 0.15)' : 'rgba(99, 102, 241, 0.15)',
+            background: variant === 'danger' ? 'rgba(239, 68, 68, 0.15)' : variant === 'purple' ? 'rgba(139, 92, 246, 0.15)' : 'rgba(216, 117, 89, 0.15)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', 
             color: variant === 'danger' ? '#f87171' : variant === 'purple' ? '#8b5cf6' : 'var(--orange-400)',
             marginBottom: 20

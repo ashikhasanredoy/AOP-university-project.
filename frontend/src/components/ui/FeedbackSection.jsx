@@ -171,7 +171,7 @@ export default function FeedbackSection() {
   // Dynamic Theme Colors
   const sectionBg = isLightMode 
     ? 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)' 
-    : 'radial-gradient(ellipse at 50% -10%, rgba(99, 102, 241, 0.1) 0%, transparent 60%), linear-gradient(180deg, #0f172a 0%, #090d16 100%)'
+    : 'radial-gradient(ellipse at 50% -10%, rgba(216, 117, 89, 0.1) 0%, transparent 60%), linear-gradient(180deg, #0f172a 0%, #090d16 100%)'
 
   const borderDivider = isLightMode ? '1px solid #e2e8f0' : '1px solid rgba(255, 255, 255, 0.08)'
 
@@ -224,7 +224,7 @@ export default function FeedbackSection() {
               left: '-5%',
               width: '500px',
               height: '500px',
-              background: 'radial-gradient(circle, rgba(99, 102, 241, 0.06) 0%, transparent 70%)',
+              background: 'radial-gradient(circle, rgba(216, 117, 89, 0.06) 0%, transparent 70%)',
               pointerEvents: 'none'
             }}
           />
@@ -235,7 +235,7 @@ export default function FeedbackSection() {
               right: '-5%',
               width: '500px',
               height: '500px',
-              background: 'radial-gradient(circle, rgba(99, 102, 241, 0.07) 0%, transparent 70%)',
+              background: 'radial-gradient(circle, rgba(216, 117, 89, 0.07) 0%, transparent 70%)',
               pointerEvents: 'none'
             }}
           />
@@ -278,8 +278,8 @@ export default function FeedbackSection() {
                   display: 'inline-flex', 
                   alignItems: 'center', 
                   gap: 8, 
-                  background: 'rgba(99, 102, 241, 0.12)', 
-                  border: '1px solid rgba(99, 102, 241, 0.3)', 
+                  background: 'rgba(216, 117, 89, 0.12)', 
+                  border: '1px solid rgba(216, 117, 89, 0.3)', 
                   borderRadius: '999px', 
                   padding: '6px 16px', 
                   marginBottom: 20 
@@ -305,7 +305,7 @@ export default function FeedbackSection() {
               >
                 Have a Problem or Suggestion? <br />
                 <span style={{ 
-                  background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)', 
+                  background: 'linear-gradient(135deg, #d87559 0%, #c26247 100%)', 
                   WebkitBackgroundClip: 'text', 
                   WebkitTextFillColor: 'transparent',
                   backgroundClip: 'text'
@@ -417,11 +417,11 @@ export default function FeedbackSection() {
                     fontSize: '.82rem', 
                     fontFamily: 'monospace', 
                     fontWeight: 700, 
-                    color: '#6366f1', 
-                    background: 'rgba(99, 102, 241, 0.12)', 
+                    color: '#d87559', 
+                    background: 'rgba(216, 117, 89, 0.12)', 
                     padding: '4px 12px', 
                     borderRadius: '8px', 
-                    border: '1px solid rgba(99, 102, 241, 0.3)',
+                    border: '1px solid rgba(216, 117, 89, 0.3)',
                     display: 'inline-block',
                     marginBottom: 12
                   }}
@@ -444,7 +444,7 @@ export default function FeedbackSection() {
                     padding: '12px 32px', 
                     borderRadius: '14px', 
                     fontWeight: 800,
-                    boxShadow: '0 4px 18px rgba(99, 102, 241, 0.4)'
+                    boxShadow: '0 4px 18px rgba(216, 117, 89, 0.4)'
                   }}
                 >
                   Submit Another Feedback
@@ -730,8 +730,8 @@ export default function FeedbackSection() {
                         alignItems: 'center',
                         justifyContent: 'center',
                         gap: 10,
-                        background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
-                        boxShadow: '0 6px 20px rgba(99, 102, 241, 0.4)',
+                        background: 'linear-gradient(135deg, #d87559 0%, #c26247 100%)',
+                        boxShadow: '0 6px 20px rgba(216, 117, 89, 0.4)',
                         opacity: loading ? 0.7 : 1,
                         cursor: loading ? 'not-allowed' : 'pointer'
                       }}

@@ -43,7 +43,7 @@ export default function RateDoctorModal({ isOpen, onClose, doctor, onReviewSucce
 
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
           <div style={{ 
-            width: 60, height: 60, borderRadius: '50%', background: 'rgba(99, 102, 241, 0.1)', 
+            width: 60, height: 60, borderRadius: '50%', background: 'rgba(216, 117, 89, 0.1)', 
             display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px',
             color: 'var(--orange-500)'
           }}>

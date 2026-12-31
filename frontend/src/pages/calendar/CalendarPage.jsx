@@ -44,10 +44,10 @@ const PILL_HEX = {
   breeding:    '#fbbf24',
   vaccination: '#4ade80',
   adoption:    '#f43f5e',
-  health:      '#14b8a6',
+  health:      '#e39179',
   workshop:    '#8b5cf6',
-  playdate:    '#6366f1',
-  seminar:     '#6366f1',
+  playdate:    '#d87559',
+  seminar:     '#d87559',
   other:       '#64748b',
   marked:      '#c084fc',
   default:     '#38bdf8',
@@ -471,13 +471,13 @@ export default function CalendarPage() {
                 opacity: !bootcampStatus.is_enabled ? 0.75 : 1,
                 transition: 'all .2s cubic-bezier(0.4, 0, 0.2, 1)',
                 background: (showAllBootcamps && bootcampStatus.is_enabled) 
-                  ? (isLightMode ? 'rgba(99, 102, 241, 0.12)' : 'rgba(99, 102, 241, 0.18)') 
+                  ? (isLightMode ? 'rgba(216, 117, 89, 0.12)' : 'rgba(216, 117, 89, 0.18)') 
                   : (isLightMode ? 'rgba(0,0,0,0.04)' : 'var(--gray-850)'),
                 color: (showAllBootcamps && bootcampStatus.is_enabled) 
-                  ? '#6366f1' 
+                  ? '#d87559' 
                   : (isLightMode ? 'var(--gray-600)' : 'var(--gray-400)'),
-                border: `1.5px solid ${(showAllBootcamps && bootcampStatus.is_enabled) ? '#6366f1' : (isLightMode ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)')}`,
-                boxShadow: (showAllBootcamps && bootcampStatus.is_enabled) ? '0 2px 10px rgba(99, 102, 241, 0.2)' : 'none',
+                border: `1.5px solid ${(showAllBootcamps && bootcampStatus.is_enabled) ? '#d87559' : (isLightMode ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)')}`,
+                boxShadow: (showAllBootcamps && bootcampStatus.is_enabled) ? '0 2px 10px rgba(216, 117, 89, 0.2)' : 'none',
               }}
               title={!bootcampStatus.is_enabled ? 'Bootcamps are paused by administration' : (showAllBootcamps ? 'Click to hide public bootcamps' : 'Click to show all public bootcamps')}
             >
@@ -489,7 +489,7 @@ export default function CalendarPage() {
                   fontWeight: 800,
                   padding: '2px 7px',
                   borderRadius: 20,
-                  background: (showAllBootcamps && bootcampStatus.is_enabled) ? '#6366f1' : (isLightMode ? '#e2e8f0' : '#334155'),
+                  background: (showAllBootcamps && bootcampStatus.is_enabled) ? '#d87559' : (isLightMode ? '#e2e8f0' : '#334155'),
                   color: (showAllBootcamps && bootcampStatus.is_enabled) ? '#ffffff' : (isLightMode ? '#64748b' : '#94a3b8'),
                   letterSpacing: '0.04em',
                 }}
@@ -546,7 +546,7 @@ export default function CalendarPage() {
               borderRadius: 16,
               background: isLightMode 
                 ? 'linear-gradient(135deg, rgba(254, 242, 242, 0.95) 0%, rgba(255, 237, 213, 0.8) 100%)' 
-                : 'linear-gradient(135deg, rgba(239, 68, 68, 0.14) 0%, rgba(99, 102, 241, 0.08) 100%)',
+                : 'linear-gradient(135deg, rgba(239, 68, 68, 0.14) 0%, rgba(216, 117, 89, 0.08) 100%)',
               border: `1.5px solid ${isLightMode ? '#fecaca' : 'rgba(239, 68, 68, 0.3)'}`,
               borderLeft: '5px solid #ef4444',
               boxShadow: isLightMode 

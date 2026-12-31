@@ -32,10 +32,10 @@ export default function GlobalSearchBar({ onClose, onSelect }) {
     { id: 'health', label: 'Health & Rx', icon: <Activity size={14} />, color: '#ef4444' },
     { id: 'products', label: 'Products & Shop', icon: <ShoppingBag size={14} />, color: '#05cd99' },
     { id: 'payments', label: 'Payments', icon: <CreditCard size={14} />, color: '#8b5cf6' },
-    { id: 'complaints', label: 'Complaints', icon: <AlertTriangle size={14} />, color: '#6366f1' },
+    { id: 'complaints', label: 'Complaints', icon: <AlertTriangle size={14} />, color: '#d87559' },
     { id: 'notifications', label: 'Notifications', icon: <Bell size={14} />, color: '#06b6d4' },
     { id: 'shelters', label: 'Shelters', icon: <Home size={14} />, color: '#a855f7' },
-    { id: 'users', label: 'Users & Doctors', icon: <User size={14} />, color: '#6366f1' },
+    { id: 'users', label: 'Users & Doctors', icon: <User size={14} />, color: '#d87559' },
   ];
 
   // Close on outside click
@@ -152,7 +152,7 @@ export default function GlobalSearchBar({ onClose, onSelect }) {
       case 'health': return <Activity size={16} color="#ef4444" />;
       case 'product': return <ShoppingBag size={16} color="#05cd99" />;
       case 'payment': return <CreditCard size={16} color="#8b5cf6" />;
-      case 'complaint': return <AlertTriangle size={16} color="#6366f1" />;
+      case 'complaint': return <AlertTriangle size={16} color="#d87559" />;
       case 'notification': return <Bell size={16} color="#06b6d4" />;
       case 'shelter': return <Home size={16} color="#a855f7" />;
       case 'doctor': return <Stethoscope size={16} color="#10b981" />;

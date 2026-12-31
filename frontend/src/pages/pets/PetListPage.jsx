@@ -108,8 +108,8 @@ function PetCard({ pet, onLocationClick }) {
                 }
               }}
               style={{
-                background: 'rgba(99, 102, 241,0.08)',
-                border: '1px solid rgba(99, 102, 241,0.22)',
+                background: 'rgba(216, 117, 89,0.08)',
+                border: '1px solid rgba(216, 117, 89,0.22)',
                 borderRadius: 'var(--radius-full)',
                 padding: '4px 10px',
                 color: 'var(--orange-400)',
@@ -129,12 +129,12 @@ function PetCard({ pet, onLocationClick }) {
                 transition: 'all 0.2s ease'
               }}
               onMouseOver={e => {
-                e.currentTarget.style.background = 'rgba(99, 102, 241,0.18)'
+                e.currentTarget.style.background = 'rgba(216, 117, 89,0.18)'
                 e.currentTarget.style.borderColor = 'var(--orange-400)'
               }}
               onMouseOut={e => {
-                e.currentTarget.style.background = 'rgba(99, 102, 241,0.08)'
-                e.currentTarget.style.borderColor = 'rgba(99, 102, 241,0.22)'
+                e.currentTarget.style.background = 'rgba(216, 117, 89,0.08)'
+                e.currentTarget.style.borderColor = 'rgba(216, 117, 89,0.22)'
               }}
               title={`Show all pets in ${pet.location}`}
             >
@@ -510,7 +510,7 @@ export default function PetListPage() {
           <div style={{ color: 'var(--gray-400)', fontSize: '.88rem', fontWeight: 500 }}>
             Showing <span style={{ color: 'var(--gray-100)', fontWeight: 700 }}>{startIdx}–{endIdx}</span> of <span style={{ color: 'var(--primary)', fontWeight: 700 }}>{total.toLocaleString()}</span> pets
             {filters.location && (
-              <span style={{ marginLeft: 8, background: 'rgba(99, 102, 241,0.12)', color: 'var(--orange-400)', padding: '3px 10px', borderRadius: 999, fontSize: '.8rem', fontWeight: 700, border: '1px solid rgba(99, 102, 241,0.25)' }}>
+              <span style={{ marginLeft: 8, background: 'rgba(216, 117, 89,0.12)', color: 'var(--orange-400)', padding: '3px 10px', borderRadius: 999, fontSize: '.8rem', fontWeight: 700, border: '1px solid rgba(216, 117, 89,0.25)' }}>
                 📍 in "{filters.location}"
               </span>
             )}

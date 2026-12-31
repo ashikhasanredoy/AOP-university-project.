@@ -19,7 +19,7 @@ export default function ReportsAdoptions({ startDate, endDate }) {
         const res = await fetchAdoptionReport({ start_date: startDate, end_date: endDate })
         setData(res.data)
       } catch {
-        toast.error('Failed to load adoption report')
+        toast.error('Failed to load adoption report', { id: 'report-adoptions-error' })
       } finally {
         setLoading(false)
       }
@@ -81,7 +81,7 @@ export default function ReportsAdoptions({ startDate, endDate }) {
     <div ref={reportRef} style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* Stats Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16 }}>
-        <StatCard icon={<CalendarCheck size={22} />} label="Total Adoptions" value={data.total_adoptions} color="#6366f1" />
+        <StatCard icon={<CalendarCheck size={22} />} label="Total Adoptions" value={data.total_adoptions} color="#d87559" />
         <StatCard icon={<Users size={22} />} label="Unique Adopters" value={new Set(data.adoptions.map(a => a.adopter_email)).size} color="#3b82f6" />
       </div>
 
@@ -104,7 +104,7 @@ export default function ReportsAdoptions({ startDate, endDate }) {
               <XAxis dataKey="date" tick={{ fill: '#9494b8', fontSize: 11 }} />
               <YAxis tick={{ fill: '#9494b8', fontSize: 11 }} />
               <Tooltip contentStyle={{ background: '#1a1a2e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10 }} />
-              <Bar dataKey="adoptions" fill="#6366f1" radius={[6,6,0,0]} />
+              <Bar dataKey="adoptions" fill="#d87559" radius={[6,6,0,0]} />
             </BarChart>
           </ResponsiveContainer>
         )}

@@ -107,7 +107,7 @@ export default function AnimalHospitalsPage() {
             <tbody>
               {HOSPITALS.map((h, i) => (
                 <tr key={h.name} style={{ borderBottom: i !== HOSPITALS.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none', background: i % 2 === 0 ? 'rgba(255,255,255,0.01)' : 'transparent', transition: 'var(--transition)' }}
-                  onMouseOver={e => e.currentTarget.style.background = 'rgba(99, 102, 241,0.05)'}
+                  onMouseOver={e => e.currentTarget.style.background = 'rgba(216, 117, 89,0.05)'}
                   onMouseOut={e => e.currentTarget.style.background = i % 2 === 0 ? 'rgba(255,255,255,0.01)' : 'transparent'}
                 >
                   <td style={{ padding: '16px 24px', verticalAlign: 'top', borderRight: '1px solid rgba(255,255,255,0.05)' }}>

@@ -2,10 +2,12 @@ package com.petplatform.controller;
 
 import com.petplatform.entity.Bootcamp;
 import com.petplatform.repository.BootcampRepository;
+import com.petplatform.security.UserPrincipal;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
@@ -38,7 +40,9 @@ public class BootcampController {
     }
 
     @GetMapping({"", "/"})
-    public ResponseEntity<?> getBootcamps(@RequestParam(value = "all", required = false) String all) {
+    public ResponseEntity<?> getBootcamps(
+            @RequestParam(value = "all", required = false) String all,
+            @AuthenticationPrincipal UserPrincipal principal) {
         try {
             List<Map<String, Object>> rows = jdbcTemplate.queryForList("SELECT is_enabled FROM bootcamps_bootcampsetting WHERE id = 1");
             if (!rows.isEmpty()) {
@@ -49,11 +53,148 @@ public class BootcampController {
             }
         } catch (Exception ignored) {}
 
-        return ResponseEntity.ok(bootcampRepository.findAll());
+        long uid = principal != null ? principal.getId() : -1L;
+        List<Map<String, Object>> list = jdbcTemplate.queryForList(
+                "SELECT b.*, COALESCE(s.name, 'PawHub Shelter') AS shelter_name, " +
+                "(SELECT COUNT(*) FROM bootcamps_bootcamp_marked_by m WHERE m.bootcamp_id = b.id) AS enrolled_count, " +
+                "(SELECT COUNT(*) FROM bootcamps_bootcamp_marked_by m WHERE m.bootcamp_id = b.id AND m.customuser_id = ?) AS user_marked " +
+                "FROM bootcamps_bootcamp b " +
+                "LEFT JOIN shelters_shelter s ON b.shelter_id = s.id " +
+                "ORDER BY b.id DESC", uid);
+
+        for (Map<String, Object> item : list) {
+            int cap = item.get("capacity") != null ? ((Number) item.get("capacity")).intValue() : 30;
+            int enrolled = item.get("enrolled_count") != null ? ((Number) item.get("enrolled_count")).intValue() : 0;
+            boolean isMarked = item.get("user_marked") != null && ((Number) item.get("user_marked")).intValue() > 0;
+            boolean isPaid = item.get("is_paid") != null && ((Number) item.get("is_paid")).intValue() == 1;
+            item.put("is_paid", isPaid);
+            item.put("is_marked", isMarked);
+            item.put("enrolled_count", enrolled);
+            item.put("seats_left", Math.max(0, cap - enrolled));
+            item.put("is_full", enrolled >= cap);
+        }
+        return ResponseEntity.ok(list);
+    }
+
+    @PostMapping({"/{id}/toggle_calendar", "/{id}/toggle_calendar/"})
+    public ResponseEntity<?> toggleCalendar(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
+        }
+        long userId = principal.getId();
+        Integer existing = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM bootcamps_bootcamp_marked_by WHERE bootcamp_id = ? AND customuser_id = ?",
+                Integer.class, id, userId);
+
+        boolean nowMarked;
+        if (existing != null && existing > 0) {
+            jdbcTemplate.update("DELETE FROM bootcamps_bootcamp_marked_by WHERE bootcamp_id = ? AND customuser_id = ?", id, userId);
+            nowMarked = false;
+        } else {
+            jdbcTemplate.update("INSERT INTO bootcamps_bootcamp_marked_by (bootcamp_id, customuser_id) VALUES (?, ?)", id, userId);
+            nowMarked = true;
+        }
+
+        Integer enrolled = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM bootcamps_bootcamp_marked_by WHERE bootcamp_id = ?", Integer.class, id);
+        int enrolledCount = enrolled != null ? enrolled : 0;
+        Integer cap = jdbcTemplate.queryForObject(
+                "SELECT capacity FROM bootcamps_bootcamp WHERE id = ?", Integer.class, id);
+        int capacity = cap != null ? cap : 30;
+
+        return ResponseEntity.ok(Map.of(
+                "ok", true,
+                "is_marked", nowMarked,
+                "enrolled_count", enrolledCount,
+                "seats_left", Math.max(0, capacity - enrolledCount),
+                "message", nowMarked ? "Added to your calendar!" : "Removed from your calendar"
+        ));
+    }
+
+    @GetMapping({"/mine", "/mine/"})
+    public ResponseEntity<?> getMyBootcamps(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
+        }
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT b.*, s.name AS shelter_name, " +
+                "(SELECT COUNT(*) FROM bootcamps_bootcamp_marked_by m WHERE m.bootcamp_id = b.id) AS enrolled_count " +
+                "FROM bootcamps_bootcamp b " +
+                "JOIN shelters_shelter s ON b.shelter_id = s.id " +
+                "WHERE s.owner_id = ? ORDER BY b.id DESC", principal.getId());
+        for (Map<String, Object> item : rows) {
+            int cap = item.get("capacity") != null ? ((Number) item.get("capacity")).intValue() : 30;
+            int enrolled = item.get("enrolled_count") != null ? ((Number) item.get("enrolled_count")).intValue() : 0;
+            boolean isPaid = item.get("is_paid") != null && ((Number) item.get("is_paid")).intValue() == 1;
+            item.put("is_paid", isPaid);
+            item.put("enrolled_count", enrolled);
+            item.put("seats_left", Math.max(0, cap - enrolled));
+            item.put("is_full", enrolled >= cap);
+        }
+        return ResponseEntity.ok(rows);
+    }
+
+    @DeleteMapping({"/{id}", "/{id}/"})
+    public ResponseEntity<?> deleteBootcamp(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
+        }
+        jdbcTemplate.update("DELETE FROM bootcamps_bootcamp_marked_by WHERE bootcamp_id = ?", id);
+        jdbcTemplate.update("UPDATE bookings_booking SET bootcamp_id = NULL WHERE bootcamp_id = ?", id);
+        int deleted = jdbcTemplate.update("DELETE FROM bootcamps_bootcamp WHERE id = ?", id);
+        if (deleted == 0) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Bootcamp not found"));
+        }
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping({"", "/"})
-    public ResponseEntity<?> createBootcamp(@RequestBody Bootcamp bootcamp) {
+    public ResponseEntity<?> createBootcamp(@RequestBody Map<String, Object> body, @AuthenticationPrincipal UserPrincipal principal) {
+        Bootcamp bootcamp = new Bootcamp();
+        bootcamp.setTitle(body.get("title") != null ? body.get("title").toString() : "Pet Bootcamp");
+        bootcamp.setDescription(body.get("description") != null ? body.get("description").toString() : "");
+        bootcamp.setBootcampType(body.get("bootcamp_type") != null ? body.get("bootcamp_type").toString() : "general");
+        bootcamp.setLocation(body.get("location") != null ? body.get("location").toString() : "");
+        bootcamp.setStartDate(body.get("start_date") != null ? body.get("start_date").toString() : Instant.now().toString());
+        bootcamp.setEndDate(body.get("end_date") != null ? body.get("end_date").toString() : Instant.now().toString());
+
+        Object isPaidObj = body.get("is_paid");
+        boolean isPaid = isPaidObj instanceof Boolean ? (Boolean) isPaidObj : (isPaidObj != null && "true".equalsIgnoreCase(isPaidObj.toString()));
+        bootcamp.setIsPaid(isPaid);
+
+        Object priceObj = body.get("price");
+        double price = 0.0;
+        if (priceObj != null && !priceObj.toString().isBlank()) {
+            try { price = Double.parseDouble(priceObj.toString()); } catch (Exception ignored) {}
+        }
+        bootcamp.setPrice(isPaid ? price : 0.0);
+
+        Object capObj = body.get("capacity");
+        int capacity = 30;
+        if (capObj != null && !capObj.toString().isBlank()) {
+            try { capacity = Integer.parseInt(capObj.toString()); } catch (Exception ignored) {}
+        }
+        bootcamp.setCapacity(capacity);
+
+        Long shelterId = null;
+        Object shObj = body.get("shelter_id") != null ? body.get("shelter_id") : body.get("shelter");
+        if (shObj != null && !shObj.toString().isBlank()) {
+            try { shelterId = Long.parseLong(shObj.toString()); } catch (Exception ignored) {}
+        }
+        if (shelterId == null && principal != null) {
+            List<Map<String, Object>> sRows = jdbcTemplate.queryForList(
+                    "SELECT id FROM shelters_shelter WHERE owner_id = ? ORDER BY id DESC LIMIT 1", principal.getId());
+            if (!sRows.isEmpty()) {
+                shelterId = ((Number) sRows.get(0).get("id")).longValue();
+            }
+        }
+        if (shelterId == null) {
+            List<Map<String, Object>> anyShelter = jdbcTemplate.queryForList("SELECT id FROM shelters_shelter ORDER BY id ASC LIMIT 1");
+            if (!anyShelter.isEmpty()) {
+                shelterId = ((Number) anyShelter.get(0).get("id")).longValue();
+            }
+        }
+        bootcamp.setShelterId(shelterId);
         bootcamp.setCreatedAt(Instant.now().toString());
         return ResponseEntity.status(HttpStatus.CREATED).body(bootcampRepository.save(bootcamp));
     }

@@ -239,7 +239,7 @@ export default function ReviewCarousel() {
   // Dynamic Theme Palette
   const sectionBg = isLightMode
     ? 'linear-gradient(180deg, #f8fafc 0%, #ffffff 50%, #f8fafc 100%)'
-    : 'radial-gradient(ellipse at 50% 0%, rgba(99, 102, 241, 0.08) 0%, transparent 70%), linear-gradient(180deg, #090d16 0%, #0f172a 50%, #090d16 100%)'
+    : 'radial-gradient(ellipse at 50% 0%, rgba(216, 117, 89, 0.08) 0%, transparent 70%), linear-gradient(180deg, #090d16 0%, #0f172a 50%, #090d16 100%)'
 
   const titleColor = isLightMode ? '#0f172a' : '#ffffff'
   const subColor = isLightMode ? '#475569' : '#94a3b8'
@@ -247,7 +247,7 @@ export default function ReviewCarousel() {
   const cardBg = isLightMode ? '#ffffff' : '#131b2e'
   const cardBorder = isLightMode ? '1px solid #e2e8f0' : '1.5px solid rgba(255, 255, 255, 0.1)'
   const cardShadow = isLightMode ? '0 8px 24px -6px rgba(0, 0, 0, 0.06)' : '0 12px 30px -8px rgba(0, 0, 0, 0.5)'
-  const quoteWatermarkColor = isLightMode ? 'rgba(99, 102, 241, 0.07)' : 'rgba(99, 102, 241, 0.1)'
+  const quoteWatermarkColor = isLightMode ? 'rgba(216, 117, 89, 0.07)' : 'rgba(216, 117, 89, 0.1)'
 
   const cardText = isLightMode ? '#334155' : '#cbd5e1'
   const nameColor = isLightMode ? '#0f172a' : '#ffffff'
@@ -273,7 +273,7 @@ export default function ReviewCarousel() {
               left: '10%',
               width: '450px',
               height: '450px',
-              background: 'radial-gradient(circle, rgba(99, 102, 241, 0.07) 0%, transparent 70%)',
+              background: 'radial-gradient(circle, rgba(216, 117, 89, 0.07) 0%, transparent 70%)',
               pointerEvents: 'none'
             }}
           />
@@ -300,8 +300,8 @@ export default function ReviewCarousel() {
             display: 'inline-flex',
             alignItems: 'center',
             gap: 8,
-            background: 'rgba(99, 102, 241, 0.12)',
-            border: '1px solid rgba(99, 102, 241, 0.3)',
+            background: 'rgba(216, 117, 89, 0.12)',
+            border: '1px solid rgba(216, 117, 89, 0.3)',
             borderRadius: '999px',
             padding: '6px 18px',
             marginBottom: 18
@@ -329,7 +329,7 @@ export default function ReviewCarousel() {
         >
           What Pet Owners Say <br />
           <span style={{
-            background: 'linear-gradient(135deg, #6366f1 0%, #818cf8 100%)',
+            background: 'linear-gradient(135deg, #d87559 0%, #e39179 100%)',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
             backgroundClip: 'text'
@@ -402,7 +402,7 @@ export default function ReviewCarousel() {
               borderRadius: '999px',
               fontWeight: 800,
               fontSize: '.88rem',
-              boxShadow: '0 4px 16px rgba(99, 102, 241, 0.35)'
+              boxShadow: '0 4px 16px rgba(216, 117, 89, 0.35)'
             }}
           >
             <PenLine size={16} />
@@ -545,8 +545,8 @@ export default function ReviewCarousel() {
         .review-moving-card:hover {
           transform: translateY(-5px) scale(1.02) translateZ(0) !important;
           z-index: 10 !important;
-          border-color: rgba(99, 102, 241, 0.45) !important;
-          box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.5), 0 0 20px rgba(99, 102, 241, 0.2) !important;
+          border-color: rgba(216, 117, 89, 0.45) !important;
+          box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.5), 0 0 20px rgba(216, 117, 89, 0.2) !important;
         }
       `}</style>
     </section>
@@ -624,9 +624,9 @@ function ReviewCard({
             fontWeight: 800,
             padding: '3px 10px',
             borderRadius: '999px',
-            background: isLightMode ? '#eef2ff' : 'rgba(99, 102, 241, 0.12)',
-            color: '#6366f1',
-            border: '1px solid rgba(99, 102, 241, 0.25)',
+            background: isLightMode ? '#fcf6f3' : 'rgba(216, 117, 89, 0.12)',
+            color: '#d87559',
+            border: '1px solid rgba(216, 117, 89, 0.25)',
             letterSpacing: '0.02em'
           }}
         >
@@ -657,7 +657,7 @@ function ReviewCard({
             width: '42px',
             height: '42px',
             borderRadius: '50%',
-            background: 'linear-gradient(135deg, #6366f1, #4f46e5)',
+            background: 'linear-gradient(135deg, #d87559, #c26247)',
             color: '#ffffff',
             display: 'flex',
             alignItems: 'center',
@@ -667,7 +667,7 @@ function ReviewCard({
             textTransform: 'uppercase',
             flexShrink: 0,
             overflow: 'hidden',
-            boxShadow: '0 2px 10px rgba(99, 102, 241, 0.3)',
+            boxShadow: '0 2px 10px rgba(216, 117, 89, 0.3)',
             border: '2px solid rgba(255, 255, 255, 0.2)'
           }}
         >

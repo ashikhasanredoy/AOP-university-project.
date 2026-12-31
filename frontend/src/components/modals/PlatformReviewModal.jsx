@@ -101,7 +101,7 @@ export default function PlatformReviewModal({ isOpen, onClose }) {
                     <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                       {/* Avatar */}
                       <div style={{
-                        width: '42px', height: '42px', borderRadius: '50%', background: '#4f46e5', color: '#ffffff',
+                        width: '42px', height: '42px', borderRadius: '50%', background: '#c26247', color: '#ffffff',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '1rem',
                         textTransform: 'uppercase', flexShrink: 0,
                         overflow: 'hidden'

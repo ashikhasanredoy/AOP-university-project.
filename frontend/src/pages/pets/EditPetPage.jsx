@@ -202,7 +202,7 @@ export default function EditPetPage() {
                     <div key={v} onClick={() => setForm(f => ({...f, listing_type: v}))} style={{
                       padding: '14px', borderRadius: 'var(--radius-md)', cursor: 'pointer', transition: 'var(--transition)',
                       border: `2px solid ${form.listing_type === v ? 'var(--orange-500)' : 'rgba(255,255,255,.08)'}`,
-                      background: form.listing_type === v ? 'rgba(99, 102, 241,.08)' : 'rgba(255,255,255,.02)',
+                      background: form.listing_type === v ? 'rgba(216, 117, 89,.08)' : 'rgba(255,255,255,.02)',
                       textAlign: 'center',
                     }}>
                       <div style={{ fontWeight: 700, marginBottom: 4 }}>{label}</div>

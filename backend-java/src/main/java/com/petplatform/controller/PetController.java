@@ -11,10 +11,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.*;
 
@@ -34,7 +39,7 @@ public class PetController {
     @Autowired
     private ReviewRepository reviewRepository;
 
-    @GetMapping({"", "/"})
+    @GetMapping({ "", "/" })
     public ResponseEntity<?> getPets(
             @RequestParam(value = "pet_type", required = false) String petType,
             @RequestParam(value = "status", required = false) String status,
@@ -56,7 +61,7 @@ public class PetController {
         return ResponseEntity.ok(res);
     }
 
-    @GetMapping({"/categories/counts", "/categories/counts/"})
+    @GetMapping({ "/categories/counts", "/categories/counts/" })
     public ResponseEntity<?> getPetCategoryCounts() {
         List<Object[]> counts = petRepository.countAvailableByPetType();
         Map<String, Long> res = new LinkedHashMap<>();
@@ -73,12 +78,13 @@ public class PetController {
         return ResponseEntity.ok(res);
     }
 
-    @GetMapping({"/stats", "/stats/"})
+    @GetMapping({ "/stats", "/stats/" })
     public ResponseEntity<?> getPlatformStats() {
         long totalPets = petRepository.count();
         long totalShelters = shelterRepository.count();
         long totalAdoptions = petRepository.countByStatusIgnoreCaseIn(List.of("adopted", "sold"));
-        if (totalAdoptions == 0) totalAdoptions = 3961L;
+        if (totalAdoptions == 0)
+            totalAdoptions = 3961L;
 
         long totalReviews = reviewRepository.count();
         int happyOwners = 100;
@@ -96,58 +102,235 @@ public class PetController {
         return ResponseEntity.ok(stats);
     }
 
-    @GetMapping({"/locations", "/locations/"})
+    @GetMapping({ "/locations", "/locations/" })
     public ResponseEntity<?> getPetLocations() {
         return ResponseEntity.ok(petRepository.findDistinctLocations());
     }
 
-    @GetMapping({"/mine", "/mine/"})
+    @GetMapping({ "/mine", "/mine/" })
     public ResponseEntity<?> getMyPets(@AuthenticationPrincipal UserPrincipal principal) {
-        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        if (principal == null)
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         return ResponseEntity.ok(petRepository.findByOwnerId(principal.getId()));
     }
 
-    @GetMapping({"/mine/history", "/mine/history/"})
+    @GetMapping({ "/mine/history", "/mine/history/" })
     public ResponseEntity<?> getMyPetHistory(@AuthenticationPrincipal UserPrincipal principal) {
-        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        if (principal == null)
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         return ResponseEntity.ok(petRepository.findByOwnerId(principal.getId()));
     }
 
-    @GetMapping({"/{id}", "/{id}/"})
+    @GetMapping({ "/{id}", "/{id}/" })
     public ResponseEntity<?> getPetById(@PathVariable Long id) {
         return petRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PostMapping({"", "/"})
+    @PostMapping(value = { "", "/" }, consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> createPet(@RequestBody Pet pet, @AuthenticationPrincipal UserPrincipal principal) {
         if (principal != null) {
             pet.setOwnerId(principal.getId());
         }
+        if (pet.getBreed() == null)
+            pet.setBreed("");
+        if (pet.getColor() == null)
+            pet.setColor("");
+        if (pet.getDescription() == null)
+            pet.setDescription("");
+        if (pet.getLocation() == null)
+            pet.setLocation("Dhaka");
+        if (pet.getGender() == null)
+            pet.setGender("male");
+        if (pet.getPetType() == null)
+            pet.setPetType("dog");
+        if (pet.getListingType() == null)
+            pet.setListingType("adoption");
+        if (pet.getStatus() == null)
+            pet.setStatus("available");
+        if (pet.getCurrency() == null)
+            pet.setCurrency("BDT");
+        if (pet.getAge() == null)
+            pet.setAge(1);
         pet.setCreatedAt(Instant.now().toString());
         pet.setUpdatedAt(Instant.now().toString());
         Pet saved = petRepository.save(pet);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
-    @PatchMapping({"/{id}", "/{id}/"})
+    @PostMapping(value = { "", "/" }, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> createPetMultipart(MultipartHttpServletRequest request,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        Pet pet = new Pet();
+        if (principal != null) {
+            pet.setOwnerId(principal.getId());
+        } else {
+            pet.setOwnerId(1L);
+        }
+        pet.setName(request.getParameter("name") != null ? request.getParameter("name") : "My Pet");
+        pet.setPetType(request.getParameter("pet_type") != null ? request.getParameter("pet_type") : "dog");
+        pet.setBreed(request.getParameter("breed") != null ? request.getParameter("breed") : "");
+        pet.setGender(request.getParameter("gender") != null ? request.getParameter("gender") : "male");
+        pet.setColor(request.getParameter("color") != null ? request.getParameter("color") : "");
+        pet.setDescription(request.getParameter("description") != null ? request.getParameter("description") : "");
+        pet.setLocation(request.getParameter("location") != null ? request.getParameter("location") : "Dhaka");
+        pet.setListingType(
+                request.getParameter("listing_type") != null ? request.getParameter("listing_type") : "adoption");
+        pet.setStatus(request.getParameter("status") != null ? request.getParameter("status") : "available");
+        pet.setCurrency(request.getParameter("currency") != null ? request.getParameter("currency") : "BDT");
+
+        String ageStr = request.getParameter("age");
+        if (ageStr != null && !ageStr.isBlank()) {
+            try {
+                pet.setAge(Integer.parseInt(ageStr));
+            } catch (Exception ignored) {
+                pet.setAge(1);
+            }
+        } else {
+            pet.setAge(1);
+        }
+        String priceStr = request.getParameter("price");
+        if (priceStr != null && !priceStr.isBlank()) {
+            try {
+                pet.setPrice(Double.parseDouble(priceStr));
+            } catch (Exception ignored) {
+                pet.setPrice(0.0);
+            }
+        } else {
+            pet.setPrice(0.0);
+        }
+        pet.setIsVaccinated("true".equalsIgnoreCase(request.getParameter("is_vaccinated"))
+                || "1".equals(request.getParameter("is_vaccinated")));
+        pet.setIsNeutered("true".equalsIgnoreCase(request.getParameter("is_neutered"))
+                || "1".equals(request.getParameter("is_neutered")));
+        pet.setIsMicrochipped("true".equalsIgnoreCase(request.getParameter("is_microchipped"))
+                || "1".equals(request.getParameter("is_microchipped")));
+
+        MultipartFile photoFile = request.getFile("photo");
+        if (photoFile != null && !photoFile.isEmpty()) {
+            try {
+                Path uploadDir = Path.of("uploads/pets");
+                Files.createDirectories(uploadDir);
+                String ext = ".jpg";
+                String orig = photoFile.getOriginalFilename();
+                if (orig != null && orig.contains("."))
+                    ext = orig.substring(orig.lastIndexOf("."));
+                String fileName = "pet_" + System.currentTimeMillis() + ext;
+                Files.write(uploadDir.resolve(fileName), photoFile.getBytes());
+                pet.setPhoto("/uploads/pets/" + fileName);
+            } catch (Exception ignored) {
+            }
+        }
+
+        pet.setCreatedAt(Instant.now().toString());
+        pet.setUpdatedAt(Instant.now().toString());
+        Pet saved = petRepository.save(pet);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    }
+
+    @RequestMapping(value = { "/{id}", "/{id}/" }, method = { RequestMethod.PATCH,
+            RequestMethod.PUT }, consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> updatePet(@PathVariable Long id, @RequestBody Pet updated) {
         return petRepository.findById(id).map(p -> {
-            if (updated.getName() != null) p.setName(updated.getName());
-            if (updated.getPetType() != null) p.setPetType(updated.getPetType());
-            if (updated.getBreed() != null) p.setBreed(updated.getBreed());
-            if (updated.getPrice() != null) p.setPrice(updated.getPrice());
-            if (updated.getStatus() != null) p.setStatus(updated.getStatus());
-            if (updated.getIsVaccinated() != null) p.setIsVaccinated(updated.getIsVaccinated());
-            if (updated.getIsNeutered() != null) p.setIsNeutered(updated.getIsNeutered());
-            if (updated.getIsMicrochipped() != null) p.setIsMicrochipped(updated.getIsMicrochipped());
+            if (updated.getName() != null)
+                p.setName(updated.getName());
+            if (updated.getPetType() != null)
+                p.setPetType(updated.getPetType());
+            if (updated.getBreed() != null)
+                p.setBreed(updated.getBreed());
+            if (updated.getPrice() != null)
+                p.setPrice(updated.getPrice());
+            if (updated.getStatus() != null)
+                p.setStatus(updated.getStatus());
+            if (updated.getIsVaccinated() != null)
+                p.setIsVaccinated(updated.getIsVaccinated());
+            if (updated.getIsNeutered() != null)
+                p.setIsNeutered(updated.getIsNeutered());
+            if (updated.getIsMicrochipped() != null)
+                p.setIsMicrochipped(updated.getIsMicrochipped());
             p.setUpdatedAt(Instant.now().toString());
             return ResponseEntity.ok(petRepository.save(p));
         }).orElse(ResponseEntity.notFound().build());
     }
 
-    @DeleteMapping({"/{id}", "/{id}/"})
+    @RequestMapping(value = { "/{id}", "/{id}/" }, method = { RequestMethod.PATCH, RequestMethod.PUT,
+            RequestMethod.POST }, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> updatePetMultipart(@PathVariable Long id, MultipartHttpServletRequest request) {
+        return petRepository.findById(id).map(p -> {
+            String name = request.getParameter("name");
+            if (name != null)
+                p.setName(name);
+            String petType = request.getParameter("pet_type");
+            if (petType != null)
+                p.setPetType(petType);
+            String breed = request.getParameter("breed");
+            if (breed != null)
+                p.setBreed(breed);
+            String gender = request.getParameter("gender");
+            if (gender != null)
+                p.setGender(gender);
+            String color = request.getParameter("color");
+            if (color != null)
+                p.setColor(color);
+            String description = request.getParameter("description");
+            if (description != null)
+                p.setDescription(description);
+            String location = request.getParameter("location");
+            if (location != null)
+                p.setLocation(location);
+            String listingType = request.getParameter("listing_type");
+            if (listingType != null)
+                p.setListingType(listingType);
+            String status = request.getParameter("status");
+            if (status != null)
+                p.setStatus(status);
+            String ageStr = request.getParameter("age");
+            if (ageStr != null && !ageStr.isBlank()) {
+                try {
+                    p.setAge(Integer.parseInt(ageStr));
+                } catch (Exception ignored) {
+                }
+            }
+            String priceStr = request.getParameter("price");
+            if (priceStr != null && !priceStr.isBlank()) {
+                try {
+                    p.setPrice(Double.parseDouble(priceStr));
+                } catch (Exception ignored) {
+                }
+            }
+            String vacc = request.getParameter("is_vaccinated");
+            if (vacc != null)
+                p.setIsVaccinated("true".equalsIgnoreCase(vacc) || "1".equals(vacc));
+            String neut = request.getParameter("is_neutered");
+            if (neut != null)
+                p.setIsNeutered("true".equalsIgnoreCase(neut) || "1".equals(neut));
+            String chip = request.getParameter("is_microchipped");
+            if (chip != null)
+                p.setIsMicrochipped("true".equalsIgnoreCase(chip) || "1".equals(chip));
+
+            MultipartFile photoFile = request.getFile("photo");
+            if (photoFile != null && !photoFile.isEmpty()) {
+                try {
+                    Path uploadDir = Path.of("uploads/pets");
+                    Files.createDirectories(uploadDir);
+                    String ext = ".jpg";
+                    String orig = photoFile.getOriginalFilename();
+                    if (orig != null && orig.contains("."))
+                        ext = orig.substring(orig.lastIndexOf("."));
+                    String fileName = "pet_" + System.currentTimeMillis() + ext;
+                    Files.write(uploadDir.resolve(fileName), photoFile.getBytes());
+                    p.setPhoto("/uploads/pets/" + fileName);
+                } catch (Exception ignored) {
+                }
+            }
+
+            p.setUpdatedAt(Instant.now().toString());
+            return ResponseEntity.ok(petRepository.save(p));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping({ "/{id}", "/{id}/" })
     public ResponseEntity<?> deletePet(@PathVariable Long id) {
         if (petRepository.existsById(id)) {
             petRepository.deleteById(id);
@@ -156,12 +339,12 @@ public class PetController {
         return ResponseEntity.notFound().build();
     }
 
-    @GetMapping({"/{id}/health", "/{id}/health/", "/{id}/health-records", "/{id}/health-records/"})
+    @GetMapping({ "/{id}/health", "/{id}/health/", "/{id}/health-records", "/{id}/health-records/" })
     public ResponseEntity<?> getHealthRecords(@PathVariable Long id) {
         return ResponseEntity.ok(healthRecordRepository.findByPetId(id));
     }
 
-    @PostMapping({"/{id}/health", "/{id}/health/", "/{id}/health-records", "/{id}/health-records/"})
+    @PostMapping({ "/{id}/health", "/{id}/health/", "/{id}/health-records", "/{id}/health-records/" })
     public ResponseEntity<?> addHealthRecord(@PathVariable Long id, @RequestBody HealthRecord record) {
         record.setPetId(id);
         record.setCreatedAt(Instant.now().toString());
@@ -169,7 +352,7 @@ public class PetController {
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
-    @PostMapping({"/{id}/health/sync-vaccinations", "/{id}/health/sync-vaccinations/"})
+    @PostMapping({ "/{id}/health/sync-vaccinations", "/{id}/health/sync-vaccinations/" })
     public ResponseEntity<?> syncVaccinations(@PathVariable Long id) {
         return ResponseEntity.ok(Map.of("success", true, "message", "Vaccination roadmap synced successfully"));
     }

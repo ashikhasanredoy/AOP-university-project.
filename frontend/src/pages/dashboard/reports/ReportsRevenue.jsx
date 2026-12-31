@@ -7,7 +7,7 @@ import jsPDF from 'jspdf'
 
 import { exportToExcel, exportToCSV } from '../../../utils/excelExport'
 
-const PIE_COLORS = ['#6366f1', '#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#ef4444']
+const PIE_COLORS = ['#d87559', '#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#ef4444']
 
 export default function ReportsRevenue({ startDate, endDate }) {
   const [data, setData] = useState(null)
@@ -20,7 +20,7 @@ export default function ReportsRevenue({ startDate, endDate }) {
         const res = await fetchRevenueReport({ start_date: startDate, end_date: endDate })
         setData(res.data)
       } catch {
-        toast.error('Failed to load revenue report')
+        toast.error('Failed to load revenue report', { id: 'report-revenue-error' })
       } finally {
         setLoading(false)
       }
@@ -79,7 +79,7 @@ export default function ReportsRevenue({ startDate, endDate }) {
           </div>
         </div>
         <div className="card" style={{ padding: 20, display: 'flex', alignItems: 'center', gap: 16 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 12, background: '#6366f122', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6366f1' }}><DollarSign size={22} /></div>
+          <div style={{ width: 44, height: 44, borderRadius: 12, background: '#d8755922', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#d87559' }}><DollarSign size={22} /></div>
           <div>
             <div style={{ fontSize: '1.5rem', fontWeight: 900, lineHeight: 1 }}>{data.chart_data.length}</div>
             <div style={{ color: 'var(--gray-400)', fontSize: '0.8rem', marginTop: 4 }}>Revenue Days</div>

@@ -174,7 +174,7 @@ export default function VeterinariansPage() {
       
       <div style={{ textAlign: 'center', marginBottom: 50 }} data-aos="fade-up">
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(2rem, 5vw, 3.2rem)', fontWeight: 800, marginBottom: 16 }}>
-          👨‍⚕️ <span style={{ background: 'linear-gradient(135deg, #6366f1, #818cf8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>Find Veterinarians</span>
+          👨‍⚕️ <span style={{ background: 'linear-gradient(135deg, #d87559, #e39179)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>Find Veterinarians</span>
         </h1>
         <p style={{ color: 'var(--gray-400)', maxWidth: 650, margin: '0 auto', lineHeight: 1.6, fontSize: '1.05rem' }}>
           Connect with highly experienced specialist surgeons, government vet surgeons, and private practitioners for your pet's healthcare needs across Bangladesh.
@@ -228,7 +228,7 @@ export default function VeterinariansPage() {
                         <div style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6', fontSize: '0.65rem', fontWeight: 900, padding: '4px 8px', borderRadius: '6px', textTransform: 'uppercase', letterSpacing: '0.05em', border: '1px solid rgba(59, 130, 246, 0.2)' }}>Online Booking</div>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--orange-400)', background: 'rgba(99, 102, 241, 0.1)', padding: '2px 8px', borderRadius: '5px' }}>{doc.specialization || 'General Practice'}</span>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--orange-400)', background: 'rgba(216, 117, 89, 0.1)', padding: '2px 8px', borderRadius: '5px' }}>{doc.specialization || 'General Practice'}</span>
                         <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--gray-500)' }}>Reg: {doc.bvc_number}</span>
                       </div>
                     </div>

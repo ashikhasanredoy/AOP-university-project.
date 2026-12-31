@@ -104,7 +104,7 @@ export default function PetDiseaseGuide() {
           </Link>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <div style={{ width: 64, height: 64, borderRadius: '18px', background: 'rgba(99, 102, 241,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--orange-400)' }}>
+          <div style={{ width: 64, height: 64, borderRadius: '18px', background: 'rgba(216, 117, 89,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--orange-400)' }}>
             <Heart size={32} />
           </div>
           <div>
@@ -152,7 +152,7 @@ export default function PetDiseaseGuide() {
       ))}
 
       {/* Advice Section */}
-      <div className="card" style={{ padding: '40px', textAlign: 'center', background: 'rgba(99, 102, 241,0.03)', border: '1px solid rgba(99, 102, 241,0.1)' }} data-aos="zoom-in">
+      <div className="card" style={{ padding: '40px', textAlign: 'center', background: 'rgba(216, 117, 89,0.03)', border: '1px solid rgba(216, 117, 89,0.1)' }} data-aos="zoom-in">
         <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--orange-500)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', margin: '0 auto 20px' }}>
           <Stethoscope size={28} />
         </div>

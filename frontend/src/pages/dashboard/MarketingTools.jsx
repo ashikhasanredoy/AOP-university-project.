@@ -26,7 +26,7 @@ export default function MarketingTools() {
     border: '#E2E8F0',
     green:  '#10B981',
     red:    '#EF4444',
-    orange: '#6366f1',
+    orange: '#d87559',
     gray:   '#64748B',
     lblue:  'rgba(74,144,226,0.08)',
     shadow: '0 4px 20px rgba(0,0,0,0.05)',
@@ -39,7 +39,7 @@ export default function MarketingTools() {
     border: 'rgba(255,255,255,0.08)',
     green:  '#10B981',
     red:    '#EF4444',
-    orange: '#6366f1',
+    orange: '#d87559',
     gray:   '#9494B8',
     lblue:  'rgba(74,144,226,0.15)',
     shadow: '0 10px 30px rgba(0,0,0,0.4)',
@@ -82,14 +82,14 @@ export default function MarketingTools() {
     background: activeTab === id ? C.orange : 'transparent',
     color: activeTab === id ? '#fff' : C.gray,
     border: activeTab === id ? `1px solid ${C.orange}` : `1px solid transparent`,
-    boxShadow: activeTab === id ? `0 8px 20px rgba(99, 102, 241, 0.25)` : 'none'
+    boxShadow: activeTab === id ? `0 8px 20px rgba(216, 117, 89, 0.25)` : 'none'
   })
 
   return (
     <div style={{ paddingBottom: '40px' }}>
       <div style={{ marginBottom: '32px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
-          <div style={{ background: 'linear-gradient(135deg, #6366f1, #fbbf24)', padding: '10px', borderRadius: '14px', color: '#fff' }}>
+          <div style={{ background: 'linear-gradient(135deg, #d87559, #fbbf24)', padding: '10px', borderRadius: '14px', color: '#fff' }}>
             <Sparkles size={24} />
           </div>
           <h2 style={{ fontSize: '1.8rem', fontWeight: 800, color: C.dark, margin: 0, fontFamily: 'var(--font-display)' }}>
@@ -132,9 +132,9 @@ export default function MarketingTools() {
 
       <style>{`
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .wow-input:focus { border-color: var(--orange-500) !important; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important; }
+        .wow-input:focus { border-color: var(--orange-500) !important; box-shadow: 0 0 0 3px rgba(216, 117, 89, 0.15) !important; }
         .wow-table tr { transition: background 0.15s ease; }
-        .wow-table tr:hover { background: rgba(99, 102, 241, 0.03) !important; }
+        .wow-table tr:hover { background: rgba(216, 117, 89, 0.03) !important; }
       `}</style>
     </div>
   )
@@ -575,7 +575,7 @@ function FeaturedProductSystem({ products, refresh, C }) {
             borderRadius: '20px', 
             overflow: 'hidden', 
             border: p.is_featured ? `2px solid ${C.orange}` : `1px solid ${C.border}`,
-            boxShadow: p.is_featured ? `0 10px 25px rgba(99, 102, 241, 0.15)` : C.shadow,
+            boxShadow: p.is_featured ? `0 10px 25px rgba(216, 117, 89, 0.15)` : C.shadow,
             position: 'relative'
           }}>
             <button 

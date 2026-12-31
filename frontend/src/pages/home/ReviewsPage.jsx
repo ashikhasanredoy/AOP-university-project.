@@ -207,14 +207,14 @@ export default function ReviewsPage() {
                 return (
                   <div key={r.id} className="card" style={{ 
                     padding: '24px', 
-                    border: isMyReview ? '2px solid #4f46e5' : '1px solid var(--border-color)', 
+                    border: isMyReview ? '2px solid #c26247' : '1px solid var(--border-color)', 
                     boxShadow: 'var(--shadow-sm)',
                     position: 'relative',
                     transition: 'all 0.3s ease'
                   }}>
                     {isMyReview && (
                       <span style={{ 
-                        position: 'absolute', top: '-12px', right: '24px', background: '#4f46e5', color: '#fff', 
+                        position: 'absolute', top: '-12px', right: '24px', background: '#c26247', color: '#fff', 
                         padding: '2px 10px', borderRadius: '12px', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase'
                       }}>
                         Your Review
@@ -230,7 +230,7 @@ export default function ReviewsPage() {
                       >
                         {/* Avatar */}
                         <div style={{
-                          width: '46px', height: '46px', borderRadius: '50%', background: isMyReview ? '#4f46e5' : '#64748b', color: '#ffffff',
+                          width: '46px', height: '46px', borderRadius: '50%', background: isMyReview ? '#c26247' : '#64748b', color: '#ffffff',
                           display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '1.1rem',
                           textTransform: 'uppercase', flexShrink: 0,
                           overflow: 'hidden'
