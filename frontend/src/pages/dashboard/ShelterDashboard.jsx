@@ -26,18 +26,18 @@ import TrackOrderPanel from '../../components/ui/TrackOrderPanel'
 import LocationShareModal from '../../components/ui/LocationShareModal'
 
 const NAV_ITEMS = [
-  { key: 'shelters',   label: '🏠 My Shelters',        icon: <Home size={16} /> },
-  { key: 'bookings',   label: '📅 Bookings Incoming',  icon: <Calendar size={16} /> },
-  { key: 'history',    label: '✅ Successful Service', icon: <CheckCircle size={16} /> },
-  { key: 'bootcamps',  label: '🎓 Bootcamps',           icon: <GraduationCap size={16} /> },
-  { key: 'pets',       label: '🐾 My Pets',            icon: <PawPrint size={16} /> },
-  { key: 'requests',   label: '❤️ Requests Sent',       icon: <Heart size={16} /> },
-  { key: 'incoming',   label: '📥 Adopting or Buying',  icon: <Heart size={16} /> },
-  { key: 'track',      label: '🔍 Track Order',          icon: <Package size={16} /> },
-  { key: 'reports',    label: '📊 Reports',             icon: <BarChart2 size={16} /> },
-  { key: 'televet',    label: '🩺 TeleVet History',    icon: <HeartPulse size={16} /> },
-  { key: 'appointments', label: '🩺 Dr. Appointments', icon: <Stethoscope size={16} /> },
-  { key: 'notif',      label: '🔔 Notifications',       icon: <Bell size={16} /> },
+  { key: 'shelters',     label: 'My Shelters',         icon: <Home size={16} /> },
+  { key: 'bookings',     label: 'Bookings Incoming',   icon: <Calendar size={16} /> },
+  { key: 'history',      label: 'Successful Service',  icon: <CheckCircle size={16} /> },
+  { key: 'bootcamps',    label: 'Bootcamps',           icon: <GraduationCap size={16} /> },
+  { key: 'pets',         label: 'My Pets',             icon: <PawPrint size={16} /> },
+  { key: 'requests',     label: 'Requests Sent',       icon: <Heart size={16} /> },
+  { key: 'incoming',     label: 'Adopting or Buying',  icon: <Heart size={16} /> },
+  { key: 'track',        label: 'Track Order',         icon: <Package size={16} /> },
+  { key: 'reports',      label: 'Reports',             icon: <BarChart2 size={16} /> },
+  { key: 'televet',      label: 'TeleVet History',     icon: <HeartPulse size={16} /> },
+  { key: 'appointments', label: 'Dr. Appointments',    icon: <Stethoscope size={16} /> },
+  { key: 'notif',        label: 'Notifications',       icon: <Bell size={16} /> },
 ]
 
 const calculateTimeLeft = (date) => {
@@ -633,8 +633,9 @@ export default function ShelterDashboard() {
       <div className="dashboard-layout">
         <aside className="sidebar">
           <p style={{ fontSize: '.75rem', fontWeight: 700, color: 'var(--gray-500)', textTransform: 'uppercase', marginBottom: 10, padding: '0 4px' }}>Shelter Space</p>
-          {NAV_ITEMS.map(({ key, label }) => (
-            <button key={key} className={`sidebar-link ${tab === key || (key === 'shelters' && tab === 'services') ? 'active' : ''}`} onClick={() => { setTab(key); setManageShelterId(null); }}>
+          {NAV_ITEMS.map(({ key, label, icon }) => (
+            <button key={key} className={`sidebar-link ${tab === key || (key === 'shelters' && tab === 'services') ? 'active' : ''}`} onClick={() => { setTab(key); setManageShelterId(null); }} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ color: (tab === key || (key === 'shelters' && tab === 'services')) ? 'inherit' : 'var(--gray-500)', display: 'inline-flex' }}>{icon}</span>
               {label}
             </button>
           ))}
@@ -681,8 +682,16 @@ export default function ShelterDashboard() {
                                 )}
                               </div>
                               <div>
-                                <h3 style={{ fontWeight: 800 }}>{em.doctor_details?.full_name || 'Assigned Doctor'}</h3>
-                                <p style={{ fontSize: '.8rem', color: 'var(--orange-400)', fontWeight: 600 }}>{capitalize(em.doctor_details?.specialization || 'general')}</p>
+                                <h3 style={{ fontWeight: 800, margin: 0 }}>{em.doctor_details?.full_name || em.doctor_name || 'Assigned Doctor'}</h3>
+                                <p style={{ fontSize: '.82rem', color: 'var(--orange-400)', fontWeight: 600, margin: '2px 0' }}>
+                                  {capitalize(em.doctor_details?.specialization || 'General Veterinary')}
+                                  {em.doctor_details?.bvc_number ? ` · BVC: ${em.doctor_details.bvc_number}` : ''}
+                                </p>
+                                {(em.doctor_details?.email || em.doctor_details?.phone) && (
+                                  <p style={{ fontSize: '.76rem', color: 'var(--gray-400)', margin: '2px 0 4px' }}>
+                                    {[em.doctor_details?.email, em.doctor_details?.phone].filter(Boolean).join(' · ')}
+                                  </p>
+                                )}
                                 <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
                                   <span className={`badge ${STATUS_BADGE[em.status] || 'badge-gray'}`}>{capitalize(em.status)}</span>
                                   <span style={{ fontSize: '.75rem', color: 'var(--gray-500)' }}>{formatDate(em.created_at)}</span>
@@ -923,7 +932,7 @@ export default function ShelterDashboard() {
                                   <div style={{ width: 44, height: 44, borderRadius: 10, background: 'var(--blue-900)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem' }}>🎓</div>
                                   <div>
                                     <p style={{ fontSize: '.75rem', fontWeight: 600, color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Bootcamp Request</p>
-                                    <h3 style={{ fontWeight: 800, fontSize: '1.2rem', color: '#fff' }}>{bk.bootcamp_detail?.title}</h3>
+                                    <h3 style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--gray-100)' }}>{bk.bootcamp_detail?.title}</h3>
                                   </div>
                                 </div>
                                 <div style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
@@ -937,14 +946,14 @@ export default function ShelterDashboard() {
                                   <div style={{ width: 44, height: 44, borderRadius: 10, background: 'var(--gray-800)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem' }}>🐾</div>
                                   <div>
                                     <p style={{ fontSize: '.75rem', fontWeight: 600, color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Pet Information</p>
-                                    <h3 style={{ fontWeight: 800, fontSize: '1.1rem', color: '#fff' }}>
+                                    <h3 style={{ fontWeight: 800, fontSize: '1.1rem', color: 'var(--gray-100)' }}>
                                       {bk.pet_detail?.name} <span style={{ fontWeight: 400, color: 'var(--gray-400)', fontSize: '.9rem' }}>({capitalize(bk.pet_detail?.pet_type || '')})</span>
                                     </h3>
                                   </div>
                                 </div>
                                 <div className="grid-2" style={{ gap: '8px 20px', marginBottom: 16 }}>
                                   <p style={{ fontSize: '.85rem', color: 'var(--gray-400)' }}>Breed: <span style={{ color: 'var(--gray-200)', fontWeight: 500 }}>{bk.pet_detail?.breed || 'Unknown'}</span></p>
-                                  <p style={{ fontSize: '.85rem', color: 'var(--gray-400)' }}>Age: <span style={{ color: 'var(--gray-200)', fontWeight: 500 }}>{bk.pet_detail?.age_display}</span></p>
+                                  <p style={{ fontSize: '.85rem', color: 'var(--gray-400)' }}>Age: <span style={{ color: 'var(--gray-200)', fontWeight: 500 }}>{bk.pet_detail?.age_display || 'Unknown'}</span></p>
                                   <p style={{ fontSize: '.85rem', color: 'var(--gray-400)' }}>Gender: <span style={{ color: 'var(--gray-200)', fontWeight: 500 }}>{capitalize(bk.pet_detail?.gender || 'unknown')}</span></p>
                                   <p style={{ fontSize: '.85rem', color: 'var(--gray-400)' }}>Service: <span style={{ color: 'var(--orange-400)', fontWeight: 600 }}>{bk.service_detail?.name}</span></p>
                                 </div>
@@ -1323,11 +1332,31 @@ export default function ShelterDashboard() {
                         <div key={r.id} className="card" style={{ padding: 20, marginBottom: 14 }}>
                           <div style={{ display: 'flex', justify: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
                             <div style={{ flex: 1 }}>
-                              <p style={{ fontWeight: 600, marginBottom: 4 }}>For: <Link to={`/pets/${r.pet}`} style={{ color: 'var(--orange-400)' }}>{r.pet_detail?.name || `Pet #${r.pet}`}</Link></p>
-                              <p style={{ color: 'var(--gray-400)', fontSize: '.83rem', marginBottom: 2 }}>From: <Link to={`/users/${r.requester}`} style={{ color: 'var(--orange-400)' }}>{r.requester_detail?.username || r.requester}</Link></p>
-                              {r.requester_detail?.phone && <p style={{ color: 'var(--gray-500)', fontSize: '.8rem', marginBottom: 2 }}>📞 {r.requester_detail.phone}</p>}
-                              {r.requester_detail?.email && <p style={{ color: 'var(--gray-500)', fontSize: '.8rem', marginBottom: 6 }}>✉️ {r.requester_detail.email}</p>}
-                              {r.message && <p style={{ color: 'var(--gray-300)', fontSize: '.85rem', fontStyle: 'italic' }}>"{r.message}"</p>}
+                              <p style={{ fontWeight: 700, fontSize: '.98rem', marginBottom: 6 }}>
+                                For: <Link to={`/pets/${r.pet}`} style={{ color: 'var(--orange-400)' }}>{r.pet_detail?.name || r.pet_name || `Pet #${r.pet}`}</Link>
+                                {r.pet_detail?.pet_type && (
+                                  <span style={{ color: 'var(--gray-500)', fontWeight: 500, fontSize: '.82rem', marginLeft: 6 }}>
+                                    ({capitalize(r.pet_detail.pet_type)}{r.pet_detail?.breed ? ` · ${r.pet_detail.breed}` : ''})
+                                  </span>
+                                )}
+                              </p>
+                              <p style={{ color: 'var(--gray-300)', fontSize: '.86rem', fontWeight: 600, marginBottom: 4 }}>
+                                From: <Link to={`/users/${r.requester}`} style={{ color: 'var(--orange-400)' }}>{r.requester_detail?.full_name || r.requester_detail?.username || r.requester_name || `User #${r.requester}`}</Link>
+                              </p>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', marginBottom: 8 }}>
+                                {r.requester_detail?.email && <p style={{ color: 'var(--gray-400)', fontSize: '.8rem', margin: 0 }}>✉️ {r.requester_detail.email}</p>}
+                                {r.requester_detail?.phone && <p style={{ color: 'var(--gray-400)', fontSize: '.8rem', margin: 0 }}>📞 {r.requester_detail.phone}</p>}
+                                {r.requester_detail?.location && <p style={{ color: 'var(--gray-400)', fontSize: '.8rem', margin: 0 }}>📍 {r.requester_detail.location}</p>}
+                              </div>
+                              {(r.experience_level || r.home_description || r.has_other_pets != null || r.has_children != null) && (
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', fontSize: '.78rem', color: 'var(--gray-400)', marginBottom: 8 }}>
+                                  {r.experience_level && <span>Experience: <strong style={{ color: 'var(--gray-200)' }}>{capitalize(r.experience_level)}</strong></span>}
+                                  {r.has_other_pets != null && <span>Other Pets: <strong style={{ color: 'var(--gray-200)' }}>{r.has_other_pets ? 'Yes' : 'No'}</strong></span>}
+                                  {r.has_children != null && <span>Children: <strong style={{ color: 'var(--gray-200)' }}>{r.has_children ? 'Yes' : 'No'}</strong></span>}
+                                  {r.home_description && <span>Home: <strong style={{ color: 'var(--gray-200)' }}>{r.home_description}</strong></span>}
+                                </div>
+                              )}
+                              {r.message && <p style={{ color: 'var(--gray-300)', fontSize: '.85rem', fontStyle: 'italic', margin: 0 }}>"{r.message}"</p>}
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                               <span className={`badge ${STATUS_BADGE[r.status] || 'badge-gray'}`}>{capitalize(r.status)}</span>

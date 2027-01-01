@@ -418,7 +418,7 @@ export default function DoctorDashboard() {
             <button key={t} className={`tab-btn ${activeTab === t ? 'active' : ''}`}
               onClick={() => setActiveTab(t)}
               style={{ color: activeTab === t ? 'var(--orange-400)' : undefined, borderBottomColor: activeTab === t ? 'var(--orange-400)' : undefined }}>
-              {t === 'overview' ? '📊 Overview' : t === 'appointments' ? '📅 Appointments' : t === 'blogs' ? '📝 My Blogs' : '👤 My Profile'}
+              {t === 'overview' ? 'Overview' : t === 'appointments' ? 'Appointments' : t === 'blogs' ? 'My Blogs' : 'My Profile'}
             </button>
           ))}
         </div>

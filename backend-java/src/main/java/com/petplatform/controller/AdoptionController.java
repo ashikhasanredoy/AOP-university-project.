@@ -50,7 +50,9 @@ public class AdoptionController {
         if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
             SELECT ar.*, p.name AS pet_name, p.pet_type, p.breed, p.photo AS pet_photo, p.location AS pet_location,
-                   COALESCE(NULLIF(TRIM(COALESCE(o.first_name,'') || ' ' || COALESCE(o.last_name,'')), ''), o.username, 'Owner') AS owner_name
+                   p.listing_type, p.price AS pet_price, p.owner_id,
+                   COALESCE(NULLIF(TRIM(COALESCE(o.first_name,'') || ' ' || COALESCE(o.last_name,'')), ''), o.username, 'Owner') AS owner_name,
+                   o.username AS owner_username, o.email AS owner_email, o.phone AS owner_phone, o.location AS owner_location
             FROM adoptions_adoptionrequest ar
             LEFT JOIN pets_pet p ON ar.pet_id = p.id
             LEFT JOIN accounts_customuser o ON p.owner_id = o.id
@@ -59,6 +61,7 @@ public class AdoptionController {
             """, principal.getId());
         for (Map<String, Object> r : rows) {
             r.put("pet", r.get("pet_id"));
+            r.put("requester", r.get("requester_id"));
             if (r.get("pet_id") != null) {
                 Map<String, Object> pd = new LinkedHashMap<>();
                 pd.put("id", r.get("pet_id"));
@@ -67,7 +70,19 @@ public class AdoptionController {
                 pd.put("breed", r.get("breed"));
                 pd.put("photo", r.get("pet_photo"));
                 pd.put("location", r.get("pet_location"));
+                pd.put("listing_type", r.get("listing_type"));
+                pd.put("price", r.get("pet_price"));
                 r.put("pet_detail", pd);
+            }
+            if (r.get("owner_id") != null) {
+                Map<String, Object> od = new LinkedHashMap<>();
+                od.put("id", r.get("owner_id"));
+                od.put("username", r.getOrDefault("owner_name", r.getOrDefault("owner_username", "Owner")));
+                od.put("full_name", r.getOrDefault("owner_name", "Owner"));
+                od.put("email", r.get("owner_email"));
+                od.put("phone", r.get("owner_phone"));
+                od.put("location", r.get("owner_location"));
+                r.put("owner_detail", od);
             }
         }
         return ResponseEntity.ok(rows);
@@ -77,15 +92,44 @@ public class AdoptionController {
     public ResponseEntity<?> getIncomingAdoptions(@AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
-            SELECT ar.*, p.name AS pet_name, p.pet_type, p.breed, p.photo AS pet_photo,
+            SELECT ar.*, p.name AS pet_name, p.pet_type, p.breed, p.photo AS pet_photo, p.location AS pet_location,
+                   p.listing_type, p.price AS pet_price,
                    COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username, 'User') AS requester_name,
-                   u.email AS requester_email
+                   u.username AS requester_username, u.email AS requester_email,
+                   u.phone AS requester_phone, u.location AS requester_location, u.avatar AS requester_avatar
             FROM adoptions_adoptionrequest ar
             INNER JOIN pets_pet p ON ar.pet_id = p.id
             LEFT JOIN accounts_customuser u ON ar.requester_id = u.id
             WHERE p.owner_id = ?
             ORDER BY ar.id DESC
             """, principal.getId());
+        for (Map<String, Object> r : rows) {
+            r.put("pet", r.get("pet_id"));
+            r.put("requester", r.get("requester_id"));
+            if (r.get("pet_id") != null) {
+                Map<String, Object> pd = new LinkedHashMap<>();
+                pd.put("id", r.get("pet_id"));
+                pd.put("name", r.get("pet_name") != null ? r.get("pet_name") : ("Pet #" + r.get("pet_id")));
+                pd.put("pet_type", r.get("pet_type"));
+                pd.put("breed", r.get("breed"));
+                pd.put("photo", r.get("pet_photo"));
+                pd.put("location", r.get("pet_location"));
+                pd.put("listing_type", r.get("listing_type"));
+                pd.put("price", r.get("pet_price"));
+                r.put("pet_detail", pd);
+            }
+            if (r.get("requester_id") != null) {
+                Map<String, Object> rd = new LinkedHashMap<>();
+                rd.put("id", r.get("requester_id"));
+                rd.put("username", r.getOrDefault("requester_name", r.getOrDefault("requester_username", "User")));
+                rd.put("full_name", r.getOrDefault("requester_name", "User"));
+                rd.put("email", r.get("requester_email"));
+                rd.put("phone", r.get("requester_phone"));
+                rd.put("location", r.get("requester_location"));
+                rd.put("avatar", r.get("requester_avatar"));
+                r.put("requester_detail", rd);
+            }
+        }
         return ResponseEntity.ok(rows);
     }
 

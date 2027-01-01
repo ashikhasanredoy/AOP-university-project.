@@ -23,7 +23,7 @@ const QUICK_LINKS = [
   { label: 'Browse Adoptable Pets', tag: '/pets', path: '/pets', icon: PawPrint },
   { label: 'Explore Verified Shelters', tag: '/shelters', path: '/shelters', icon: Building2 },
   { label: 'Pet Shop & Supplies', tag: '/shop', path: '/shop', icon: ShoppingBag },
-  { label: 'Pet Disease & Health Guide', tag: '/disease-guide', path: '/disease-guide', icon: BookOpen },
+  { label: 'Pet Disease & Health Guide', tag: '/health-guide', path: '/health-guide', icon: BookOpen },
 ];
 
 const CATEGORY_TABS = [
@@ -86,7 +86,8 @@ export default function GlobalSearchBar({ isOpenModal = true, onClose, onSelect 
   };
 
   const fetchResults = useCallback(async (searchQuery, searchCategory) => {
-    if (!searchQuery || searchQuery.trim().length < 2) {
+    const clean = (searchQuery || '').trim();
+    if (clean.length < 1) {
       setResults([]);
       setLoading(false);
       return;
@@ -95,7 +96,7 @@ export default function GlobalSearchBar({ isOpenModal = true, onClose, onSelect 
     setLoading(true);
     try {
       const { data } = await api.get(
-        `/api/core/search/?q=${encodeURIComponent(searchQuery)}&category=${encodeURIComponent(searchCategory)}`
+        `/api/core/search/?q=${encodeURIComponent(clean)}&category=${encodeURIComponent(searchCategory)}`
       );
       setResults(data.results || []);
       setSelectedIndex(-1);
@@ -112,10 +113,10 @@ export default function GlobalSearchBar({ isOpenModal = true, onClose, onSelect 
   useEffect(() => {
     if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
 
-    if (query.trim().length >= 2) {
+    if (query.trim().length >= 1) {
       debounceTimeout.current = setTimeout(() => {
         fetchResults(query, category);
-      }, 220);
+      }, 180);
     } else {
       setResults([]);
     }
@@ -160,8 +161,9 @@ export default function GlobalSearchBar({ isOpenModal = true, onClose, onSelect 
   };
 
   const highlightMatch = (text, term) => {
-    if (!term || !text) return text;
-    const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    const cleanTerm = (term || '').trim();
+    if (!cleanTerm || !text) return text;
+    const regex = new RegExp(`(${cleanTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
     const parts = String(text).split(regex);
     return parts.map((part, i) =>
       regex.test(part) ? (

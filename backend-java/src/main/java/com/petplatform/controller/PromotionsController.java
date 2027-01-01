@@ -95,6 +95,104 @@ public class PromotionsController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping({"/coupons/validate_coupon", "/coupons/validate_coupon/", "/coupons/validate", "/coupons/validate/"})
+    @SuppressWarnings("unchecked")
+    public ResponseEntity<?> validateCoupon(@RequestBody Map<String, Object> body) {
+        String code = str(body, "code", "").toUpperCase();
+        if (code.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Please enter a promo code."));
+        }
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT * FROM promotions_coupon WHERE upper(code) = ? ORDER BY id DESC LIMIT 1", code);
+        if (rows.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Invalid promo code."));
+        }
+        Map<String, Object> coupon = new LinkedHashMap<>(rows.get(0));
+        boolean isActive = !(coupon.get("is_active") instanceof Number n) || n.intValue() != 0;
+        if (!isActive) {
+            return ResponseEntity.badRequest().body(Map.of("error", "This promo code is currently inactive."));
+        }
+        Object expObj = coupon.get("expiry_date");
+        if (expObj != null && !expObj.toString().isBlank()) {
+            try {
+                String expStr = expObj.toString().trim();
+                java.time.LocalDate expDate = java.time.LocalDate.parse(expStr.length() >= 10 ? expStr.substring(0, 10) : expStr);
+                if (expDate.isBefore(java.time.LocalDate.now())) {
+                    return ResponseEntity.badRequest().body(Map.of("error", "This promo code has expired."));
+                }
+            } catch (Exception ignored) {}
+        }
+        int usageLimit = coupon.get("usage_limit") instanceof Number ul ? ul.intValue() : 0;
+        int usageCount = coupon.get("usage_count") instanceof Number uc ? uc.intValue() : 0;
+        if (usageLimit > 0 && usageCount >= usageLimit) {
+            return ResponseEntity.badRequest().body(Map.of("error", "This promo code has reached its usage limit."));
+        }
+
+        Long couponSellerId = coupon.get("seller_id") instanceof Number s ? s.longValue() : null;
+        String applyTo = str(coupon, "apply_to", "all").toLowerCase();
+        Long targetId = coupon.get("target_id") instanceof Number t ? t.longValue() : null;
+        String discountType = str(coupon, "discount_type", "percentage").toLowerCase();
+        double discountValue = dbl(coupon.get("discount_value"), 0.0);
+
+        List<Map<String, Object>> cartItems = body.get("items") instanceof List<?> list
+                ? (List<Map<String, Object>>) list : List.of();
+
+        double eligibleSubtotal = 0.0;
+        List<Long> eligibleItemIds = new ArrayList<>();
+        List<String> eligibleItemNames = new ArrayList<>();
+
+        if (!cartItems.isEmpty()) {
+            for (Map<String, Object> it : cartItems) {
+                Long pid = lng(it.get("product_id") != null ? it.get("product_id") : it.get("id"));
+                if (pid == null) continue;
+                int qty = integer(it.get("quantity"), 1);
+                List<Map<String, Object>> pRows = jdbcTemplate.queryForList(
+                        "SELECT id, name, seller_id, price, discount_percent FROM products_product WHERE id = ? LIMIT 1", pid);
+                if (pRows.isEmpty()) continue;
+                Map<String, Object> p = pRows.get(0);
+                Long prodSellerId = p.get("seller_id") instanceof Number ps ? ps.longValue() : null;
+
+                // Seller scope: a shop's promo code only applies to that shop's products
+                if (couponSellerId != null && (prodSellerId == null || !couponSellerId.equals(prodSellerId))) {
+                    continue;
+                }
+                // Specific product scope if configured
+                if (("product".equals(applyTo) || "specific_product".equals(applyTo)) && targetId != null && !targetId.equals(pid)) {
+                    continue;
+                }
+
+                double price = dbl(p.get("price"), 0.0);
+                int discPct = integer(p.get("discount_percent"), 0);
+                double unitPrice = discPct > 0 ? Math.round(price * (1.0 - discPct / 100.0)) : price;
+                eligibleSubtotal += unitPrice * qty;
+                eligibleItemIds.add(pid);
+                eligibleItemNames.add(str(p, "name", "Product #" + pid));
+            }
+
+            if (eligibleItemIds.isEmpty()) {
+                return ResponseEntity.badRequest().body(Map.of(
+                        "error", "This promo code is only valid for specific shop items not in your cart."
+                ));
+            }
+        }
+
+        double discountAmount = 0.0;
+        if (eligibleSubtotal > 0) {
+            if ("percentage".equals(discountType) || "percent".equals(discountType)) {
+                discountAmount = Math.round((eligibleSubtotal * discountValue / 100.0) * 100.0) / 100.0;
+            } else {
+                discountAmount = Math.min(discountValue, eligibleSubtotal);
+            }
+        }
+
+        coupon.put("is_active", isActive);
+        coupon.put("eligible_subtotal", eligibleSubtotal);
+        coupon.put("eligible_item_ids", eligibleItemIds);
+        coupon.put("eligible_item_names", eligibleItemNames);
+        coupon.put("discount_amount", discountAmount);
+        return ResponseEntity.ok(coupon);
+    }
+
     // ── Flash Sales ──
 
     @GetMapping({"/flash-sales", "/flash-sales/"})

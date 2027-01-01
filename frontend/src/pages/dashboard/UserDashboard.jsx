@@ -25,17 +25,17 @@ import RateDoctorModal from '../../components/modals/RateDoctorModal'
 import { Star } from 'lucide-react'
 
 const NAV_ITEMS = [
-  { key: 'pets',      label: '🐾 My Pets',           icon: <PawPrint size={16} /> },
-  { key: 'history',   label: '📜 Pet History',       icon: <FileText size={16} /> },
-  { key: 'requests',  label: '❤️ Requests Sent',  icon: <Heart size={16} /> },
-  { key: 'incoming',  label: '📥 Adopting or Buying request', icon: <Heart size={16} /> },
-  { key: 'bookings',  label: '📅 Shelter Bookings',        icon: <Calendar size={16} /> },
-  { key: 'appointments', label: '🩺 Dr. Appointments', icon: <Stethoscope size={16} /> },
-  { key: 'orders',    label: '🛒 My Orders',           icon: <ShoppingBag size={16} /> },
-  { key: 'televet',   label: '🩺 TeleVet History',   icon: <HeartPulse size={16} /> },
-  { key: 'prescriptions', label: '📄 Medical Records', icon: <FileText size={16} /> },
-  { key: 'track',     label: '🔍 Track Order',         icon: <Package size={16} /> },
-  { key: 'notif',     label: '🔔 Notifications',      icon: <Bell size={16} /> },
+  { key: 'pets',          label: 'My Pets',                  icon: <PawPrint size={16} /> },
+  { key: 'history',       label: 'Pet History',              icon: <FileText size={16} /> },
+  { key: 'requests',      label: 'Requests Sent',            icon: <Heart size={16} /> },
+  { key: 'incoming',      label: 'Adopting or Buying',       icon: <Heart size={16} /> },
+  { key: 'bookings',      label: 'Shelter Bookings',         icon: <Calendar size={16} /> },
+  { key: 'appointments',  label: 'Dr. Appointments',         icon: <Stethoscope size={16} /> },
+  { key: 'orders',        label: 'My Orders',                icon: <ShoppingBag size={16} /> },
+  { key: 'televet',       label: 'TeleVet History',          icon: <HeartPulse size={16} /> },
+  { key: 'prescriptions', label: 'Medical Records',          icon: <FileText size={16} /> },
+  { key: 'track',         label: 'Track Order',              icon: <Package size={16} /> },
+  { key: 'notif',         label: 'Notifications',            icon: <Bell size={16} /> },
 ]
 
 import DoctorListModal from '../../components/modals/DoctorListModal'
@@ -734,11 +734,31 @@ export default function UserDashboard() {
                         <div key={r.id} className="card" style={{ padding: 20, marginBottom: 14 }}>
                           <div style={{ display: 'flex', justify: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
                             <div style={{ flex: 1 }}>
-                              <p style={{ fontWeight: 600, marginBottom: 4 }}>For: <Link to={`/pets/${r.pet}`} style={{ color: 'var(--orange-400)' }}>{r.pet_detail?.name || `Pet #${r.pet}`}</Link></p>
-                              <p style={{ color: 'var(--gray-400)', fontSize: '.83rem', marginBottom: 2 }}>From: <Link to={`/users/${r.requester}`} style={{ color: 'var(--orange-400)' }}>{r.requester_detail?.username || r.requester}</Link></p>
-                              {r.requester_detail?.phone && <p style={{ color: 'var(--gray-500)', fontSize: '.8rem', marginBottom: 2 }}>📞 {r.requester_detail.phone}</p>}
-                              {r.requester_detail?.email && <p style={{ color: 'var(--gray-500)', fontSize: '.8rem', marginBottom: 6 }}>✉️ {r.requester_detail.email}</p>}
-                              {r.message && <p style={{ color: 'var(--gray-300)', fontSize: '.85rem', fontStyle: 'italic' }}>"{r.message}"</p>}
+                              <p style={{ fontWeight: 700, fontSize: '.98rem', marginBottom: 6 }}>
+                                For: <Link to={`/pets/${r.pet}`} style={{ color: 'var(--orange-400)' }}>{r.pet_detail?.name || r.pet_name || `Pet #${r.pet}`}</Link>
+                                {r.pet_detail?.pet_type && (
+                                  <span style={{ color: 'var(--gray-500)', fontWeight: 500, fontSize: '.82rem', marginLeft: 6 }}>
+                                    ({capitalize(r.pet_detail.pet_type)}{r.pet_detail?.breed ? ` · ${r.pet_detail.breed}` : ''})
+                                  </span>
+                                )}
+                              </p>
+                              <p style={{ color: 'var(--gray-300)', fontSize: '.86rem', fontWeight: 600, marginBottom: 4 }}>
+                                From: <Link to={`/users/${r.requester}`} style={{ color: 'var(--orange-400)' }}>{r.requester_detail?.full_name || r.requester_detail?.username || r.requester_name || `User #${r.requester}`}</Link>
+                              </p>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', marginBottom: 8 }}>
+                                {r.requester_detail?.email && <p style={{ color: 'var(--gray-400)', fontSize: '.8rem', margin: 0 }}>✉️ {r.requester_detail.email}</p>}
+                                {r.requester_detail?.phone && <p style={{ color: 'var(--gray-400)', fontSize: '.8rem', margin: 0 }}>📞 {r.requester_detail.phone}</p>}
+                                {r.requester_detail?.location && <p style={{ color: 'var(--gray-400)', fontSize: '.8rem', margin: 0 }}>📍 {r.requester_detail.location}</p>}
+                              </div>
+                              {(r.experience_level || r.home_description || r.has_other_pets != null || r.has_children != null) && (
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', fontSize: '.78rem', color: 'var(--gray-400)', marginBottom: 8 }}>
+                                  {r.experience_level && <span>Experience: <strong style={{ color: 'var(--gray-200)' }}>{capitalize(r.experience_level)}</strong></span>}
+                                  {r.has_other_pets != null && <span>Other Pets: <strong style={{ color: 'var(--gray-200)' }}>{r.has_other_pets ? 'Yes' : 'No'}</strong></span>}
+                                  {r.has_children != null && <span>Children: <strong style={{ color: 'var(--gray-200)' }}>{r.has_children ? 'Yes' : 'No'}</strong></span>}
+                                  {r.home_description && <span>Home: <strong style={{ color: 'var(--gray-200)' }}>{r.home_description}</strong></span>}
+                                </div>
+                              )}
+                              {r.message && <p style={{ color: 'var(--gray-300)', fontSize: '.85rem', fontStyle: 'italic', margin: 0 }}>"{r.message}"</p>}
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                               <span className={`badge ${STATUS_BADGE[r.status] || 'badge-gray'}`}>{capitalize(r.status)}</span>
@@ -1218,21 +1238,29 @@ export default function UserDashboard() {
                         <div key={em.id} className="card" style={{ padding: 24, background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
                             <div style={{ display: 'flex', gap: 16 }}>
-                              <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--gray-700)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                              <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--gray-750)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                                 {em.doctor_details?.avatar ? (
                                   <img 
-                                    src={em.doctor_details.avatar.startsWith('http') ? em.doctor_details.avatar : `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}${em.doctor_details.avatar}`} 
-                                    alt="Doc" 
+                                    src={em.doctor_details.avatar.startsWith('http') ? em.doctor_details.avatar : `${import.meta.env.VITE_API_URL || 'http://localhost:8001'}${em.doctor_details.avatar}`} 
+                                    alt={em.doctor_details?.full_name || 'Doctor'} 
                                     style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
                                   />
                                 ) : (
-                                  <div style={{ fontSize: '1.2rem' }}>👨‍⚕️</div>
+                                  <Stethoscope size={20} color="var(--orange-400)" />
                                 )}
                               </div>
                               <div>
-                                <h3 style={{ fontWeight: 800 }}>{em.doctor_details?.full_name || 'Assigned Doctor'}</h3>
-                                <p style={{ fontSize: '.8rem', color: 'var(--orange-400)', fontWeight: 600 }}>{capitalize(em.doctor_details?.specialization || 'general')}</p>
-                                <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+                                <h3 style={{ fontWeight: 800, margin: 0 }}>{em.doctor_details?.full_name || em.doctor_name || 'Assigned Doctor'}</h3>
+                                <p style={{ fontSize: '.82rem', color: 'var(--orange-400)', fontWeight: 600, margin: '2px 0' }}>
+                                  {capitalize(em.doctor_details?.specialization || 'General Veterinary')}
+                                  {em.doctor_details?.bvc_number ? ` · BVC: ${em.doctor_details.bvc_number}` : ''}
+                                </p>
+                                {(em.doctor_details?.email || em.doctor_details?.phone) && (
+                                  <p style={{ fontSize: '.76rem', color: 'var(--gray-400)', margin: '2px 0 4px' }}>
+                                    {[em.doctor_details?.email, em.doctor_details?.phone].filter(Boolean).join(' · ')}
+                                  </p>
+                                )}
+                                <div style={{ display: 'flex', gap: 8, marginTop: 4, alignItems: 'center' }}>
                                   <span className={`badge ${STATUS_BADGE[em.status] || 'badge-gray'}`}>{capitalize(em.status)}</span>
                                   <span style={{ fontSize: '.75rem', color: 'var(--gray-500)' }}>{formatDate(em.created_at)}</span>
                                 </div>

@@ -1,5 +1,6 @@
 package com.petplatform.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.petplatform.entity.Appointment;
 import com.petplatform.entity.DoctorProfile;
 import com.petplatform.repository.AppointmentRepository;
@@ -240,18 +241,20 @@ public class VeterinaryController {
         String sql = """
             SELECT e.*,
                    COALESCE(NULLIF(TRIM(COALESCE(d.first_name, '') || ' ' || COALESCE(d.last_name, '')), ''), d.username, 'Veterinary Doctor') AS doctor_name,
-                   d.avatar AS doctor_avatar,
+                   d.avatar AS doctor_avatar, d.email AS doctor_email, d.phone AS doctor_phone,
+                   dp.specialization AS doctor_specialization, dp.bvc_number AS doctor_bvc, dp.clinic_name AS doctor_clinic,
                    COALESCE(NULLIF(TRIM(COALESCE(p.first_name, '') || ' ' || COALESCE(p.last_name, '')), ''), p.username, 'Pet Owner') AS patient_name,
                    p.avatar AS patient_avatar, p.email AS patient_email, p.phone AS patient_phone
             FROM veterinary_emergencyrequest e
             LEFT JOIN accounts_customuser d ON e.doctor_id = d.id
+            LEFT JOIN veterinary_doctorprofile dp ON dp.user_id = d.id
             LEFT JOIN accounts_customuser p ON e.patient_id = p.id
             WHERE e.patient_id = ? OR e.doctor_id = ? OR (? = 'doctor' AND e.doctor_id IS NULL AND lower(e.status) = 'pending')
             ORDER BY e.id DESC
             """;
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, principal.getId(), principal.getId(),
                 principal.getRole() != null ? principal.getRole().toLowerCase() : "");
-        return ResponseEntity.ok(rows);
+        return ResponseEntity.ok(enrichEmergencies(rows));
     }
 
     @GetMapping({"/emergencies/active_consultations", "/emergencies/active_consultations/"})
@@ -260,15 +263,45 @@ public class VeterinaryController {
         List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
             SELECT e.*,
                    COALESCE(NULLIF(TRIM(COALESCE(d.first_name, '') || ' ' || COALESCE(d.last_name, '')), ''), d.username, 'Veterinary Doctor') AS doctor_name,
+                   d.avatar AS doctor_avatar, d.email AS doctor_email, d.phone AS doctor_phone,
+                   dp.specialization AS doctor_specialization, dp.bvc_number AS doctor_bvc, dp.clinic_name AS doctor_clinic,
                    COALESCE(NULLIF(TRIM(COALESCE(p.first_name, '') || ' ' || COALESCE(p.last_name, '')), ''), p.username, 'Pet Owner') AS patient_name,
                    p.avatar AS patient_avatar, p.email AS patient_email, p.phone AS patient_phone
             FROM veterinary_emergencyrequest e
             LEFT JOIN accounts_customuser d ON e.doctor_id = d.id
+            LEFT JOIN veterinary_doctorprofile dp ON dp.user_id = d.id
             LEFT JOIN accounts_customuser p ON e.patient_id = p.id
             WHERE (e.doctor_id = ? OR e.patient_id = ?) AND lower(e.status) IN ('accepted', 'approved', 'in_progress', 'ongoing', 'active')
             ORDER BY e.id DESC
             """, principal.getId(), principal.getId());
-        return ResponseEntity.ok(rows);
+        return ResponseEntity.ok(enrichEmergencies(rows));
+    }
+
+    private List<Map<String, Object>> enrichEmergencies(List<Map<String, Object>> rows) {
+        for (Map<String, Object> r : rows) {
+            if (r.get("doctor_id") != null) {
+                Map<String, Object> dd = new LinkedHashMap<>();
+                dd.put("id", r.get("doctor_id"));
+                dd.put("full_name", r.getOrDefault("doctor_name", "Veterinary Doctor"));
+                dd.put("email", r.get("doctor_email"));
+                dd.put("phone", r.get("doctor_phone"));
+                dd.put("avatar", r.get("doctor_avatar"));
+                dd.put("specialization", r.get("doctor_specialization") != null ? r.get("doctor_specialization") : "General Veterinary");
+                dd.put("bvc_number", r.get("doctor_bvc"));
+                dd.put("clinic_name", r.get("doctor_clinic"));
+                r.put("doctor_details", dd);
+            }
+            if (r.get("patient_id") != null) {
+                Map<String, Object> pd = new LinkedHashMap<>();
+                pd.put("id", r.get("patient_id"));
+                pd.put("full_name", r.getOrDefault("patient_name", "Pet Owner"));
+                pd.put("email", r.get("patient_email"));
+                pd.put("phone", r.get("patient_phone"));
+                pd.put("avatar", r.get("patient_avatar"));
+                r.put("patient_details", pd);
+            }
+        }
+        return rows;
     }
 
     @PostMapping({"/emergencies/{id}/approve", "/emergencies/{id}/approve/", "/emergencies/{id}/accept", "/emergencies/{id}/accept/"})
@@ -332,13 +365,52 @@ public class VeterinaryController {
         List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
             SELECT pr.*,
                    COALESCE(NULLIF(TRIM(COALESCE(d.first_name,'') || ' ' || COALESCE(d.last_name,'')), ''), d.username, 'Doctor') AS doctor_name,
-                   COALESCE(NULLIF(TRIM(COALESCE(o.first_name,'') || ' ' || COALESCE(o.last_name,'')), ''), o.username, 'Pet Owner') AS owner_name
+                   d.email AS doctor_email, d.phone AS doctor_phone,
+                   dp.bvc_number AS doctor_bvc, dp.specialization AS doctor_specialization,
+                   COALESCE(NULLIF(TRIM(COALESCE(o.first_name,'') || ' ' || COALESCE(o.last_name,'')), ''), o.username, 'Pet Owner') AS owner_name,
+                   o.email AS owner_email, o.phone AS owner_phone
             FROM veterinary_prescription pr
             LEFT JOIN accounts_customuser d ON pr.doctor_id = d.id
+            LEFT JOIN veterinary_doctorprofile dp ON dp.user_id = d.id
             LEFT JOIN accounts_customuser o ON pr.owner_id = o.id
             WHERE pr.owner_id = ? OR pr.doctor_id = ? OR ? = 'admin'
             ORDER BY pr.id DESC
             """, principal.getId(), principal.getId(), principal.getRole() != null ? principal.getRole().toLowerCase() : "");
+        ObjectMapper mapper = new ObjectMapper();
+        for (Map<String, Object> r : rows) {
+            Object rawMeds = r.get("medicines");
+            if (rawMeds instanceof String s) {
+                String trimmed = s.trim();
+                if (trimmed.startsWith("[")) {
+                    try {
+                        r.put("medicines", mapper.readValue(trimmed, List.class));
+                    } catch (Exception e) {
+                        r.put("medicines", List.of());
+                    }
+                } else if (!trimmed.isEmpty()) {
+                    r.put("medicines", List.of(Map.of("name", trimmed, "dosage", "", "frequency", "", "duration", "")));
+                } else {
+                    r.put("medicines", List.of());
+                }
+            } else if (rawMeds == null) {
+                r.put("medicines", List.of());
+            }
+            Map<String, Object> dd = new LinkedHashMap<>();
+            dd.put("id", r.get("doctor_id"));
+            dd.put("full_name", r.getOrDefault("doctor_name", "Doctor"));
+            dd.put("email", r.getOrDefault("doctor_email", ""));
+            dd.put("phone", r.getOrDefault("doctor_phone", ""));
+            dd.put("bvc_number", r.getOrDefault("doctor_bvc", ""));
+            dd.put("specialization", r.getOrDefault("doctor_specialization", "Veterinary Surgeon"));
+            r.put("doctor_details", dd);
+
+            Map<String, Object> od = new LinkedHashMap<>();
+            od.put("id", r.get("owner_id"));
+            od.put("full_name", r.getOrDefault("owner_name", "Pet Owner"));
+            od.put("email", r.getOrDefault("owner_email", ""));
+            od.put("phone", r.getOrDefault("owner_phone", ""));
+            r.put("owner_details", od);
+        }
         return ResponseEntity.ok(rows);
     }
 

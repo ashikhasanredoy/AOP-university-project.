@@ -15,13 +15,13 @@ import ConfirmModal from '../../components/ui/ConfirmModal'
 import LocationShareModal from '../../components/ui/LocationShareModal'
 
 const NAV_ITEMS = [
-  { key: 'analytics', label: '📊 Sales Analytics', icon: <BarChart3 size={16} /> },
-  { key: 'products', label: '🛒 My Products', icon: <ShoppingBag size={16} /> },
-  { key: 'orders', label: '📦 Order Inbox', icon: <ShoppingBag size={16} /> },
-  { key: 'location', label: '📍 Shop Location & Map', icon: <MapPin size={16} /> },
-  { key: 'marketing', label: '⚡ Marketing Tools', icon: <Zap size={16} /> },
-  { key: 'history', label: '📜 Order History', icon: <CheckCircle size={16} /> },
-  { key: 'notif', label: '🔔 Notifications', icon: <Bell size={16} /> },
+  { key: 'analytics', label: 'Sales Analytics', icon: <BarChart3 size={16} /> },
+  { key: 'products', label: 'My Products', icon: <ShoppingBag size={16} /> },
+  { key: 'orders', label: 'Order Inbox', icon: <ShoppingBag size={16} /> },
+  { key: 'location', label: 'Shop Location & Map', icon: <MapPin size={16} /> },
+  { key: 'marketing', label: 'Marketing Tools', icon: <Zap size={16} /> },
+  { key: 'history', label: 'Order History', icon: <CheckCircle size={16} /> },
+  { key: 'notif', label: 'Notifications', icon: <Bell size={16} /> },
 ]
 
 export default function SellerDashboard() {
@@ -228,7 +228,7 @@ export default function SellerDashboard() {
               style={{ display: 'flex', alignItems: 'center', gap: 10 }}
             >
               <span style={{ color: tab === key ? 'inherit' : 'var(--gray-500)' }}>{icon}</span>
-              {label.replace(/^[^\s]+\s+/, '')} {/* Remove emoji from label if icon is shown */}
+              {label}
             </button>
           ))}
           <div className="divider" />

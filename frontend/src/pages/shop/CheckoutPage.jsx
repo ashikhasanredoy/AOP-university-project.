@@ -34,21 +34,30 @@ export default function CheckoutPage() {
   }
 
   const handleApplyCoupon = async () => {
-    if (!couponCode) return
+    const code = (couponCode || '').trim()
+    if (!code) return
     try {
-      const { data: coupon } = await api.post('/api/promotions/coupons/validate_coupon/', { code: couponCode })
+      const { data: coupon } = await api.post('/api/promotions/coupons/validate_coupon/', {
+        code,
+        items: items.map(item => ({ product_id: item.id, quantity: item.quantity }))
+      })
       setAppliedCoupon(coupon)
-      
-      const subtotal = getTotalPrice()
-      let discount = 0
-      if (coupon.discount_type === 'percentage') {
-        discount = (subtotal * coupon.discount_value) / 100
-      } else {
-        discount = Number(coupon.discount_value)
+
+      const eligibleIds = Array.isArray(coupon.eligible_item_ids) ? coupon.eligible_item_ids : []
+      let discount = Number(coupon.discount_amount ?? 0)
+      if (!discount && eligibleIds.length === 0) {
+        const subtotal = getTotalPrice()
+        discount = coupon.discount_type === 'percentage'
+          ? (subtotal * Number(coupon.discount_value || 0)) / 100
+          : Number(coupon.discount_value || 0)
+        discount = Math.min(discount, subtotal)
       }
-      
-      setDiscountAmount(Math.min(discount, subtotal))
-      toast.success(`Coupon "${coupon.code}" applied!`)
+
+      setDiscountAmount(discount)
+      const countText = eligibleIds.length > 0 && eligibleIds.length < items.length
+        ? ` on ${eligibleIds.length} eligible item(s)`
+        : ''
+      toast.success(`Coupon "${coupon.code}" applied${countText}! (-৳${Math.round(discount)})`)
     } catch (err) {
       toast.error(err.response?.data?.error || 'Invalid coupon code')
       setAppliedCoupon(null)
@@ -274,17 +283,26 @@ export default function CheckoutPage() {
             </h3>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 24 }}>
-              {items.map(item => (
+              {items.map(item => {
+                const isEligible = appliedCoupon && Array.isArray(appliedCoupon.eligible_item_ids) && appliedCoupon.eligible_item_ids.includes(item.id)
+                return (
                 <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--gray-200)' }}>{item.name}</div>
+                    <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--gray-200)', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      <span>{item.name}</span>
+                      {isEligible && (
+                        <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#10b981', background: 'rgba(16,185,129,0.12)', padding: '2px 7px', borderRadius: 999 }}>
+                          Promo applied
+                        </span>
+                      )}
+                    </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--gray-500)' }}>Qty: {item.quantity}</div>
                   </div>
                   <div style={{ fontWeight: 700, color: 'var(--gray-100)' }}>
                     ৳{(Number(item.final_price || item.price) * item.quantity).toFixed(0)}
                   </div>
                 </div>
-              ))}
+              )})}
             </div>
 
             <div className="divider" style={{ margin: '16px 0' }} />

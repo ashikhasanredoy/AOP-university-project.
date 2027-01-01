@@ -34,11 +34,12 @@ public class BookingController {
         List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
                 SELECT b.*,
                        p.name AS pet_name, p.pet_type, p.breed AS pet_breed, p.photo AS pet_photo,
+                       p.age AS pet_age, p.gender AS pet_gender, p.color AS pet_color, p.is_vaccinated AS pet_vaccinated,
                        s.name AS shelter_name, s.location AS shelter_location, s.phone AS shelter_phone,
                        sv.name AS service_name, sv.service_type, sv.price AS service_price,
                        bc.title AS bootcamp_title,
                        COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username, 'User') AS user_name,
-                       u.email AS user_email
+                       u.email AS user_email, u.phone AS user_phone, u.location AS user_location, u.avatar AS user_avatar
                 FROM bookings_booking b
                 LEFT JOIN pets_pet p ON b.pet_id = p.id
                 LEFT JOIN shelters_shelter s ON b.shelter_id = s.id
@@ -57,11 +58,12 @@ public class BookingController {
         List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
                 SELECT b.*,
                        p.name AS pet_name, p.pet_type, p.breed AS pet_breed, p.photo AS pet_photo,
+                       p.age AS pet_age, p.gender AS pet_gender, p.color AS pet_color, p.is_vaccinated AS pet_vaccinated,
                        s.name AS shelter_name, s.location AS shelter_location, s.phone AS shelter_phone,
                        sv.name AS service_name, sv.service_type, sv.price AS service_price,
                        bc.title AS bootcamp_title,
                        COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username, 'User') AS user_name,
-                       u.email AS user_email
+                       u.email AS user_email, u.phone AS user_phone, u.location AS user_location, u.avatar AS user_avatar
                 FROM bookings_booking b
                 INNER JOIN shelters_shelter s ON b.shelter_id = s.id
                 LEFT JOIN pets_pet p ON b.pet_id = p.id
@@ -72,6 +74,17 @@ public class BookingController {
                 ORDER BY b.id DESC
                 """, principal.getId());
         return ResponseEntity.ok(enrichBookings(rows));
+    }
+
+    private String formatAgeDisplay(Object ageObj) {
+        if (!(ageObj instanceof Number n)) return "Unknown";
+        int months = n.intValue();
+        if (months <= 0) return "< 1 mo";
+        int yrs = months / 12;
+        int rem = months % 12;
+        if (yrs > 0 && rem > 0) return yrs + (yrs == 1 ? " yr " : " yrs ") + rem + (rem == 1 ? " mo" : " mos");
+        if (yrs > 0) return yrs + (yrs == 1 ? " yr" : " yrs");
+        return months + (months == 1 ? " mo" : " mos");
     }
 
     private List<Map<String, Object>> enrichBookings(List<Map<String, Object>> rows) {
@@ -86,6 +99,11 @@ public class BookingController {
                 pd.put("name", r.get("pet_name") != null ? r.get("pet_name") : ("Pet #" + r.get("pet_id")));
                 pd.put("pet_type", r.get("pet_type"));
                 pd.put("breed", r.get("pet_breed"));
+                pd.put("age", r.get("pet_age"));
+                pd.put("age_display", formatAgeDisplay(r.get("pet_age")));
+                pd.put("gender", r.get("pet_gender"));
+                pd.put("color", r.get("pet_color"));
+                pd.put("is_vaccinated", r.get("pet_vaccinated"));
                 pd.put("photo", r.get("pet_photo"));
                 r.put("pet_detail", pd);
             }
@@ -111,10 +129,14 @@ public class BookingController {
                 bd.put("title", r.get("bootcamp_title") != null ? r.get("bootcamp_title") : "Bootcamp");
                 r.put("bootcamp_detail", bd);
             }
-            r.put("user_detail", Map.of(
-                    "username", r.getOrDefault("user_name", "User"),
-                    "email", r.getOrDefault("user_email", "")
-            ));
+            Map<String, Object> ud = new LinkedHashMap<>();
+            ud.put("id", r.get("user_id"));
+            ud.put("username", r.getOrDefault("user_name", "User"));
+            ud.put("email", r.getOrDefault("user_email", ""));
+            ud.put("phone", r.get("user_phone"));
+            ud.put("location", r.get("user_location"));
+            ud.put("avatar", r.get("user_avatar"));
+            r.put("user_detail", ud);
         }
         return rows;
     }

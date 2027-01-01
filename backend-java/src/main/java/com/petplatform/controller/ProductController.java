@@ -206,14 +206,19 @@ public class ProductController {
         for (Map<String, Object> it : items) {
             long pid = ((Number) it.get("product_id")).longValue();
             int qty = it.get("quantity") != null ? ((Number) it.get("quantity")).intValue() : 1;
-            List<Map<String, Object>> pRows = jdbcTemplate.queryForList("SELECT id, price, discount_percent, stock FROM products_product WHERE id = ?", pid);
+            List<Map<String, Object>> pRows = jdbcTemplate.queryForList("SELECT id, seller_id, price, discount_percent, stock FROM products_product WHERE id = ?", pid);
             if (!pRows.isEmpty()) {
                 Map<String, Object> p = pRows.get(0);
                 double price = p.get("price") != null ? ((Number) p.get("price")).doubleValue() : 0.0;
                 int disc = p.get("discount_percent") != null ? ((Number) p.get("discount_percent")).intValue() : 0;
                 double unitPrice = disc > 0 ? Math.round(price * (1.0 - disc / 100.0)) : price;
                 totalAmount += unitPrice * qty;
-                resolvedItems.add(Map.of("product_id", pid, "quantity", qty, "unit_price", unitPrice));
+                Map<String, Object> ri = new LinkedHashMap<>();
+                ri.put("product_id", pid);
+                ri.put("seller_id", p.get("seller_id"));
+                ri.put("quantity", qty);
+                ri.put("unit_price", unitPrice);
+                resolvedItems.add(ri);
                 jdbcTemplate.update("UPDATE products_product SET stock = MAX(0, stock - ?) WHERE id = ?", qty, pid);
             }
         }
@@ -222,14 +227,56 @@ public class ProductController {
         String roadNumber = body.get("road_number") != null ? body.get("road_number").toString() : "";
         String contactPhone = body.get("contact_phone") != null ? body.get("contact_phone").toString() : "";
         String shippingEmail = body.get("shipping_email") != null ? body.get("shipping_email").toString() : "";
-        String couponCode = body.get("coupon_code") != null ? body.get("coupon_code").toString() : "";
+        String couponCode = body.get("coupon_code") != null ? body.get("coupon_code").toString().trim().toUpperCase() : "";
+        double discountAmount = 0.0;
+
+        if (!couponCode.isBlank()) {
+            List<Map<String, Object>> cRows = jdbcTemplate.queryForList(
+                    "SELECT * FROM promotions_coupon WHERE upper(code) = ? AND COALESCE(is_active, 1) != 0 ORDER BY id DESC LIMIT 1",
+                    couponCode);
+            if (!cRows.isEmpty()) {
+                Map<String, Object> c = cRows.get(0);
+                Long cSellerId = c.get("seller_id") instanceof Number n ? n.longValue() : null;
+                String applyTo = c.get("apply_to") != null ? c.get("apply_to").toString().toLowerCase() : "all";
+                Long targetId = c.get("target_id") instanceof Number n ? n.longValue() : null;
+                String dType = c.get("discount_type") != null ? c.get("discount_type").toString().toLowerCase() : "percentage";
+                double dVal = c.get("discount_value") instanceof Number n ? n.doubleValue() : 0.0;
+                int uLimit = c.get("usage_limit") instanceof Number n ? n.intValue() : 0;
+                int uCount = c.get("usage_count") instanceof Number n ? n.intValue() : 0;
+                boolean expired = false;
+                if (c.get("expiry_date") != null && !c.get("expiry_date").toString().isBlank()) {
+                    try {
+                        String es = c.get("expiry_date").toString().trim();
+                        expired = java.time.LocalDate.parse(es.length() >= 10 ? es.substring(0, 10) : es).isBefore(java.time.LocalDate.now());
+                    } catch (Exception ignored) {}
+                }
+                if (!expired && (uLimit <= 0 || uCount < uLimit)) {
+                    double eligibleSub = 0.0;
+                    for (Map<String, Object> ri : resolvedItems) {
+                        Long pSellerId = ri.get("seller_id") instanceof Number n ? n.longValue() : null;
+                        Long pId = ((Number) ri.get("product_id")).longValue();
+                        if (cSellerId != null && (pSellerId == null || !cSellerId.equals(pSellerId))) continue;
+                        if (("product".equals(applyTo) || "specific_product".equals(applyTo)) && targetId != null && !targetId.equals(pId)) continue;
+                        eligibleSub += ((Number) ri.get("unit_price")).doubleValue() * ((Number) ri.get("quantity")).intValue();
+                    }
+                    if (eligibleSub > 0) {
+                        discountAmount = ("percentage".equals(dType) || "percent".equals(dType))
+                                ? Math.round((eligibleSub * dVal / 100.0) * 100.0) / 100.0
+                                : Math.min(dVal, eligibleSub);
+                        totalAmount = Math.max(0.0, totalAmount - discountAmount);
+                        jdbcTemplate.update("UPDATE promotions_coupon SET usage_count = COALESCE(usage_count, 0) + 1 WHERE id = ?", c.get("id"));
+                    }
+                }
+            }
+        }
+
         String customId = "ORD-" + (100000 + (System.currentTimeMillis() % 900000));
         String now = Instant.now().toString();
 
         jdbcTemplate.update(
                 "INSERT INTO products_order (total_amount, status, payment_status, home_address, contact_phone, created_at, updated_at, user_id, road_number, shipping_email, custom_id, coupon_code, discount_amount) " +
-                "VALUES (?, 'pending', 'unpaid', ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)",
-                totalAmount, homeAddress, contactPhone, now, now, principal.getId(), roadNumber, shippingEmail, customId, couponCode);
+                "VALUES (?, 'pending', 'unpaid', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                totalAmount, homeAddress, contactPhone, now, now, principal.getId(), roadNumber, shippingEmail, customId, couponCode, discountAmount);
 
         Long orderId = jdbcTemplate.queryForObject("SELECT id FROM products_order WHERE user_id = ? ORDER BY id DESC LIMIT 1", Long.class, principal.getId());
         if (orderId != null) {

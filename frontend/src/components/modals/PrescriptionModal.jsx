@@ -20,17 +20,37 @@ export default function PrescriptionModal({ isOpen, onClose, prescriptionData = 
   const [allOwners, setAllOwners] = useState([])
   const [showDropdown, setShowDropdown] = useState(false)
 
+  // Helper to safely parse medicines whether array or JSON string
+  const parseMedicines = (raw) => {
+    const fallback = [{ name: '', dosage: '', frequency: '', duration: '' }]
+    if (!raw) return fallback
+    if (Array.isArray(raw)) return raw.length > 0 ? raw : fallback
+    if (typeof raw === 'string') {
+      try {
+        const parsed = JSON.parse(raw)
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed
+      } catch {
+        if (raw.trim()) return [{ name: raw.trim(), dosage: '', frequency: '', duration: '' }]
+      }
+    }
+    return fallback
+  }
+
   // Initialize for Edit Mode or Initial Patient Data
   useEffect(() => {
     if (prescriptionData) {
-      setSelectedOwner(prescriptionData.owner_details)
+      setSelectedOwner(prescriptionData.owner_details || {
+        id: prescriptionData.owner_id || prescriptionData.owner,
+        full_name: prescriptionData.owner_name || 'Pet Owner',
+        email: prescriptionData.owner_email || ''
+      })
       setPatientInfo({
-        petName: prescriptionData.pet_name,
-        petType: prescriptionData.pet_type,
-        diagnosis: prescriptionData.diagnosis,
+        petName: prescriptionData.pet_name || '',
+        petType: prescriptionData.pet_type || 'Dog',
+        diagnosis: prescriptionData.diagnosis || '',
         foodAdvice: prescriptionData.food_advice || ''
       })
-      setMedicines(prescriptionData.medicines || [{ name: '', dosage: '', frequency: '', duration: '' }])
+      setMedicines(parseMedicines(prescriptionData.medicines))
       setAdvice(prescriptionData.advice || '')
     } else if (initialPatientData) {
       setSelectedOwner({
@@ -55,18 +75,18 @@ export default function PrescriptionModal({ isOpen, onClose, prescriptionData = 
     }
   }, [prescriptionData, initialPatientData, isOpen])
 
-  // 1. Fetch ALL pet owners for the dropdown on open
+  // 1. Fetch ALL pet owners for the dropdown on open (doctors only)
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && isDoctor) {
       api.get('/api/vet/pet-owners/list')
-        .then(res => setAllOwners(res.data))
-        .catch(() => toast.error('Failed to load owner list.'))
+        .then(res => setAllOwners(Array.isArray(res.data) ? res.data : (res.data?.results || [])))
+        .catch(() => {})
     }
-  }, [isOpen])
+  }, [isOpen, isDoctor])
 
-  // 2. Fetch Selected Consultation context on open (if not editing an existing prescription)
+  // 2. Fetch Selected Consultation context on open (if doctor creating a new prescription)
   useEffect(() => {
-    if (isOpen && !prescriptionData && !initialPatientData) {
+    if (isOpen && isDoctor && !prescriptionData && !initialPatientData) {
       api.get('/api/vet/consultation/selected')
         .then(res => {
           setSelectedOwner({ id: res.data.id, full_name: res.data.full_name, email: res.data.email })
@@ -78,13 +98,14 @@ export default function PrescriptionModal({ isOpen, onClose, prescriptionData = 
           // No active selection is fine, user can search manually
         })
     }
-  }, [isOpen, prescriptionData, initialPatientData])
+  }, [isOpen, isDoctor, prescriptionData, initialPatientData])
 
   if (!isOpen) return null
 
+  const safeOwners = Array.isArray(allOwners) ? allOwners : []
   const filteredOwners = searchQuery 
-    ? allOwners.filter(o => o.email.toLowerCase().includes(searchQuery.toLowerCase()) || o.full_name.toLowerCase().includes(searchQuery.toLowerCase()))
-    : allOwners
+    ? safeOwners.filter(o => (o.email || '').toLowerCase().includes(searchQuery.toLowerCase()) || (o.full_name || '').toLowerCase().includes(searchQuery.toLowerCase()))
+    : safeOwners
 
   const addMedicine = () => setMedicines([...medicines, { name: '', dosage: '', frequency: '', duration: '' }])
   const removeMedicine = (index) => medicines.length > 1 && setMedicines(medicines.filter((_, i) => i !== index))
@@ -317,7 +338,8 @@ export default function PrescriptionModal({ isOpen, onClose, prescriptionData = 
                           borderColor: selectedOwner ? '#10b981' : 'var(--border-color)',
                           background: selectedOwner ? 'rgba(16, 185, 129, 0.03)' : 'var(--card-bg)'
                         }}
-                        value={selectedOwner ? selectedOwner.email : searchQuery} 
+                        value={selectedOwner ? (selectedOwner.email || selectedOwner.full_name || '') : searchQuery}
+                        readOnly={!isDoctor} 
                         onChange={e => {
                           if (selectedOwner) {
                             setSelectedOwner(null)
