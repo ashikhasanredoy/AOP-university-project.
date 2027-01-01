@@ -233,8 +233,14 @@
     <div class="simple-login-card">
         <!-- Header -->
         <div class="card-header">
-            <div class="brand-logo-icon">
-                <i class="fa-solid fa-paw"></i>
+            <div class="brand-logo-icon" aria-label="PawHub Logo">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="7.2" cy="8.2" r="2.1"/>
+                    <circle cx="11.2" cy="5.7" r="2.1"/>
+                    <circle cx="15.8" cy="6.6" r="2.1"/>
+                    <circle cx="18.6" cy="10.2" r="2.0"/>
+                    <path d="M12.2 10.6c-2.6 0-5.1 2.2-5.5 4.8-.3 1.7.9 3.1 2.6 3.1 1.1 0 2-.5 2.9-.5s1.8.5 2.9.5c1.7 0 2.9-1.4 2.6-3.1-.4-2.6-2.9-4.8-5.5-4.8z"/>
+                </svg>
             </div>
             <h1 class="card-title">Admin Login</h1>
             <p class="card-subtitle">Login to manage PawHub</p>
@@ -242,7 +248,7 @@
 
         <!-- Error Alert -->
         <div class="login-error" id="loginErrorBox">
-            <i class="fa-solid fa-circle-exclamation"></i>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             <span id="errorMessage">Invalid username or password. Please try again.</span>
         </div>
 
@@ -252,7 +258,7 @@
             <div class="form-group">
                 <label for="id_username" class="form-label">Username or Email</label>
                 <div class="input-wrapper">
-                    <i class="fa-solid fa-user input-icon"></i>
+                    <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                     <input type="text" 
                            name="username" 
                            id="id_username" 
@@ -269,7 +275,7 @@
             <div class="form-group">
                 <label for="id_password" class="form-label">Password</label>
                 <div class="input-wrapper">
-                    <i class="fa-solid fa-lock input-icon"></i>
+                    <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     <input type="password" 
                            name="password" 
                            id="id_password" 
@@ -282,7 +288,9 @@
                             onclick="togglePasswordVisibility()" 
                             class="toggle-password" 
                             aria-label="Toggle password visibility">
-                        <i id="toggleIcon" class="fa-solid fa-eye-slash"></i>
+                        <span id="toggleIcon" style="display:inline-flex;align-items:center;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                        </span>
                     </button>
                 </div>
             </div>
@@ -300,14 +308,9 @@
             <!-- Submit -->
             <button type="submit" id="submit-login-btn" class="submit-btn">
                 <span>Login</span>
-                <i class="fa-solid fa-arrow-right"></i>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </button>
         </form>
-    </div>
-
-    <!-- Simple Footer -->
-    <div class="page-footer">
-        © 2026 PawHub • Powered by Java 21 & SQLite 3
     </div>
 </div>
 
@@ -318,10 +321,10 @@
         if (!input || !icon) return;
         if (input.type === 'password') {
             input.type = 'text';
-            icon.className = 'fa-solid fa-eye';
+            icon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
         } else {
             input.type = 'password';
-            icon.className = 'fa-solid fa-eye-slash';
+            icon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
         }
     }
 

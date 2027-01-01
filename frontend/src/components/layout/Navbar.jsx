@@ -67,15 +67,6 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', close)
   }, [])
 
-  // Replay snake text animation continuously every 30 seconds
-  const [snakeCycle, setSnakeCycle] = useState(0)
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setSnakeCycle(c => c + 1)
-    }, 30000)
-    return () => clearInterval(timer)
-  }, [])
-
   // Keyboard shortcut: press '/' to open Spotlight Search, 'Escape' to close
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -113,8 +104,8 @@ export default function Navbar() {
     <>
       <nav className="navbar">
         <div className="nav-inner">
-          {/* Brand - minimal monochrome wordmark with single accent dot */}
-          <Link to="/" className="nav-brand notranslate" translate="no" key={snakeCycle}>
+          {/* Brand - minimal wordmark with refined kinetic animation */}
+          <Link to="/" className="nav-brand notranslate" translate="no">
             <span className="brand-title snake-brand-title notranslate" translate="no">
               <span className="snake-char snake-char-p notranslate" translate="no">P</span>
               <span className="snake-char snake-char-a notranslate" translate="no">a</span>
@@ -125,6 +116,7 @@ export default function Navbar() {
                 <span className="snake-char snake-char-b notranslate" translate="no">b</span>
               </span>
               <span className="brand-dot" aria-hidden="true">.</span>
+              <span className="brand-underline" aria-hidden="true" />
             </span>
           </Link>
 

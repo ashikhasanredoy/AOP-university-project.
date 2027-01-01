@@ -195,10 +195,10 @@ export default function SalesAnalyticsDashboard() {
         getSellerBestProducts(),
         getSellerLowProducts(),
       ])
-      setSummary(sRes.data)
-      setTrend(tRes.data || [])
-      setBestProducts(bRes.data || [])
-      setLowProducts(lRes.data || [])
+      setSummary(sRes.data || {})
+      setTrend(Array.isArray(tRes.data) ? tRes.data : (tRes.data?.trend || tRes.data?.results || []))
+      setBestProducts(Array.isArray(bRes.data) ? bRes.data : (bRes.data?.results || []))
+      setLowProducts(Array.isArray(lRes.data) ? lRes.data : (lRes.data?.results || []))
     } catch (e) {
       console.error('Analytics load error:', e)
     } finally {
@@ -234,19 +234,20 @@ export default function SalesAnalyticsDashboard() {
   }, [load])
 
   /* ── Chart data  */
-  const chartPts = trend.map(d => d.revenue)
-  const chartLbs = trend.map(d => d.date)
+  const safeTrend = Array.isArray(trend) ? trend : []
+  const chartPts = safeTrend.map(d => Number(d?.revenue ?? 0))
+  const chartLbs = safeTrend.map(d => d?.date || '')
 
   /* ── Derived values  */
   const s              = summary || {}
-  const totalRevenue   = s.totalRevenue   || 0
-  const todayRevenue   = s.todayRevenue   || 0
-  const monthlyRevenue = s.monthlyRevenue || 0
-  const totalOrders    = s.totalOrders    || 0
-  const allOrders      = s.allOrdersCount || 0
-  const pendingOrders  = s.pendingOrders  || 0
-  const cancelledOrders = s.cancelledOrders || 0
-  const confirmedOrders = allOrders - pendingOrders - cancelledOrders
+  const totalRevenue   = Number(s.totalRevenue ?? s.total_revenue ?? 0)
+  const todayRevenue   = Number(s.todayRevenue ?? s.today_revenue ?? 0)
+  const monthlyRevenue = Number(s.monthlyRevenue ?? s.monthly_revenue ?? 0)
+  const totalOrders    = Number(s.totalOrders ?? s.total_orders ?? 0)
+  const allOrders      = Number(s.allOrdersCount ?? s.all_orders_count ?? totalOrders)
+  const pendingOrders  = Number(s.pendingOrders ?? s.pending_orders ?? 0)
+  const cancelledOrders = Number(s.cancelledOrders ?? s.cancelled_orders ?? 0)
+  const confirmedOrders = Math.max(0, allOrders - pendingOrders - cancelledOrders)
 
   const conversionRate = allOrders > 0
     ? ((totalOrders / allOrders) * 100).toFixed(1)
@@ -429,8 +430,12 @@ export default function SalesAnalyticsDashboard() {
                 <tr><td colSpan={5} style={{ textAlign: 'center', padding: 40, color: C.gray, fontSize: '0.9rem' }}>
                   No sales yet — your sales will appear here 🚀
                 </td></tr>
-              ) : bestProducts.map((p, i) => (
-                <tr key={p.product_id}
+              ) : bestProducts.map((p, i) => {
+                const pName = p.product_name || p.name || 'Product'
+                const pUnits = Number(p.units_sold ?? p.sold ?? 0)
+                const pRev = Number(p.revenue ?? 0)
+                return (
+                <tr key={p.product_id || p.id || i}
                   style={{ background: i % 2 === 0 ? C.card : C.tableRow, transition: 'background 0.15s ease' }}
                   onMouseEnter={e => e.currentTarget.style.background = 'rgba(74,144,226,0.05)'}
                   onMouseLeave={e => e.currentTarget.style.background = i % 2 === 0 ? C.card : C.tableRow}
@@ -440,19 +445,19 @@ export default function SalesAnalyticsDashboard() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       <div style={{ width: 40, height: 40, borderRadius: 10, background: C.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' }}>
                         {p.image
-                          ? <img src={p.image} alt={p.product_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                          ? <img src={p.image} alt={pName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           : <span style={{ fontSize: 18 }}>📦</span>}
                       </div>
-                      <span style={{ fontWeight: 700, fontSize: '0.88rem', color: C.dark }}>{p.product_name}</span>
+                      <span style={{ fontWeight: 700, fontSize: '0.88rem', color: C.dark }}>{pName}</span>
                     </div>
                   </td>
-                  <td style={{ padding: '14px 20px', fontWeight: 700, color: C.dark }}>{p.units_sold}</td>
-                  <td style={{ padding: '14px 20px', fontWeight: 800, color: C.blue }}>৳{p.revenue.toLocaleString()}</td>
+                  <td style={{ padding: '14px 20px', fontWeight: 700, color: C.dark }}>{pUnits}</td>
+                  <td style={{ padding: '14px 20px', fontWeight: 800, color: C.blue }}>৳{pRev.toLocaleString()}</td>
                   <td style={{ padding: '14px 20px' }}>
                     <span style={{ background: 'rgba(39,199,111,0.12)', color: C.green, padding: '4px 12px', borderRadius: 20, fontSize: '0.74rem', fontWeight: 700 }}>● Active</span>
                   </td>
                 </tr>
-              ))}
+              )})}
             </tbody>
           </table>
         </div>
@@ -469,8 +474,11 @@ export default function SalesAnalyticsDashboard() {
             </div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
-            {lowProducts.map((p, i) => (
-              <div key={p.product_id || i} style={{
+            {lowProducts.map((p, i) => {
+              const pName = p.product_name || p.name || 'Product'
+              const pUnits = Number(p.units_sold ?? p.sold ?? 0)
+              return (
+              <div key={p.product_id || p.id || i} style={{
                 padding: '16px 18px', borderRadius: 12,
                 border: '1px solid rgba(255,159,67,0.3)',
                 background: 'rgba(255,159,67,0.04)',
@@ -482,18 +490,18 @@ export default function SalesAnalyticsDashboard() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
                   <div style={{ width: 36, height: 36, borderRadius: 8, background: 'rgba(255,159,67,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' }}>
                     {p.image
-                      ? <img src={p.image} alt={p.product_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      ? <img src={p.image} alt={pName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                       : <span>📦</span>}
                   </div>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: C.dark, lineHeight: 1.3 }}>{p.product_name}</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: C.dark, lineHeight: 1.3 }}>{pName}</div>
                 </div>
                 <div style={{ fontSize: '0.72rem', color: C.orange, fontWeight: 700, marginBottom: 6 }}>⚠ Low Sales Performance</div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: C.gray }}>
-                  <span>Sold: <b style={{ color: C.dark }}>{p.units_sold}</b></span>
-                  <span>{p.units_sold === 0 ? 'No sales yet' : `${p.units_sold} delivered`}</span>
+                  <span>Sold: <b style={{ color: C.dark }}>{pUnits}</b></span>
+                  <span>{pUnits === 0 ? 'No sales yet' : `${pUnits} delivered`}</span>
                 </div>
               </div>
-            ))}
+            )})}
           </div>
         </div>
       )}

@@ -189,7 +189,7 @@ export default function DoctorRegisterPage() {
 
   if (submitted) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(20,184,166,.12) 0%, transparent 70%)' }}>
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'transparent' }}>
         <div style={{ textAlign: 'center', maxWidth: 480, ...teal }}>
           <div style={{ width: 80, height: 80, borderRadius: '50%', background: 'rgba(20,184,166,.15)', border: '2px solid rgba(20,184,166,.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px', animation: 'popIn .6s cubic-bezier(0.34,1.56,0.64,1)' }}>
             <ShieldCheck size={38} color="#ff9436" />
@@ -217,7 +217,7 @@ export default function DoctorRegisterPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(20,184,166,.1) 0%, transparent 70%)', ...teal }}>
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'transparent', ...teal }}>
       <div style={{ width: '100%', maxWidth: 520 }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 36 }}>

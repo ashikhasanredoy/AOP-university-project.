@@ -319,22 +319,36 @@ public class ProductController {
         if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         long sid = principal.getId();
         Integer totalProducts = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM products_product WHERE seller_id = ?", Integer.class, sid);
+        String todayPrefix = java.time.LocalDate.now().toString();
+        String monthPrefix = todayPrefix.substring(0, 7);
         List<Map<String, Object>> revRows = jdbcTemplate.queryForList("""
-            SELECT COALESCE(SUM(oi.price_at_purchase * oi.quantity), 0) AS total_revenue,
-                   COUNT(DISTINCT oi.order_id) AS total_orders,
-                   COALESCE(SUM(oi.quantity), 0) AS total_units
+            SELECT COALESCE(SUM(CASE WHEN lower(o.status) IN ('delivered', 'completed') THEN oi.price_at_purchase * oi.quantity ELSE 0 END), 0) AS total_revenue,
+                   COALESCE(SUM(CASE WHEN lower(o.status) IN ('delivered', 'completed') AND substr(o.created_at, 1, 10) = ? THEN oi.price_at_purchase * oi.quantity ELSE 0 END), 0) AS today_revenue,
+                   COALESCE(SUM(CASE WHEN lower(o.status) IN ('delivered', 'completed') AND substr(o.created_at, 1, 7) = ? THEN oi.price_at_purchase * oi.quantity ELSE 0 END), 0) AS monthly_revenue,
+                   COUNT(DISTINCT CASE WHEN lower(o.status) IN ('delivered', 'completed') THEN oi.order_id END) AS total_orders,
+                   COUNT(DISTINCT oi.order_id) AS all_orders_count,
+                   COUNT(DISTINCT CASE WHEN lower(o.status) = 'pending' THEN oi.order_id END) AS pending_orders,
+                   COUNT(DISTINCT CASE WHEN lower(o.status) IN ('cancelled', 'canceled', 'rejected') THEN oi.order_id END) AS cancelled_orders,
+                   COALESCE(SUM(CASE WHEN lower(o.status) IN ('delivered', 'completed') THEN oi.quantity ELSE 0 END), 0) AS total_units
             FROM products_orderitem oi
             INNER JOIN products_product p ON oi.product_id = p.id
             INNER JOIN products_order o ON oi.order_id = o.id
-            WHERE p.seller_id = ? AND lower(o.status) IN ('delivered', 'completed')
-            """, sid);
+            WHERE p.seller_id = ?
+            """, todayPrefix, monthPrefix, sid);
         Map<String, Object> r = !revRows.isEmpty() ? revRows.get(0) : Map.of();
-        return ResponseEntity.ok(Map.of(
-                "total_products", totalProducts != null ? totalProducts : 0,
-                "total_revenue", r.getOrDefault("total_revenue", 0),
-                "total_orders", r.getOrDefault("total_orders", 0),
-                "total_units_sold", r.getOrDefault("total_units", 0)
-        ));
+        Map<String, Object> resp = new LinkedHashMap<>();
+        resp.put("total_products", totalProducts != null ? totalProducts : 0);
+        resp.put("total_revenue", r.getOrDefault("total_revenue", 0));
+        resp.put("totalRevenue", r.getOrDefault("total_revenue", 0));
+        resp.put("todayRevenue", r.getOrDefault("today_revenue", 0));
+        resp.put("monthlyRevenue", r.getOrDefault("monthly_revenue", 0));
+        resp.put("total_orders", r.getOrDefault("total_orders", 0));
+        resp.put("totalOrders", r.getOrDefault("total_orders", 0));
+        resp.put("allOrdersCount", r.getOrDefault("all_orders_count", 0));
+        resp.put("pendingOrders", r.getOrDefault("pending_orders", 0));
+        resp.put("cancelledOrders", r.getOrDefault("cancelled_orders", 0));
+        resp.put("total_units_sold", r.getOrDefault("total_units", 0));
+        return ResponseEntity.ok(resp);
     }
 
     @GetMapping({"/seller/analytics/revenue-trend", "/seller/analytics/revenue-trend/"})
@@ -354,14 +368,16 @@ public class ProductController {
             ORDER BY date ASC
             LIMIT 60
             """, principal.getId());
-        return ResponseEntity.ok(Map.of("range", range, "trend", rows, "results", rows));
+        return ResponseEntity.ok(rows);
     }
 
     @GetMapping({"/seller/analytics/best-products", "/seller/analytics/best-products/"})
     public ResponseEntity<?> getSellerBestProducts(@AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
-            SELECT p.id, p.name, p.price, p.stock, COALESCE(SUM(oi.quantity), 0) AS sold,
+            SELECT p.id, p.id AS product_id, p.name, p.name AS product_name, p.image, p.price, p.stock,
+                   COALESCE(SUM(oi.quantity), 0) AS sold,
+                   COALESCE(SUM(oi.quantity), 0) AS units_sold,
                    COALESCE(SUM(oi.price_at_purchase * oi.quantity), 0) AS revenue
             FROM products_product p
             LEFT JOIN products_orderitem oi ON oi.product_id = p.id
@@ -377,7 +393,9 @@ public class ProductController {
     public ResponseEntity<?> getSellerLowProducts(@AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
-            SELECT p.id, p.name, p.price, p.stock, COALESCE(SUM(oi.quantity), 0) AS sold
+            SELECT p.id, p.id AS product_id, p.name, p.name AS product_name, p.image, p.price, p.stock,
+                   COALESCE(SUM(oi.quantity), 0) AS sold,
+                   COALESCE(SUM(oi.quantity), 0) AS units_sold
             FROM products_product p
             LEFT JOIN products_orderitem oi ON oi.product_id = p.id
             WHERE p.seller_id = ?
