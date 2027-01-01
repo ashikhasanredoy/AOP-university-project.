@@ -87,9 +87,14 @@ public class Product {
     public void setDiscountPercent(Integer discountPercent) { this.discountPercent = discountPercent; }
     public Double getDiscountPrice() {
         if (discountPercent != null && discountPercent > 0 && price != null) {
-            return price * (1.0 - (discountPercent / 100.0));
+            return Math.round(price * (1.0 - (discountPercent / 100.0)) * 100.0) / 100.0;
         }
-        return price;
+        return price != null ? price : 0.0;
+    }
+
+    @com.fasterxml.jackson.annotation.JsonProperty("final_price")
+    public Double getFinalPrice() {
+        return getDiscountPrice();
     }
     public String getImage() { return image; }
     public void setImage(String image) { this.image = image; }

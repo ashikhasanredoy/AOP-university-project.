@@ -39,8 +39,62 @@ public class ProductController {
     public ResponseEntity<?> getProducts(
             @RequestParam(value = "category", required = false) String category,
             @RequestParam(value = "search", required = false) String search,
+            @RequestParam(value = "seller", required = false) Long sellerParam,
+            @RequestParam(value = "seller_id", required = false) Long sellerIdParam,
+            @RequestParam(value = "mine", required = false) Boolean mine,
             @RequestParam(value = "page", defaultValue = "1") int page,
-            @RequestParam(value = "page_size", defaultValue = "24") int pageSize) {
+            @RequestParam(value = "page_size", defaultValue = "24") int pageSize,
+            @AuthenticationPrincipal UserPrincipal principal) {
+
+        Long sellerId = sellerParam != null ? sellerParam : sellerIdParam;
+        if (Boolean.TRUE.equals(mine) && principal != null) {
+            sellerId = principal.getId();
+        }
+
+        if (sellerId != null) {
+            int pageNum = Math.max(1, page);
+            int limit = Math.max(1, pageSize);
+            int offset = (pageNum - 1) * limit;
+
+            StringBuilder where = new StringBuilder(" WHERE seller_id = ? ");
+            List<Object> params = new ArrayList<>();
+            params.add(sellerId);
+
+            if (category != null && !category.trim().isEmpty()) {
+                where.append(" AND lower(COALESCE(category, '')) = ? ");
+                params.add(category.trim().toLowerCase());
+            }
+            if (search != null && !search.trim().isEmpty()) {
+                String like = "%" + search.trim().toLowerCase() + "%";
+                where.append(" AND (lower(COALESCE(name,'')) LIKE ? OR lower(COALESCE(brand,'')) LIKE ? OR lower(COALESCE(description,'')) LIKE ?) ");
+                params.add(like);
+                params.add(like);
+                params.add(like);
+            }
+
+            Integer totalObj = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM products_product " + where, Integer.class, params.toArray());
+            long total = totalObj != null ? totalObj : 0L;
+            int totalPages = (int) Math.max(1, Math.ceil((double) total / limit));
+
+            List<Object> rowParams = new ArrayList<>(params);
+            rowParams.add(limit);
+            rowParams.add(offset);
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                    "SELECT * FROM products_product " + where + " ORDER BY id DESC LIMIT ? OFFSET ?",
+                    rowParams.toArray());
+            for (Map<String, Object> r : rows) {
+                double price = r.get("price") instanceof Number n ? n.doubleValue() : 0.0;
+                int disc = r.get("discount_percent") instanceof Number n ? n.intValue() : 0;
+                r.put("final_price", disc > 0 ? Math.round(price * (1.0 - disc / 100.0)) : price);
+                r.put("is_featured", r.get("is_featured") instanceof Number n && n.intValue() != 0);
+            }
+
+            return ResponseEntity.ok(Map.of(
+                    "count", total,
+                    "total_pages", totalPages,
+                    "results", rows
+            ));
+        }
 
         int pageIdx = Math.max(0, page - 1);
         Page<Product> result = productRepository.filterProducts(category, search, PageRequest.of(pageIdx, pageSize));
@@ -118,8 +172,12 @@ public class ProductController {
     }
 
     @RequestMapping(value = {"/{id}", "/{id}/"}, method = {RequestMethod.PATCH, RequestMethod.PUT}, consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> updateProduct(@PathVariable Long id, @RequestBody Product updated) {
+    public ResponseEntity<?> updateProduct(@PathVariable Long id, @RequestBody Product updated, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         return productRepository.findById(id).map(p -> {
+            if (!"admin".equalsIgnoreCase(principal.getRole()) && (p.getSellerId() == null || !p.getSellerId().equals(principal.getId()))) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "You can only edit your own products."));
+            }
             if (updated.getName() != null) p.setName(updated.getName());
             if (updated.getDescription() != null) p.setDescription(updated.getDescription());
             if (updated.getPrice() != null) p.setPrice(updated.getPrice());
@@ -138,8 +196,12 @@ public class ProductController {
     }
 
     @RequestMapping(value = {"/{id}", "/{id}/"}, method = {RequestMethod.PATCH, RequestMethod.PUT}, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<?> updateProductMultipart(@PathVariable Long id, MultipartHttpServletRequest request) {
+    public ResponseEntity<?> updateProductMultipart(@PathVariable Long id, MultipartHttpServletRequest request, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         return productRepository.findById(id).map(p -> {
+            if (!"admin".equalsIgnoreCase(principal.getRole()) && (p.getSellerId() == null || !p.getSellerId().equals(principal.getId()))) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "You can only edit your own products."));
+            }
             String name = request.getParameter("name");
             if (name != null) p.setName(name);
             String desc = request.getParameter("description");
@@ -181,12 +243,16 @@ public class ProductController {
     }
 
     @DeleteMapping({"/{id}", "/{id}/"})
-    public ResponseEntity<?> deleteProduct(@PathVariable Long id) {
-        if (productRepository.existsById(id)) {
-            productRepository.deleteById(id);
-            return ResponseEntity.ok(Map.of("message", "Product deleted"));
+    public ResponseEntity<?> deleteProduct(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        Optional<Product> opt = productRepository.findById(id);
+        if (opt.isEmpty()) return ResponseEntity.notFound().build();
+        Product p = opt.get();
+        if (!"admin".equalsIgnoreCase(principal.getRole()) && (p.getSellerId() == null || !p.getSellerId().equals(principal.getId()))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "You can only delete your own products."));
         }
-        return ResponseEntity.notFound().build();
+        productRepository.deleteById(id);
+        return ResponseEntity.ok(Map.of("message", "Product deleted"));
     }
 
     @PostMapping({"/checkout", "/checkout/"})
@@ -471,11 +537,20 @@ public class ProductController {
         return ResponseEntity.ok(Map.of("count", total != null ? total : 0, "results", rows));
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping({"/orders/{id}/status", "/orders/{id}/status/"})
-    public ResponseEntity<?> updateAdminOrderStatus(@PathVariable Long id, @RequestBody Map<String, Object> body) {
-        String status = body.get("status") != null ? body.get("status").toString()
-                : (body.get("order_status") != null ? body.get("order_status").toString() : null);
+    public ResponseEntity<?> updateOrderStatus(@PathVariable Long id, @RequestBody Map<String, Object> body, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        boolean isAdmin = "admin".equalsIgnoreCase(principal.getRole());
+        Integer sellerMatch = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM products_orderitem oi INNER JOIN products_product p ON oi.product_id = p.id WHERE oi.order_id = ? AND p.seller_id = ?",
+                Integer.class, id, principal.getId());
+        boolean isSellerOfOrder = sellerMatch != null && sellerMatch > 0;
+        if (!isAdmin && !isSellerOfOrder) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "You are not authorized to update this order."));
+        }
+
+        String status = body.get("status") != null ? body.get("status").toString().trim().toLowerCase()
+                : (body.get("order_status") != null ? body.get("order_status").toString().trim().toLowerCase() : null);
         if (status == null || status.isBlank()) {
             return ResponseEntity.badRequest().body(Map.of("error", "status is required"));
         }
@@ -493,19 +568,97 @@ public class ProductController {
         return ResponseEntity.ok(ord);
     }
 
+    @RequestMapping(value = {"/orders/{id}/cancel", "/orders/{id}/cancel/"}, method = {RequestMethod.POST, RequestMethod.PATCH})
+    public ResponseEntity<?> cancelOrder(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT id, user_id, status, custom_id FROM products_order WHERE id = ? LIMIT 1", id);
+        if (rows.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Order not found"));
+        Map<String, Object> ord = rows.get(0);
+        long ownerId = ord.get("user_id") instanceof Number n ? n.longValue() : -1L;
+        if (ownerId != principal.getId() && !"admin".equalsIgnoreCase(principal.getRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "You can only cancel your own orders."));
+        }
+        String currStatus = ord.get("status") != null ? ord.get("status").toString().trim().toLowerCase() : "pending";
+        if ("cancelled".equals(currStatus) || "canceled".equals(currStatus)) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Order is already cancelled."));
+        }
+        if ("shipped".equals(currStatus) || "delivered".equals(currStatus) || "completed".equals(currStatus)) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Cannot cancel an order that has already been " + currStatus + "."));
+        }
+
+        jdbcTemplate.update("UPDATE products_order SET status = 'cancelled', updated_at = ? WHERE id = ?", Instant.now().toString(), id);
+
+        // Restore product stock & notify sellers
+        String cid = ord.get("custom_id") != null ? ord.get("custom_id").toString() : ("ORD-" + id);
+        List<Map<String, Object>> orderItems = jdbcTemplate.queryForList(
+                "SELECT oi.product_id, oi.quantity, p.seller_id, p.name FROM products_orderitem oi LEFT JOIN products_product p ON oi.product_id = p.id WHERE oi.order_id = ?",
+                id);
+        Set<Long> notifiedSellers = new HashSet<>();
+        for (Map<String, Object> it : orderItems) {
+            if (it.get("product_id") instanceof Number pid && it.get("quantity") instanceof Number qty) {
+                jdbcTemplate.update("UPDATE products_product SET stock = COALESCE(stock, 0) + ? WHERE id = ?", qty.intValue(), pid.longValue());
+            }
+            if (it.get("seller_id") instanceof Number sid) {
+                long sellerId = sid.longValue();
+                if (notifiedSellers.add(sellerId) && sellerId != principal.getId()) {
+                    notificationService.notifyUser(
+                            sellerId, "order", "Order Cancelled (" + cid + ")",
+                            "Customer cancelled order " + cid + ". Stock has been restored.",
+                            id, "order", "/dashboard");
+                }
+            }
+        }
+        if (ownerId > 0) {
+            notificationService.notifyUser(
+                    ownerId, "order", "Order Cancelled (" + cid + ")",
+                    "Your order " + cid + " has been cancelled.",
+                    id, "order", "/dashboard");
+        }
+        Map<String, Object> updated = jdbcTemplate.queryForList("SELECT * FROM products_order WHERE id = ?", id).get(0);
+        return ResponseEntity.ok(updated);
+    }
+
     @DeleteMapping({"/orders/{id}/delete", "/orders/{id}/delete/", "/orders/{id}", "/orders/{id}/"})
     public ResponseEntity<?> deleteAdminOrder(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList("SELECT user_id FROM products_order WHERE id = ? LIMIT 1", id);
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("SELECT user_id, status, custom_id FROM products_order WHERE id = ? LIMIT 1", id);
         if (rows.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Order not found"));
-        long ownerId = rows.get(0).get("user_id") instanceof Number n ? n.longValue() : -1L;
-        if (ownerId != principal.getId() && !"admin".equalsIgnoreCase(principal.getRole())) {
+        Map<String, Object> ord = rows.get(0);
+        long ownerId = ord.get("user_id") instanceof Number n ? n.longValue() : -1L;
+        boolean isAdmin = "admin".equalsIgnoreCase(principal.getRole());
+        Integer sellerMatch = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM products_orderitem oi INNER JOIN products_product p ON oi.product_id = p.id WHERE oi.order_id = ? AND p.seller_id = ?",
+                Integer.class, id, principal.getId());
+        boolean isSellerOfOrder = sellerMatch != null && sellerMatch > 0;
+        if (ownerId != principal.getId() && !isAdmin && !isSellerOfOrder) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Access denied"));
         }
+
+        // Restore stock if order wasn't already cancelled or delivered
+        String st = ord.get("status") != null ? ord.get("status").toString().trim().toLowerCase() : "";
+        if (!"cancelled".equals(st) && !"canceled".equals(st) && !"delivered".equals(st) && !"completed".equals(st)) {
+            List<Map<String, Object>> items = jdbcTemplate.queryForList(
+                    "SELECT product_id, quantity FROM products_orderitem WHERE order_id = ?", id);
+            for (Map<String, Object> it : items) {
+                if (it.get("product_id") instanceof Number pid && it.get("quantity") instanceof Number qty) {
+                    jdbcTemplate.update("UPDATE products_product SET stock = COALESCE(stock, 0) + ? WHERE id = ?", qty.intValue(), pid.longValue());
+                }
+            }
+        }
+
         jdbcTemplate.update("DELETE FROM products_order_archived_by WHERE order_id = ?", id);
         jdbcTemplate.update("DELETE FROM products_orderitem WHERE order_id = ?", id);
         jdbcTemplate.update("UPDATE payments_payment SET order_id = NULL WHERE order_id = ?", id);
         jdbcTemplate.update("DELETE FROM products_order WHERE id = ?", id);
+
+        if (isSellerOfOrder && ownerId > 0 && ownerId != principal.getId()) {
+            String cid = ord.get("custom_id") != null ? ord.get("custom_id").toString() : ("ORD-" + id);
+            notificationService.notifyUser(
+                    ownerId, "order", "Order Removed (" + cid + ")",
+                    "Order " + cid + " has been removed by the seller.",
+                    id, "order", "/dashboard");
+        }
         return ResponseEntity.ok(Map.of("ok", true, "deleted_id", id));
     }
 }

@@ -8,9 +8,11 @@ import {
 import toast from 'react-hot-toast'
 import api from '../../api/axiosInstance'
 import useThemeStore from '../../store/themeStore'
+import useAuthStore from '../../store/authStore'
 
 export default function MarketingTools() {
   const { isLightMode } = useThemeStore()
+  const { user } = useAuthStore()
   const [activeTab, setActiveTab] = useState('coupons')
   const [coupons, setCoupons] = useState([])
   const [flashSales, setFlashSales] = useState([])
@@ -47,16 +49,17 @@ export default function MarketingTools() {
   }
 
   useEffect(() => {
-    fetchData()
-  }, [])
+    if (user?.id) fetchData()
+  }, [user?.id])
 
   const fetchData = async () => {
+    if (!user?.id) return
     setLoading(true)
     try {
       const [cpns, flash, products] = await Promise.all([
         api.get('/api/promotions/coupons/'),
         api.get('/api/promotions/flash-sales/'),
-        api.get('/api/products/')
+        api.get('/api/products/', { params: { seller: user.id, page_size: 200 } })
       ])
       
       setCoupons(cpns.data?.results || cpns.data || [])

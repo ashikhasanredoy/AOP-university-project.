@@ -97,7 +97,7 @@ export default function SellerOrders({ mode = 'inbox' }) {
       onConfirm: async () => {
         setConfirmState({ isOpen: false })
         try {
-          await api.post(`/api/products/orders/${orderId}/archive/`)
+          await api.post(`/api/products/seller-orders/${orderId}/archive/`)
           toast.success('Order archived from inbox')
           fetchOrders()
         } catch (err) {

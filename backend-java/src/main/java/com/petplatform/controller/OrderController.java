@@ -33,18 +33,20 @@ public class OrderController {
      * For admins: returns all orders.
      * For buyers on /api/orders/: returns the buyer's own orders with items[].
      */
-    @GetMapping({"", "/"})
+    @GetMapping({"", "/", "/history", "/history/"})
     public ResponseEntity<?> getOrders(
+            @RequestParam(value = "search", required = false) String search,
             @AuthenticationPrincipal UserPrincipal principal,
             jakarta.servlet.http.HttpServletRequest request) {
         if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
         String uri = request.getRequestURI();
         boolean isSellerRoute = uri.contains("/seller-orders");
+        boolean isHistoryRoute = uri.contains("/history");
         boolean isAdmin = "admin".equalsIgnoreCase(principal.getRole());
 
         List<Map<String, Object>> orders;
-        if (isAdmin) {
+        if (isAdmin && !isSellerRoute) {
             orders = jdbcTemplate.queryForList("""
                 SELECT o.*,
                        COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username, 'Customer') AS customer_name,
@@ -54,17 +56,34 @@ public class OrderController {
                 ORDER BY o.id DESC
                 """);
         } else if (isSellerRoute || "seller".equalsIgnoreCase(principal.getRole())) {
-            orders = jdbcTemplate.queryForList("""
-                SELECT DISTINCT o.*,
-                       COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username, 'Customer') AS customer_name,
-                       u.email AS customer_email, u.phone AS customer_phone
-                FROM products_order o
-                INNER JOIN products_orderitem oi ON oi.order_id = o.id
-                INNER JOIN products_product p ON oi.product_id = p.id
-                LEFT JOIN accounts_customuser u ON o.user_id = u.id
-                WHERE p.seller_id = ?
-                ORDER BY o.id DESC
-                """, principal.getId());
+            if (isHistoryRoute) {
+                orders = jdbcTemplate.queryForList("""
+                    SELECT DISTINCT o.*,
+                           COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username, 'Customer') AS customer_name,
+                           u.email AS customer_email, u.phone AS customer_phone
+                    FROM products_order o
+                    INNER JOIN products_orderitem oi ON oi.order_id = o.id
+                    INNER JOIN products_product p ON oi.product_id = p.id
+                    LEFT JOIN accounts_customuser u ON o.user_id = u.id
+                    LEFT JOIN products_order_archived_by ab ON ab.order_id = o.id AND ab.customuser_id = ?
+                    WHERE p.seller_id = ?
+                      AND (lower(COALESCE(o.status,'')) IN ('delivered', 'completed', 'cancelled', 'canceled', 'rejected', 'shipped', 'paid') OR ab.id IS NOT NULL)
+                    ORDER BY o.id DESC
+                    """, principal.getId(), principal.getId());
+            } else {
+                orders = jdbcTemplate.queryForList("""
+                    SELECT DISTINCT o.*,
+                           COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username, 'Customer') AS customer_name,
+                           u.email AS customer_email, u.phone AS customer_phone
+                    FROM products_order o
+                    INNER JOIN products_orderitem oi ON oi.order_id = o.id
+                    INNER JOIN products_product p ON oi.product_id = p.id
+                    LEFT JOIN accounts_customuser u ON o.user_id = u.id
+                    LEFT JOIN products_order_archived_by ab ON ab.order_id = o.id AND ab.customuser_id = ?
+                    WHERE p.seller_id = ? AND ab.id IS NULL
+                    ORDER BY o.id DESC
+                    """, principal.getId(), principal.getId());
+            }
         } else {
             orders = jdbcTemplate.queryForList("""
                 SELECT o.*,
@@ -77,7 +96,23 @@ public class OrderController {
                 """, principal.getId());
         }
 
+        String q = search != null ? search.trim().toLowerCase() : "";
+        List<Map<String, Object>> filtered = new ArrayList<>();
+
         for (Map<String, Object> o : orders) {
+            if (!q.isEmpty()) {
+                String haystack = (
+                        String.valueOf(o.getOrDefault("id", "")) + " " +
+                        String.valueOf(o.getOrDefault("custom_id", "")) + " " +
+                        String.valueOf(o.getOrDefault("customer_name", "")) + " " +
+                        String.valueOf(o.getOrDefault("customer_email", "")) + " " +
+                        String.valueOf(o.getOrDefault("home_address", "")) + " " +
+                        String.valueOf(o.getOrDefault("created_at", "")) + " " +
+                        String.valueOf(o.getOrDefault("status", ""))
+                ).toLowerCase();
+                if (!haystack.contains(q)) continue;
+            }
+
             Object oid = o.get("id");
             List<Map<String, Object>> items;
             if (isSellerRoute && !isAdmin) {
@@ -115,9 +150,26 @@ public class OrderController {
                     "username", o.getOrDefault("customer_name", "Customer"),
                     "email", o.getOrDefault("customer_email", "")
             ));
+            filtered.add(o);
         }
 
-        return ResponseEntity.ok(orders);
+        return ResponseEntity.ok(filtered);
+    }
+
+    @PostMapping({"/{id}/archive", "/{id}/archive/"})
+    public ResponseEntity<?> archiveOrder(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        try {
+            Integer exists = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM products_order_archived_by WHERE order_id = ? AND customuser_id = ?",
+                    Integer.class, id, principal.getId());
+            if (exists == null || exists == 0) {
+                jdbcTemplate.update(
+                        "INSERT INTO products_order_archived_by (order_id, customuser_id) VALUES (?, ?)",
+                        id, principal.getId());
+            }
+        } catch (Exception ignored) {}
+        return ResponseEntity.ok(Map.of("archived", true, "order_id", id));
     }
 
     @PostMapping({"", "/"})

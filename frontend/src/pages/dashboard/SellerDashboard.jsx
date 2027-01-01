@@ -176,11 +176,13 @@ export default function SellerDashboard() {
   }
 
   useEffect(() => {
+    if (!user?.id) return
     const load = async () => {
       setLoading(true)
       try {
-        const res = await fetchProducts({ seller: user?.id })
+        const res = await fetchProducts({ seller: user.id, page_size: 200 })
         setProducts(res.data?.results || res.data || [])
+        useNotificationStore.getState().fetchNotifications()
       } catch (e) {
         toast.error(errorMessage(e))
       } finally {
@@ -268,13 +270,19 @@ export default function SellerDashboard() {
                         <div style={{ padding: 16 }}>
                           <h3 style={{ fontWeight: 700, marginBottom: 8, color: 'var(--orange-400)' }}>{p.name}</h3>
                           <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
-                              {p.discount_percent > 0 ? (
-                                  <>
-                                      <span style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--gray-100)' }}>{formatPrice(p.final_price)}</span>
-                                      <span style={{ textDecoration: 'line-through', color: 'var(--gray-500)', fontSize: '.9rem' }}>{formatPrice(p.price)}</span>
+                              {Number(p.discount_percent) > 0 ? (() => {
+                                  const origPrice = Number(p.price || 0)
+                                  const finalPrice = p.final_price != null
+                                    ? Number(p.final_price)
+                                    : Math.round(origPrice * (1 - Number(p.discount_percent) / 100))
+                                  return (
+                                    <>
+                                      <span style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--gray-100)' }}>{formatPrice(finalPrice)}</span>
+                                      <span style={{ textDecoration: 'line-through', color: 'var(--gray-500)', fontSize: '.9rem' }}>{formatPrice(origPrice)}</span>
                                       <span className="badge badge-orange">{p.discount_percent}% OFF</span>
-                                  </>
-                              ) : (
+                                    </>
+                                  )
+                              })() : (
                                   <span style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--gray-100)' }}>{formatPrice(p.price)}</span>
                               )}
                           </div>

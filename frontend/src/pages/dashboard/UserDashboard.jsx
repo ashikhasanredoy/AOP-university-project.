@@ -1143,7 +1143,35 @@ export default function UserDashboard() {
                                   )}
 
                                   {order.status !== 'delivered' && (
-                                    <div style={{ borderTop: '1px solid rgba(128,128,128,0.1)', paddingTop: 16, display: 'flex', justifyContent: 'flex-end' }}>
+                                    <div style={{ borderTop: '1px solid rgba(128,128,128,0.1)', paddingTop: 16, display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
+                                      {['pending', 'processing'].includes((order.status || '').toLowerCase()) && (
+                                        <button
+                                          className="btn btn-danger btn-sm"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setConfirmState({
+                                              isOpen: true,
+                                              title: 'Cancel Order',
+                                              message: `Are you sure you want to cancel Order ${order.custom_id || `#${order.id}`}?`,
+                                              confirmText: 'Yes, Cancel Order',
+                                              variant: 'danger',
+                                              onConfirm: async () => {
+                                                setConfirmState({ isOpen: false });
+                                                try {
+                                                  await api.post(`/api/products/orders/${order.id}/cancel/`);
+                                                  setMyOrders(prev => prev.map(o => o.id === order.id ? { ...o, status: 'cancelled' } : o));
+                                                  toast.success('Order cancelled successfully.');
+                                                } catch (err) {
+                                                  toast.error(err.response?.data?.error || 'Failed to cancel order');
+                                                }
+                                              }
+                                            });
+                                          }}
+                                          style={{ gap: 6 }}
+                                        >
+                                          <XCircle size={14} /> Cancel Order
+                                        </button>
+                                      )}
                                       <button 
                                         className="btn btn-secondary btn-sm"
                                         onClick={(e) => {
