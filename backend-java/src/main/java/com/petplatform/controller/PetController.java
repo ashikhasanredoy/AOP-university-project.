@@ -50,6 +50,8 @@ public class PetController {
             @RequestParam(value = "search", required = false) String search,
             @RequestParam(value = "location", required = false) String location,
             @RequestParam(value = "listing_type", required = false) String listingType,
+            @RequestParam(value = "ordering", required = false) String ordering,
+            @RequestParam(value = "owner", required = false) Long ownerId,
             @RequestParam(value = "page", defaultValue = "1") int page,
             @RequestParam(value = "page_size", required = false) Integer pageSizeParam,
             @RequestParam(value = "limit", required = false) Integer limitParam) {
@@ -57,14 +59,74 @@ public class PetController {
         int pageSize = (pageSizeParam != null && pageSizeParam > 0)
                 ? pageSizeParam
                 : ((limitParam != null && limitParam > 0) ? limitParam : 24);
-        int pageIdx = Math.max(0, page - 1);
-        Page<Pet> result = petRepository.filterPets(petType, status, search, PageRequest.of(pageIdx, pageSize));
+        int pageNum = Math.max(1, page);
+        int offset = (pageNum - 1) * pageSize;
+
+        StringBuilder where = new StringBuilder(" WHERE 1=1 ");
+        List<Object> params = new ArrayList<>();
+
+        if (petType != null && !petType.trim().isEmpty()) {
+            where.append(" AND lower(pet_type) = ? ");
+            params.add(petType.trim().toLowerCase());
+        }
+        if (status != null && !status.trim().isEmpty()) {
+            where.append(" AND lower(status) = ? ");
+            params.add(status.trim().toLowerCase());
+        }
+        if (listingType != null && !listingType.trim().isEmpty()) {
+            where.append(" AND lower(listing_type) = ? ");
+            params.add(listingType.trim().toLowerCase());
+        }
+        if (location != null && !location.trim().isEmpty()) {
+            where.append(" AND lower(COALESCE(location, '')) LIKE ? ");
+            params.add("%" + location.trim().toLowerCase() + "%");
+        }
+        if (search != null && !search.trim().isEmpty()) {
+            String like = "%" + search.trim().toLowerCase() + "%";
+            where.append(" AND (lower(COALESCE(name,'')) LIKE ? OR lower(COALESCE(breed,'')) LIKE ? OR lower(COALESCE(pet_type,'')) LIKE ? OR lower(COALESCE(location,'')) LIKE ? OR lower(COALESCE(description,'')) LIKE ?) ");
+            params.add(like);
+            params.add(like);
+            params.add(like);
+            params.add(like);
+            params.add(like);
+        }
+        if (ownerId != null) {
+            where.append(" AND owner_id = ? ");
+            params.add(ownerId);
+        }
+
+        String orderClause = switch (ordering != null ? ordering.trim() : "-created_at") {
+            case "created_at", "oldest" -> " ORDER BY id ASC ";
+            case "price" -> " ORDER BY COALESCE(price, 0) ASC, id DESC ";
+            case "-price" -> " ORDER BY COALESCE(price, 0) DESC, id DESC ";
+            case "age" -> " ORDER BY COALESCE(age, 0) ASC, id DESC ";
+            case "-age" -> " ORDER BY COALESCE(age, 0) DESC, id DESC ";
+            case "name" -> " ORDER BY lower(name) ASC ";
+            case "-name" -> " ORDER BY lower(name) DESC ";
+            default -> " ORDER BY id DESC ";
+        };
+
+        Integer totalObj = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM pets_pet " + where, Integer.class, params.toArray());
+        long total = totalObj != null ? totalObj : 0L;
+        int totalPages = (int) Math.max(1, Math.ceil((double) total / pageSize));
+
+        List<Object> rowParams = new ArrayList<>(params);
+        rowParams.add(pageSize);
+        rowParams.add(offset);
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT * FROM pets_pet " + where + orderClause + " LIMIT ? OFFSET ?",
+                rowParams.toArray());
+        for (Map<String, Object> r : rows) {
+            r.put("is_vaccinated", r.get("is_vaccinated") instanceof Number n && n.intValue() != 0);
+            r.put("is_neutered", r.get("is_neutered") instanceof Number n && n.intValue() != 0);
+            r.put("is_microchipped", r.get("is_microchipped") instanceof Number n && n.intValue() != 0);
+        }
 
         Map<String, Object> res = new HashMap<>();
-        res.put("count", result.getTotalElements());
-        res.put("total_pages", result.getTotalPages());
-        res.put("current_page", page);
-        res.put("results", result.getContent());
+        res.put("count", total);
+        res.put("total_pages", totalPages);
+        res.put("current_page", pageNum);
+        res.put("results", rows);
 
         return ResponseEntity.ok(res);
     }
@@ -112,7 +174,19 @@ public class PetController {
 
     @GetMapping({ "/locations", "/locations/" })
     public ResponseEntity<?> getPetLocations() {
-        return ResponseEntity.ok(petRepository.findDistinctLocations());
+        long totalPets = petRepository.count();
+        List<Map<String, Object>> locRows = jdbcTemplate.queryForList("""
+            SELECT TRIM(location) AS name, COUNT(*) AS count
+            FROM pets_pet
+            WHERE location IS NOT NULL AND TRIM(location) != ''
+            GROUP BY TRIM(location)
+            ORDER BY count DESC, name ASC
+            """);
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("total_pets", totalPets);
+        res.put("all_locations", locRows);
+        res.put("popular_cities", locRows.size() > 8 ? locRows.subList(0, 8) : locRows);
+        return ResponseEntity.ok(res);
     }
 
     @GetMapping({ "/mine", "/mine/" })
