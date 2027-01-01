@@ -25,6 +25,9 @@ public class AdoptionController {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private com.petplatform.service.NotificationService notificationService;
+
     @GetMapping({"", "/"})
     public ResponseEntity<?> getAdoptions(
             @RequestParam(value = "status", required = false) String status,
@@ -45,7 +48,29 @@ public class AdoptionController {
     @GetMapping({"/mine", "/mine/"})
     public ResponseEntity<?> getMyAdoptions(@AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        return ResponseEntity.ok(adoptionRequestRepository.findByRequesterId(principal.getId()));
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+            SELECT ar.*, p.name AS pet_name, p.pet_type, p.breed, p.photo AS pet_photo, p.location AS pet_location,
+                   COALESCE(NULLIF(TRIM(COALESCE(o.first_name,'') || ' ' || COALESCE(o.last_name,'')), ''), o.username, 'Owner') AS owner_name
+            FROM adoptions_adoptionrequest ar
+            LEFT JOIN pets_pet p ON ar.pet_id = p.id
+            LEFT JOIN accounts_customuser o ON p.owner_id = o.id
+            WHERE ar.requester_id = ?
+            ORDER BY ar.id DESC
+            """, principal.getId());
+        for (Map<String, Object> r : rows) {
+            r.put("pet", r.get("pet_id"));
+            if (r.get("pet_id") != null) {
+                Map<String, Object> pd = new LinkedHashMap<>();
+                pd.put("id", r.get("pet_id"));
+                pd.put("name", r.get("pet_name") != null ? r.get("pet_name") : ("Pet #" + r.get("pet_id")));
+                pd.put("pet_type", r.get("pet_type"));
+                pd.put("breed", r.get("breed"));
+                pd.put("photo", r.get("pet_photo"));
+                pd.put("location", r.get("pet_location"));
+                r.put("pet_detail", pd);
+            }
+        }
+        return ResponseEntity.ok(rows);
     }
 
     @GetMapping({"/incoming", "/incoming/"})
@@ -105,7 +130,24 @@ public class AdoptionController {
         req.setStatus("pending");
         req.setCreatedAt(Instant.now().toString());
         req.setUpdatedAt(Instant.now().toString());
-        return ResponseEntity.status(HttpStatus.CREATED).body(adoptionRequestRepository.save(req));
+        AdoptionRequest saved = adoptionRequestRepository.save(req);
+        if (saved.getRequesterId() != null) {
+            notificationService.notifyUser(
+                    saved.getRequesterId(), "adoption", "Adoption Request Sent",
+                    "Your adoption/buying request has been sent to the pet owner.",
+                    saved.getId(), "adoption", "/dashboard");
+        }
+        if (saved.getPetId() != null) {
+            List<Map<String, Object>> pRows = jdbcTemplate.queryForList(
+                    "SELECT owner_id, name FROM pets_pet WHERE id = ? LIMIT 1", saved.getPetId());
+            if (!pRows.isEmpty() && pRows.get(0).get("owner_id") instanceof Number ownId) {
+                notificationService.notifyUser(
+                        ownId.longValue(), "adoption", "New Adoption Request",
+                        "Someone sent an adoption request for " + pRows.get(0).get("name") + ".",
+                        saved.getId(), "adoption", "/dashboard");
+            }
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     @PatchMapping({"/{id}", "/{id}/"})
@@ -115,7 +157,15 @@ public class AdoptionController {
             if (status != null) r.setStatus(status);
             if (body.get("owner_response") != null) r.setOwnerResponse(body.get("owner_response"));
             r.setUpdatedAt(Instant.now().toString());
-            return ResponseEntity.ok(adoptionRequestRepository.save(r));
+            AdoptionRequest saved = adoptionRequestRepository.save(r);
+            if (status != null && saved.getRequesterId() != null) {
+                String nice = status.substring(0, 1).toUpperCase() + status.substring(1).toLowerCase();
+                notificationService.notifyUser(
+                        saved.getRequesterId(), "adoption", "Adoption Request " + nice,
+                        "Your adoption request has been " + status.toLowerCase() + ".",
+                        saved.getId(), "adoption", "/dashboard");
+            }
+            return ResponseEntity.ok(saved);
         }).orElse(ResponseEntity.notFound().build());
     }
 }

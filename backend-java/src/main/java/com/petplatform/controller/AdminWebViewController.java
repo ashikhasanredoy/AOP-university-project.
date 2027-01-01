@@ -42,6 +42,9 @@ public class AdminWebViewController {
     private JdbcTemplate jdbcTemplate;
 
     @Autowired
+    private com.petplatform.service.NotificationService notificationService;
+
+    @Autowired
     private PetRepository petRepository;
 
     @Autowired
@@ -965,16 +968,39 @@ public class AdminWebViewController {
         List<Map<String, Object>> columns = jdbcTemplate.queryForList("PRAGMA table_info(" + table + ")");
         List<String> insertCols = new ArrayList<>();
         List<Object> insertVals = new ArrayList<>();
+        String nowStr = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         for (Map<String, Object> col : columns) {
             String colName = (String) col.get("name");
+            String colType = col.get("type") != null ? col.get("type").toString().toUpperCase() : "TEXT";
+            boolean notNull = col.get("notnull") instanceof Number n && n.intValue() == 1;
+            boolean hasDefault = col.get("dflt_value") != null;
             if ("id".equalsIgnoreCase(colName))
                 continue;
-            if (payload.containsKey(colName)) {
+            if (payload.containsKey(colName) && payload.get(colName) != null && !payload.get(colName).toString().isEmpty()) {
                 insertCols.add(colName);
                 insertVals.add(payload.get(colName));
-            } else if ("created_at".equalsIgnoreCase(colName) || "date_joined".equalsIgnoreCase(colName)) {
+            } else if ("created_at".equalsIgnoreCase(colName) || "updated_at".equalsIgnoreCase(colName) || "date_joined".equalsIgnoreCase(colName)) {
                 insertCols.add(colName);
-                insertVals.add(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+                insertVals.add(nowStr);
+            } else if (notNull && !hasDefault) {
+                insertCols.add(colName);
+                if ("tracking_id".equalsIgnoreCase(colName)) {
+                    insertVals.add("TRK" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
+                } else if ("custom_id".equalsIgnoreCase(colName)) {
+                    insertVals.add("ORD-" + (100000 + (System.currentTimeMillis() % 900000)));
+                } else if ("status".equalsIgnoreCase(colName) || "payment_status".equalsIgnoreCase(colName)) {
+                    insertVals.add("pending");
+                } else if ("currency".equalsIgnoreCase(colName)) {
+                    insertVals.add("BDT");
+                } else if ("listing_type".equalsIgnoreCase(colName)) {
+                    insertVals.add("adoption");
+                } else if ("owner_id".equalsIgnoreCase(colName) || "seller_id".equalsIgnoreCase(colName) || "user_id".equalsIgnoreCase(colName) || "shelter_id".equalsIgnoreCase(colName)) {
+                    insertVals.add(1L);
+                } else if (colType.contains("INT") || colType.contains("NUM") || colType.contains("REAL") || colType.contains("DEC") || colType.contains("BOOL")) {
+                    insertVals.add(0);
+                } else {
+                    insertVals.add("");
+                }
             }
         }
         if (insertCols.isEmpty()) {
@@ -3683,7 +3709,28 @@ public class AdminWebViewController {
             "/admin/broadcast-message/" }, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public Map<String, Object> adminBroadcastMessageApi(HttpServletRequest request) {
-        return Map.of("ok", true, "delivered", 1, "message", "Broadcast sent successfully to selected recipients");
+        Map<String, Object> payload = extractRequestPayload(request);
+        String title = payload.get("title") != null && !payload.get("title").toString().isBlank()
+                ? payload.get("title").toString().trim()
+                : (payload.get("subject") != null && !payload.get("subject").toString().isBlank()
+                    ? payload.get("subject").toString().trim() : "Admin Announcement");
+        String message = payload.get("message") != null ? payload.get("message").toString().trim()
+                : (payload.get("body") != null ? payload.get("body").toString().trim() : "");
+        if (message.isEmpty()) {
+            return Map.of("ok", false, "error", "Message cannot be empty");
+        }
+        String targetRole = payload.get("role") != null ? payload.get("role").toString().trim()
+                : (payload.get("target") != null ? payload.get("target").toString().trim() : "all");
+        Object userIdObj = payload.get("user_id") != null ? payload.get("user_id") : payload.get("recipient_id");
+
+        int delivered = 0;
+        if (userIdObj != null && !userIdObj.toString().isBlank() && userIdObj.toString().matches("\\d+")) {
+            notificationService.notifyUser(Long.parseLong(userIdObj.toString()), "admin", title, message, null, "admin_broadcast", "/dashboard");
+            delivered = 1;
+        } else {
+            delivered = notificationService.notifyByRoleOrAll(targetRole, title, message, "/dashboard");
+        }
+        return Map.of("ok", true, "delivered", delivered, "message", "Notification delivered to " + delivered + " user(s)");
     }
 
     @PostMapping(value = { "/admin/complaint-reply",

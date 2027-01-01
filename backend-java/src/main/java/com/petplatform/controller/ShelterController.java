@@ -242,6 +242,57 @@ public class ShelterController {
         return ResponseEntity.status(HttpStatus.CREATED).body(shelterRepository.save(shelter));
     }
 
+    @RequestMapping(value = {"/{shelterId}/services/{serviceId}", "/{shelterId}/services/{serviceId}/", "/services/{serviceId}", "/services/{serviceId}/"},
+            method = {RequestMethod.PATCH, RequestMethod.PUT})
+    public ResponseEntity<?> updateShelterService(
+            @PathVariable(value = "shelterId", required = false) Long shelterId,
+            @PathVariable("serviceId") Long serviceId,
+            @RequestBody Map<String, Object> body,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("SELECT * FROM shelters_service WHERE id = ? LIMIT 1", serviceId);
+        if (rows.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Service not found"));
+
+        if (body.get("name") != null) jdbcTemplate.update("UPDATE shelters_service SET name = ? WHERE id = ?", body.get("name").toString(), serviceId);
+        if (body.get("service_type") != null) jdbcTemplate.update("UPDATE shelters_service SET service_type = ? WHERE id = ?", body.get("service_type").toString(), serviceId);
+        if (body.get("description") != null) jdbcTemplate.update("UPDATE shelters_service SET description = ? WHERE id = ?", body.get("description").toString(), serviceId);
+        if (body.get("price") != null && !body.get("price").toString().isBlank()) {
+            try { jdbcTemplate.update("UPDATE shelters_service SET price = ? WHERE id = ?", Double.parseDouble(body.get("price").toString()), serviceId); } catch (Exception ignored) {}
+        }
+        if (body.get("price_unit") != null) jdbcTemplate.update("UPDATE shelters_service SET price_unit = ? WHERE id = ?", body.get("price_unit").toString(), serviceId);
+        if (body.get("duration_days") != null && !body.get("duration_days").toString().isBlank()) {
+            try { jdbcTemplate.update("UPDATE shelters_service SET duration_days = ? WHERE id = ?", Integer.parseInt(body.get("duration_days").toString()), serviceId); } catch (Exception ignored) {}
+        }
+        if (body.get("discount_percentage") != null && !body.get("discount_percentage").toString().isBlank()) {
+            try { jdbcTemplate.update("UPDATE shelters_service SET discount_percentage = ? WHERE id = ?", Integer.parseInt(body.get("discount_percentage").toString()), serviceId); } catch (Exception ignored) {}
+        }
+        if (body.get("capacity") != null && !body.get("capacity").toString().isBlank()) {
+            try { jdbcTemplate.update("UPDATE shelters_service SET capacity = ? WHERE id = ?", Integer.parseInt(body.get("capacity").toString()), serviceId); } catch (Exception ignored) {}
+        }
+        if (body.containsKey("is_available")) {
+            Object av = body.get("is_available");
+            int val = (av instanceof Boolean b) ? (b ? 1 : 0) : ("true".equalsIgnoreCase(String.valueOf(av)) || "1".equals(String.valueOf(av)) ? 1 : 0);
+            jdbcTemplate.update("UPDATE shelters_service SET is_available = ? WHERE id = ?", val, serviceId);
+        }
+
+        Map<String, Object> updated = jdbcTemplate.queryForList("SELECT * FROM shelters_service WHERE id = ?", serviceId).get(0);
+        updated.put("is_available", updated.get("is_available") instanceof Number n && n.intValue() != 0);
+        return ResponseEntity.ok(updated);
+    }
+
+    @DeleteMapping({"/{shelterId}/services/{serviceId}", "/{shelterId}/services/{serviceId}/", "/services/{serviceId}", "/services/{serviceId}/"})
+    public ResponseEntity<?> deleteShelterService(
+            @PathVariable(value = "shelterId", required = false) Long shelterId,
+            @PathVariable("serviceId") Long serviceId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("SELECT id FROM shelters_service WHERE id = ? LIMIT 1", serviceId);
+        if (rows.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Service not found"));
+        jdbcTemplate.update("UPDATE bookings_booking SET service_id = NULL WHERE service_id = ?", serviceId);
+        jdbcTemplate.update("DELETE FROM shelters_service WHERE id = ?", serviceId);
+        return ResponseEntity.noContent().build();
+    }
+
     /* ═══════════════════════════════════════════════════════════════
        SHELTER REPORTS & ANALYTICS
        ═══════════════════════════════════════════════════════════════ */

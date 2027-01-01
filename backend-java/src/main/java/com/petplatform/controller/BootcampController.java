@@ -62,6 +62,7 @@ public class BootcampController {
                 "LEFT JOIN shelters_shelter s ON b.shelter_id = s.id " +
                 "ORDER BY b.id DESC", uid);
 
+        java.time.LocalDate today = java.time.LocalDate.now();
         for (Map<String, Object> item : list) {
             int cap = item.get("capacity") != null ? ((Number) item.get("capacity")).intValue() : 30;
             int enrolled = item.get("enrolled_count") != null ? ((Number) item.get("enrolled_count")).intValue() : 0;
@@ -72,6 +73,9 @@ public class BootcampController {
             item.put("enrolled_count", enrolled);
             item.put("seats_left", Math.max(0, cap - enrolled));
             item.put("is_full", enrolled >= cap);
+            String timeline = computeTimeline(item.get("start_date"), item.get("end_date"), today);
+            item.put("timeline_status", timeline);
+            item.put("status", timeline);
         }
         return ResponseEntity.ok(list);
     }
@@ -138,10 +142,38 @@ public class BootcampController {
         }
         Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM bootcamps_bootcamp", Integer.class);
         Integer totalEnrollments = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM bootcamps_bootcamp_marked_by", Integer.class);
+        List<Map<String, Object>> dates = jdbcTemplate.queryForList("SELECT start_date, end_date FROM bootcamps_bootcamp");
+        java.time.LocalDate today = java.time.LocalDate.now();
+        int ongoing = 0, upcoming = 0, completed = 0;
+        for (Map<String, Object> row : dates) {
+            String t = computeTimeline(row.get("start_date"), row.get("end_date"), today);
+            if ("ongoing".equals(t)) ongoing++;
+            else if ("upcoming".equals(t)) upcoming++;
+            else completed++;
+        }
         return ResponseEntity.ok(Map.of(
                 "total_bootcamps", total != null ? total : 0,
-                "total_enrollments", totalEnrollments != null ? totalEnrollments : 0
+                "total_enrollments", totalEnrollments != null ? totalEnrollments : 0,
+                "ongoing", ongoing,
+                "running", ongoing,
+                "upcoming", upcoming,
+                "completed", completed,
+                "previous", completed
         ));
+    }
+
+    private String computeTimeline(Object startObj, Object endObj, java.time.LocalDate today) {
+        try {
+            String sStr = startObj != null ? startObj.toString().trim() : "";
+            String eStr = endObj != null ? endObj.toString().trim() : "";
+            java.time.LocalDate start = sStr.length() >= 10 ? java.time.LocalDate.parse(sStr.substring(0, 10)) : today;
+            java.time.LocalDate end = eStr.length() >= 10 ? java.time.LocalDate.parse(eStr.substring(0, 10)) : start;
+            if (today.isBefore(start)) return "upcoming";
+            if (today.isAfter(end)) return "completed";
+            return "ongoing";
+        } catch (Exception e) {
+            return "upcoming";
+        }
     }
 
     @GetMapping({"/{id}", "/{id}/"})

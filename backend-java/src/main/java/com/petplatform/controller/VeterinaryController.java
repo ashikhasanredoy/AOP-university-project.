@@ -16,6 +16,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -49,6 +50,9 @@ public class VeterinaryController {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private com.petplatform.service.NotificationService notificationService;
 
     @GetMapping({"/doctors", "/doctors/"})
     public ResponseEntity<?> getDoctors(
@@ -230,21 +234,186 @@ public class VeterinaryController {
         return ResponseEntity.status(HttpStatus.CREATED).body(resp);
     }
 
-    @GetMapping({"/emergencies/my_requests", "/emergencies/my_requests/"})
+    @GetMapping({"/emergencies/my_requests", "/emergencies/my_requests/", "/emergencies/my_emergencies", "/emergencies/my_emergencies/"})
     public ResponseEntity<?> getMyEmergencyRequests(@AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         String sql = """
             SELECT e.*,
                    COALESCE(NULLIF(TRIM(COALESCE(d.first_name, '') || ' ' || COALESCE(d.last_name, '')), ''), d.username, 'Veterinary Doctor') AS doctor_name,
-                   COALESCE(NULLIF(TRIM(COALESCE(p.first_name, '') || ' ' || COALESCE(p.last_name, '')), ''), p.username, 'Pet Owner') AS patient_name
+                   d.avatar AS doctor_avatar,
+                   COALESCE(NULLIF(TRIM(COALESCE(p.first_name, '') || ' ' || COALESCE(p.last_name, '')), ''), p.username, 'Pet Owner') AS patient_name,
+                   p.avatar AS patient_avatar, p.email AS patient_email, p.phone AS patient_phone
             FROM veterinary_emergencyrequest e
             LEFT JOIN accounts_customuser d ON e.doctor_id = d.id
             LEFT JOIN accounts_customuser p ON e.patient_id = p.id
-            WHERE e.patient_id = ? OR e.doctor_id = ?
+            WHERE e.patient_id = ? OR e.doctor_id = ? OR (? = 'doctor' AND e.doctor_id IS NULL AND lower(e.status) = 'pending')
             ORDER BY e.id DESC
             """;
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, principal.getId(), principal.getId());
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, principal.getId(), principal.getId(),
+                principal.getRole() != null ? principal.getRole().toLowerCase() : "");
         return ResponseEntity.ok(rows);
+    }
+
+    @GetMapping({"/emergencies/active_consultations", "/emergencies/active_consultations/"})
+    public ResponseEntity<?> getActiveConsultations(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+            SELECT e.*,
+                   COALESCE(NULLIF(TRIM(COALESCE(d.first_name, '') || ' ' || COALESCE(d.last_name, '')), ''), d.username, 'Veterinary Doctor') AS doctor_name,
+                   COALESCE(NULLIF(TRIM(COALESCE(p.first_name, '') || ' ' || COALESCE(p.last_name, '')), ''), p.username, 'Pet Owner') AS patient_name,
+                   p.avatar AS patient_avatar, p.email AS patient_email, p.phone AS patient_phone
+            FROM veterinary_emergencyrequest e
+            LEFT JOIN accounts_customuser d ON e.doctor_id = d.id
+            LEFT JOIN accounts_customuser p ON e.patient_id = p.id
+            WHERE (e.doctor_id = ? OR e.patient_id = ?) AND lower(e.status) IN ('accepted', 'approved', 'in_progress', 'ongoing', 'active')
+            ORDER BY e.id DESC
+            """, principal.getId(), principal.getId());
+        return ResponseEntity.ok(rows);
+    }
+
+    @PostMapping({"/emergencies/{id}/approve", "/emergencies/{id}/approve/", "/emergencies/{id}/accept", "/emergencies/{id}/accept/"})
+    public ResponseEntity<?> approveEmergency(@PathVariable("id") Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        int updated = jdbcTemplate.update(
+                "UPDATE veterinary_emergencyrequest SET status = 'accepted', doctor_id = COALESCE(doctor_id, ?), updated_at = ? WHERE id = ?",
+                principal.getId(), Instant.now().toString(), id);
+        if (updated == 0) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Emergency request not found"));
+        Map<String, Object> em = jdbcTemplate.queryForList("SELECT * FROM veterinary_emergencyrequest WHERE id = ?", id).get(0);
+        if (em.get("patient_id") instanceof Number pid) {
+            notificationService.notifyUser(
+                    pid.longValue(), "emergency", "Emergency Consultation Accepted",
+                    "A veterinarian has accepted your emergency consultation request.",
+                    id, "emergency", "/dashboard");
+        }
+        return ResponseEntity.ok(em);
+    }
+
+    @DeleteMapping({"/emergencies/{id}", "/emergencies/{id}/", "/emergency/{id}", "/emergency/{id}/"})
+    public ResponseEntity<?> deleteEmergency(@PathVariable("id") Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT patient_id, doctor_id FROM veterinary_emergencyrequest WHERE id = ? LIMIT 1", id);
+        if (rows.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Emergency request not found"));
+        long patId = rows.get(0).get("patient_id") instanceof Number n ? n.longValue() : -1L;
+        long docId = rows.get(0).get("doctor_id") instanceof Number n ? n.longValue() : -1L;
+        if (patId != principal.getId() && docId != principal.getId() && !"admin".equalsIgnoreCase(principal.getRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Access denied"));
+        }
+        jdbcTemplate.update("DELETE FROM veterinary_emergencyimage WHERE emergency_id = ?", id);
+        jdbcTemplate.update("DELETE FROM veterinary_emergencyrequest WHERE id = ?", id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping({"/patients", "/patients/"})
+    public ResponseEntity<?> getDoctorPatients(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+            SELECT DISTINCT u.id, u.username, u.email, u.phone, u.avatar, u.location,
+                   COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username, 'Pet Owner') AS full_name,
+                   (SELECT COUNT(*) FROM appointments_appointment a WHERE a.pet_owner_id = u.id AND a.doctor_id = ?) AS appointment_count
+            FROM accounts_customuser u
+            WHERE u.id IN (
+                SELECT pet_owner_id FROM appointments_appointment WHERE doctor_id = ?
+                UNION
+                SELECT patient_id FROM veterinary_emergencyrequest WHERE doctor_id = ?
+                UNION
+                SELECT owner_id FROM veterinary_prescription WHERE doctor_id = ?
+            )
+            ORDER BY u.id DESC
+            """, principal.getId(), principal.getId(), principal.getId(), principal.getId());
+        return ResponseEntity.ok(rows);
+    }
+
+    // ── Prescriptions CRUD (Doctor create/update, Owner/Doctor view & delete) ──
+
+    @GetMapping({"/prescriptions", "/prescriptions/"})
+    public ResponseEntity<?> getPrescriptions(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+            SELECT pr.*,
+                   COALESCE(NULLIF(TRIM(COALESCE(d.first_name,'') || ' ' || COALESCE(d.last_name,'')), ''), d.username, 'Doctor') AS doctor_name,
+                   COALESCE(NULLIF(TRIM(COALESCE(o.first_name,'') || ' ' || COALESCE(o.last_name,'')), ''), o.username, 'Pet Owner') AS owner_name
+            FROM veterinary_prescription pr
+            LEFT JOIN accounts_customuser d ON pr.doctor_id = d.id
+            LEFT JOIN accounts_customuser o ON pr.owner_id = o.id
+            WHERE pr.owner_id = ? OR pr.doctor_id = ? OR ? = 'admin'
+            ORDER BY pr.id DESC
+            """, principal.getId(), principal.getId(), principal.getRole() != null ? principal.getRole().toLowerCase() : "");
+        return ResponseEntity.ok(rows);
+    }
+
+    @PostMapping(value = {"/prescriptions", "/prescriptions/"}, consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> createPrescriptionJson(@RequestBody Map<String, Object> body, @AuthenticationPrincipal UserPrincipal principal) {
+        return handleCreatePrescription(body, null, principal);
+    }
+
+    @PostMapping(value = {"/prescriptions", "/prescriptions/"}, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> createPrescriptionMultipart(MultipartHttpServletRequest req, @AuthenticationPrincipal UserPrincipal principal) {
+        Map<String, Object> body = new HashMap<>();
+        req.getParameterMap().forEach((k, v) -> {
+            if (v != null && v.length > 0) body.put(k, v[0]);
+        });
+        return handleCreatePrescription(body, req.getFile("report_image"), principal);
+    }
+
+    private ResponseEntity<?> handleCreatePrescription(Map<String, Object> body, MultipartFile reportImg, UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        Long ownerId = longVal(body, "owner", "owner_id");
+        if (ownerId == null) ownerId = longVal(body, "patient", "patient_id");
+        if (ownerId == null) ownerId = principal.getId();
+        String petName = str(body, "pet_name", "petName", "Pet");
+        String petType = str(body, "pet_type", "species", "dog");
+        String diagnosis = str(body, "diagnosis", "notes", "");
+        String medicines = str(body, "medicines", "medications", "");
+        String advice = str(body, "advice", "instructions", "");
+        String foodAdvice = str(body, "food_advice", "diet", "");
+        String rxId = "RX-" + (100000 + (System.currentTimeMillis() % 900000));
+        String reportPath = null;
+        if (reportImg != null && !reportImg.isEmpty()) {
+            try {
+                Path dir = Path.of("uploads/prescriptions");
+                Files.createDirectories(dir);
+                String orig = reportImg.getOriginalFilename();
+                String ext = (orig != null && orig.contains(".")) ? orig.substring(orig.lastIndexOf(".")) : ".jpg";
+                String fname = "rx_" + System.currentTimeMillis() + ext;
+                Files.write(dir.resolve(fname), reportImg.getBytes());
+                reportPath = "/uploads/prescriptions/" + fname;
+            } catch (Exception ignored) {}
+        }
+        String now = Instant.now().toString();
+        jdbcTemplate.update("""
+            INSERT INTO veterinary_prescription
+            (pet_name, pet_type, diagnosis, medicines, advice, food_advice, report_image, prescription_id, created_at, updated_at, doctor_id, owner_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, petName, petType, diagnosis, medicines, advice, foodAdvice, reportPath, rxId, now, now, principal.getId(), ownerId);
+        Long id = jdbcTemplate.queryForObject("SELECT last_insert_rowid()", Long.class);
+        notificationService.notifyUser(
+                ownerId, "prescription", "New Prescription (" + rxId + ")",
+                "A new prescription has been issued for " + petName + ".",
+                id, "prescription", "/dashboard");
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                jdbcTemplate.queryForList("SELECT * FROM veterinary_prescription WHERE id = ?", id).get(0));
+    }
+
+    @RequestMapping(value = {"/prescriptions/{id}", "/prescriptions/{id}/"}, method = {RequestMethod.PATCH, RequestMethod.PUT})
+    public ResponseEntity<?> updatePrescription(@PathVariable("id") Long id, @RequestBody(required = false) Map<String, Object> body, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        if (body == null) body = Map.of();
+        String now = Instant.now().toString();
+        if (body.get("diagnosis") != null) jdbcTemplate.update("UPDATE veterinary_prescription SET diagnosis = ?, updated_at = ? WHERE id = ?", body.get("diagnosis").toString(), now, id);
+        if (body.get("medicines") != null) jdbcTemplate.update("UPDATE veterinary_prescription SET medicines = ?, updated_at = ? WHERE id = ?", body.get("medicines").toString(), now, id);
+        if (body.get("advice") != null) jdbcTemplate.update("UPDATE veterinary_prescription SET advice = ?, updated_at = ? WHERE id = ?", body.get("advice").toString(), now, id);
+        if (body.get("food_advice") != null) jdbcTemplate.update("UPDATE veterinary_prescription SET food_advice = ?, updated_at = ? WHERE id = ?", body.get("food_advice").toString(), now, id);
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("SELECT * FROM veterinary_prescription WHERE id = ?", id);
+        if (rows.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Prescription not found"));
+        return ResponseEntity.ok(rows.get(0));
+    }
+
+    @DeleteMapping({"/prescriptions/{id}", "/prescriptions/{id}/"})
+    public ResponseEntity<?> deletePrescription(@PathVariable("id") Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        jdbcTemplate.update("DELETE FROM veterinary_prescription WHERE id = ?", id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping({"/emergencies/{id}", "/emergencies/{id}/"})
@@ -560,6 +729,14 @@ public class VeterinaryController {
             VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, ?)
             """, petName, symptoms, date, timeSlot, now, now, doctorId, principal.getId());
         Long id = jdbcTemplate.queryForObject("SELECT last_insert_rowid()", Long.class);
+        notificationService.notifyUser(
+                principal.getId(), "appointment", "Appointment Requested",
+                "Your appointment for " + petName + " on " + date + " at " + timeSlot + " has been submitted.",
+                id, "appointment", "/dashboard");
+        notificationService.notifyUser(
+                doctorId, "appointment", "New Appointment Request",
+                "New consultation request for " + petName + " on " + date + " at " + timeSlot + ".",
+                id, "appointment", "/dashboard");
         return ResponseEntity.status(HttpStatus.CREATED).body(jdbcTemplate.queryForList("SELECT * FROM appointments_appointment WHERE id = ?", id).get(0));
     }
 
@@ -578,13 +755,37 @@ public class VeterinaryController {
         return updateAppointmentStatus(id, "completed", principal);
     }
 
+    @DeleteMapping({"/bookings/{id}", "/bookings/{id}/", "/{id}", "/{id}/"})
+    public ResponseEntity<?> deleteAppointment(@PathVariable("id") Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT pet_owner_id, doctor_id FROM appointments_appointment WHERE id = ? LIMIT 1", id);
+        if (rows.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Appointment not found"));
+        long ownerId = rows.get(0).get("pet_owner_id") instanceof Number n ? n.longValue() : -1L;
+        long docId = rows.get(0).get("doctor_id") instanceof Number n ? n.longValue() : -1L;
+        if (ownerId != principal.getId() && docId != principal.getId() && !"admin".equalsIgnoreCase(principal.getRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Access denied"));
+        }
+        jdbcTemplate.update("DELETE FROM appointments_appointment WHERE id = ?", id);
+        return ResponseEntity.noContent().build();
+    }
+
     private ResponseEntity<?> updateAppointmentStatus(Long id, String status, UserPrincipal principal) {
         if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         int updated = jdbcTemplate.update(
                 "UPDATE appointments_appointment SET status = ?, updated_at = ? WHERE id = ?",
                 status, Instant.now().toString(), id);
         if (updated == 0) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Appointment not found"));
-        return ResponseEntity.ok(jdbcTemplate.queryForList("SELECT * FROM appointments_appointment WHERE id = ?", id).get(0));
+        Map<String, Object> appt = jdbcTemplate.queryForList("SELECT * FROM appointments_appointment WHERE id = ?", id).get(0);
+        if (appt.get("pet_owner_id") instanceof Number ownerId) {
+            String nice = status.substring(0, 1).toUpperCase() + status.substring(1).toLowerCase();
+            String pName = appt.get("pet_name") != null ? appt.get("pet_name").toString() : "your pet";
+            notificationService.notifyUser(
+                    ownerId.longValue(), "appointment", "Appointment " + nice,
+                    "Your veterinary appointment for " + pName + " has been marked as " + status.toUpperCase() + ".",
+                    id, "appointment", "/dashboard");
+        }
+        return ResponseEntity.ok(appt);
     }
 
     /* ═══════════════════════════════════════════════════════════════
@@ -663,11 +864,19 @@ public class VeterinaryController {
     @GetMapping({"/admin/doctor-activity/fees", "/admin/doctor-activity/fees/"})
     public ResponseEntity<?> adminGetDoctorFees() {
         return ResponseEntity.ok(jdbcTemplate.queryForList("""
-            SELECT d.id, d.user_id, d.specialization, d.consultation_fee, d.emergency_fee, d.clinic_name, d.approval_status,
-                   u.username, u.email, COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username) AS full_name
-            FROM veterinary_doctorprofile d
-            LEFT JOIN accounts_customuser u ON d.user_id = u.id
-            ORDER BY d.id ASC
+            SELECT COALESCE(d.id, u.id) AS id, u.id AS user_id,
+                   COALESCE(d.specialization, 'General Veterinary') AS specialization,
+                   COALESCE(d.consultation_fee, 500) AS consultation_fee,
+                   COALESCE(d.emergency_fee, 1000) AS emergency_fee,
+                   COALESCE(d.clinic_name, 'PawHub Clinic') AS clinic_name,
+                   COALESCE(d.approval_status, 'approved') AS approval_status,
+                   COALESCE(d.bvc_number, '') AS bvc_number,
+                   u.is_online, u.is_active, u.username, u.email,
+                   COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username) AS full_name
+            FROM accounts_customuser u
+            LEFT JOIN veterinary_doctorprofile d ON d.user_id = u.id
+            WHERE lower(u.role) = 'doctor'
+            ORDER BY u.id ASC
             """));
     }
 

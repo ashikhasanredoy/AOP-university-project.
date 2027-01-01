@@ -51,8 +51,12 @@ public class PetController {
             @RequestParam(value = "location", required = false) String location,
             @RequestParam(value = "listing_type", required = false) String listingType,
             @RequestParam(value = "page", defaultValue = "1") int page,
-            @RequestParam(value = "page_size", defaultValue = "20") int pageSize) {
+            @RequestParam(value = "page_size", required = false) Integer pageSizeParam,
+            @RequestParam(value = "limit", required = false) Integer limitParam) {
 
+        int pageSize = (pageSizeParam != null && pageSizeParam > 0)
+                ? pageSizeParam
+                : ((limitParam != null && limitParam > 0) ? limitParam : 24);
         int pageIdx = Math.max(0, page - 1);
         Page<Pet> result = petRepository.filterPets(petType, status, search, PageRequest.of(pageIdx, pageSize));
 

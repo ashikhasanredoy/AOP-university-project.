@@ -42,7 +42,7 @@ public class AdminController {
             @RequestParam(value = "search", required = false) String search,
             @RequestParam(value = "role", required = false) String role,
             @RequestParam(value = "page", defaultValue = "1") int page,
-            @RequestParam(value = "page_size", defaultValue = "24") int pageSize) {
+            @RequestParam(value = "page_size", defaultValue = "500") int pageSize) {
 
         int pageIdx = Math.max(0, page - 1);
         Page<User> result;
@@ -90,6 +90,7 @@ public class AdminController {
     @GetMapping({"/analytics", "/analytics/", "/dashboard/analytics-data", "/dashboard/analytics-data/", "/realtime-stats", "/realtime-stats/"})
     public ResponseEntity<?> getRealtimeStats() {
         long totalUsers = userRepository.count();
+        long totalDoctors = userRepository.countByRole("doctor");
         long totalPets = petRepository.count();
         long totalShelters = shelterRepository.count();
         long totalOrders = orderRepository.count();
@@ -99,6 +100,8 @@ public class AdminController {
 
         Map<String, Object> stats = new HashMap<>();
         stats.put("total_users", totalUsers);
+        stats.put("total_doctors", totalDoctors);
+        stats.put("total_vets", totalDoctors);
         stats.put("total_pets", totalPets);
         stats.put("total_shelters", totalShelters);
         stats.put("total_orders", totalOrders);

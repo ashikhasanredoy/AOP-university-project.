@@ -21,6 +21,9 @@ public class ChatController {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private com.petplatform.service.NotificationService notificationService;
+
     @GetMapping({"/conversations", "/conversations/"})
     public ResponseEntity<?> getConversations(@AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) {
@@ -240,6 +243,80 @@ public class ChatController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", e.getMessage()));
         }
+    }
+
+    @PostMapping({"/broadcast/broadcast", "/broadcast/broadcast/", "/broadcast", "/broadcast/"})
+    public ResponseEntity<?> broadcastMessage(@RequestBody Map<String, Object> body, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        String content = body.get("message") != null ? body.get("message").toString().trim()
+                : (body.get("content") != null ? body.get("content").toString().trim() : "");
+        if (content.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Broadcast message cannot be empty"));
+        }
+        String title = body.get("title") != null && !body.get("title").toString().isBlank()
+                ? body.get("title").toString().trim() : "Shelter Announcement";
+
+        List<Long> targetIds = new ArrayList<>();
+        Object rawIds = body.get("recipient_ids") != null ? body.get("recipient_ids")
+                : (body.get("user_ids") != null ? body.get("user_ids") : body.get("recipients"));
+        if (rawIds instanceof Collection<?> col) {
+            for (Object item : col) {
+                try {
+                    long uid = Long.parseLong(item.toString().trim());
+                    if (uid != principal.getId() && !targetIds.contains(uid)) targetIds.add(uid);
+                } catch (Exception ignored) {}
+            }
+        }
+        // If no explicit recipient IDs provided, broadcast to users who have booked or requested from this shelter
+        if (targetIds.isEmpty()) {
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+                SELECT DISTINCT b.user_id AS uid
+                FROM bookings_booking b
+                INNER JOIN shelters_shelter s ON b.shelter_id = s.id
+                WHERE s.owner_id = ? AND b.user_id != ?
+                """, principal.getId(), principal.getId());
+            for (Map<String, Object> r : rows) {
+                if (r.get("uid") instanceof Number n) targetIds.add(n.longValue());
+            }
+        }
+
+        String now = Instant.now().toString();
+        int sent = 0;
+        for (Long targetId : targetIds) {
+            try {
+                // Find or create 1-on-1 conversation
+                List<Long> existing = jdbcTemplate.queryForList("""
+                    SELECT p1.conversation_id
+                    FROM chat_conversation_participants p1
+                    INNER JOIN chat_conversation_participants p2 ON p1.conversation_id = p2.conversation_id
+                    WHERE p1.customuser_id = ? AND p2.customuser_id = ?
+                    LIMIT 1
+                    """, Long.class, principal.getId(), targetId);
+                Long convId;
+                if (!existing.isEmpty()) {
+                    convId = existing.get(0);
+                } else {
+                    jdbcTemplate.update("INSERT INTO chat_conversation (created_at, updated_at) VALUES (?, ?)", now, now);
+                    convId = jdbcTemplate.queryForObject("SELECT last_insert_rowid()", Long.class);
+                    jdbcTemplate.update("INSERT INTO chat_conversation_participants (conversation_id, customuser_id) VALUES (?, ?)", convId, principal.getId());
+                    jdbcTemplate.update("INSERT INTO chat_conversation_participants (conversation_id, customuser_id) VALUES (?, ?)", convId, targetId);
+                }
+                jdbcTemplate.update("""
+                    INSERT INTO chat_message (content, is_read, created_at, conversation_id, sender_id, image)
+                    VALUES (?, 0, ?, ?, ?, NULL)
+                    """, content, now, convId, principal.getId());
+                jdbcTemplate.update("UPDATE chat_conversation SET updated_at = ? WHERE id = ?", now, convId);
+                notificationService.notifyUser(targetId, "shelter", title, content, convId, "broadcast", "/chat");
+                sent++;
+            } catch (Exception ignored) {}
+        }
+
+        return ResponseEntity.ok(Map.of(
+                "ok", true,
+                "sent_count", sent,
+                "recipient_count", targetIds.size(),
+                "message", "Broadcast sent to " + sent + " recipient(s)"
+        ));
     }
 
     private Map<String, Object> buildConversationDto(Long convId, Long currentUserId, Object createdAt, Object updatedAt) {

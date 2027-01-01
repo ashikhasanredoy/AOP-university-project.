@@ -32,6 +32,9 @@ public class ProductController {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private com.petplatform.service.NotificationService notificationService;
+
     @GetMapping({"", "/"})
     public ResponseEntity<?> getProducts(
             @RequestParam(value = "category", required = false) String category,
@@ -83,6 +86,16 @@ public class ProductController {
         if (discountStr != null && !discountStr.isBlank()) {
             product.setDiscountPercent(Integer.parseInt(discountStr));
         }
+        String taxStr = request.getParameter("tax_percent") != null ? request.getParameter("tax_percent") : request.getParameter("tax_rate");
+        if (taxStr != null && !taxStr.isBlank()) {
+            try { product.setTaxPercent((int) Math.round(Double.parseDouble(taxStr))); } catch (Exception ignored) {}
+        }
+        if (request.getParameter("brand") != null) product.setBrand(request.getParameter("brand"));
+        if (request.getParameter("weight") != null) product.setWeight(request.getParameter("weight"));
+        String prodDate = request.getParameter("production_date") != null ? request.getParameter("production_date") : request.getParameter("manufacturing_date");
+        if (prodDate != null && !prodDate.isBlank()) product.setProductionDate(prodDate);
+        String expDate = request.getParameter("expiry_date");
+        if (expDate != null && !expDate.isBlank()) product.setExpiryDate(expDate);
 
         MultipartFile imageFile = request.getFile("image");
         if (imageFile != null && !imageFile.isEmpty()) {
@@ -115,6 +128,10 @@ public class ProductController {
             if (updated.getImage() != null) p.setImage(updated.getImage());
             if (updated.getDiscountPercent() != null) p.setDiscountPercent(updated.getDiscountPercent());
             if (updated.getTaxPercent() != null) p.setTaxPercent(updated.getTaxPercent());
+            if (updated.getBrand() != null) p.setBrand(updated.getBrand());
+            if (updated.getWeight() != null) p.setWeight(updated.getWeight());
+            if (updated.getProductionDate() != null) p.setProductionDate(updated.getProductionDate());
+            if (updated.getExpiryDate() != null) p.setExpiryDate(updated.getExpiryDate());
             if (updated.getIsFeatured() != null) p.setIsFeatured(updated.getIsFeatured());
             return ResponseEntity.ok(productRepository.save(p));
         }).orElse(ResponseEntity.notFound().build());
@@ -135,6 +152,16 @@ public class ProductController {
             if (stockStr != null && !stockStr.isBlank()) p.setStock(Integer.parseInt(stockStr));
             String discountStr = request.getParameter("discount_percent");
             if (discountStr != null && !discountStr.isBlank()) p.setDiscountPercent(Integer.parseInt(discountStr));
+            String taxStr = request.getParameter("tax_percent") != null ? request.getParameter("tax_percent") : request.getParameter("tax_rate");
+            if (taxStr != null && !taxStr.isBlank()) {
+                try { p.setTaxPercent((int) Math.round(Double.parseDouble(taxStr))); } catch (Exception ignored) {}
+            }
+            if (request.getParameter("brand") != null) p.setBrand(request.getParameter("brand"));
+            if (request.getParameter("weight") != null) p.setWeight(request.getParameter("weight"));
+            String prodDate = request.getParameter("production_date") != null ? request.getParameter("production_date") : request.getParameter("manufacturing_date");
+            if (prodDate != null) p.setProductionDate(prodDate.isBlank() ? null : prodDate);
+            String expDate = request.getParameter("expiry_date");
+            if (expDate != null) p.setExpiryDate(expDate.isBlank() ? null : expDate);
 
             MultipartFile imageFile = request.getFile("image");
             if (imageFile != null && !imageFile.isEmpty()) {
@@ -206,11 +233,29 @@ public class ProductController {
 
         Long orderId = jdbcTemplate.queryForObject("SELECT id FROM products_order WHERE user_id = ? ORDER BY id DESC LIMIT 1", Long.class, principal.getId());
         if (orderId != null) {
+            Set<Long> notifiedSellers = new HashSet<>();
             for (Map<String, Object> ri : resolvedItems) {
                 jdbcTemplate.update(
                         "INSERT INTO products_orderitem (quantity, price_at_purchase, order_id, product_id) VALUES (?, ?, ?, ?)",
                         ri.get("quantity"), ri.get("unit_price"), orderId, ri.get("product_id"));
+                try {
+                    List<Map<String, Object>> sRows = jdbcTemplate.queryForList(
+                            "SELECT seller_id, name FROM products_product WHERE id = ? LIMIT 1", ri.get("product_id"));
+                    if (!sRows.isEmpty() && sRows.get(0).get("seller_id") instanceof Number sn) {
+                        long sellerId = sn.longValue();
+                        if (notifiedSellers.add(sellerId) && sellerId != principal.getId()) {
+                            notificationService.notifyUser(
+                                    sellerId, "order", "New Order Received",
+                                    "New order " + customId + " placed for " + sRows.get(0).get("name") + " (Qty: " + ri.get("quantity") + ").",
+                                    orderId, "order", "/dashboard");
+                        }
+                    }
+                } catch (Exception ignored) {}
             }
+            notificationService.notifyUser(
+                    principal.getId(), "order", "Order Placed (" + customId + ")",
+                    "Your order " + customId + " totaling ৳" + Math.round(totalAmount) + " has been placed and is awaiting confirmation.",
+                    orderId, "order", "/dashboard");
         }
 
         Map<String, Object> res = new HashMap<>();
@@ -229,8 +274,39 @@ public class ProductController {
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
         }
-        List<Map<String, Object>> orders = jdbcTemplate.queryForList(
-                "SELECT * FROM products_order WHERE user_id = ? ORDER BY id DESC", principal.getId());
+        List<Map<String, Object>> orders = jdbcTemplate.queryForList("""
+                SELECT o.*,
+                       COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username, 'Valued Customer') AS customer_name,
+                       u.email AS user_email
+                FROM products_order o
+                LEFT JOIN accounts_customuser u ON o.user_id = u.id
+                WHERE o.user_id = ?
+                ORDER BY o.id DESC
+                """, principal.getId());
+
+        for (Map<String, Object> order : orders) {
+            Object oid = order.get("id");
+            List<Map<String, Object>> items = jdbcTemplate.queryForList("""
+                    SELECT oi.id, oi.order_id, oi.product_id, oi.quantity, oi.price_at_purchase,
+                           COALESCE(p.name, 'Pet Product') AS product_name,
+                           p.image AS image,
+                           p.category AS category
+                    FROM products_orderitem oi
+                    LEFT JOIN products_product p ON oi.product_id = p.id
+                    WHERE oi.order_id = ?
+                    ORDER BY oi.id ASC
+                    """, oid);
+            for (Map<String, Object> it : items) {
+                Object imgObj = it.get("image");
+                if (imgObj != null) {
+                    String img = imgObj.toString().trim();
+                    if (!img.isEmpty() && !img.startsWith("http") && !img.startsWith("/")) {
+                        it.put("image", "/uploads/" + img);
+                    }
+                }
+            }
+            order.put("items", items);
+        }
         return ResponseEntity.ok(orders);
     }
 
@@ -316,7 +392,7 @@ public class ProductController {
     @GetMapping({"/admin/orders", "/admin/orders/"})
     public ResponseEntity<?> getAdminOrders(
             @RequestParam(value = "page", defaultValue = "1") int page,
-            @RequestParam(value = "page_size", defaultValue = "50") int pageSize) {
+            @RequestParam(value = "page_size", defaultValue = "500") int pageSize) {
         int limit = Math.max(1, pageSize);
         int offset = (Math.max(1, page) - 1) * limit;
         Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM products_order", Integer.class);
@@ -340,12 +416,27 @@ public class ProductController {
         }
         int updated = jdbcTemplate.update("UPDATE products_order SET status = ?, updated_at = ? WHERE id = ?", status, Instant.now().toString(), id);
         if (updated == 0) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Order not found"));
-        return ResponseEntity.ok(jdbcTemplate.queryForList("SELECT * FROM products_order WHERE id = ?", id).get(0));
+        Map<String, Object> ord = jdbcTemplate.queryForList("SELECT * FROM products_order WHERE id = ?", id).get(0);
+        if (ord.get("user_id") instanceof Number uid) {
+            String cid = ord.get("custom_id") != null ? ord.get("custom_id").toString() : ("ORD-" + id);
+            notificationService.notifyUser(
+                    uid.longValue(), "order",
+                    "Order " + status.substring(0, 1).toUpperCase() + status.substring(1).toLowerCase(),
+                    "Your order " + cid + " status has been updated to " + status.toUpperCase() + ".",
+                    id, "order", "/dashboard");
+        }
+        return ResponseEntity.ok(ord);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping({"/orders/{id}/delete", "/orders/{id}/delete/"})
-    public ResponseEntity<?> deleteAdminOrder(@PathVariable Long id) {
+    @DeleteMapping({"/orders/{id}/delete", "/orders/{id}/delete/", "/orders/{id}", "/orders/{id}/"})
+    public ResponseEntity<?> deleteAdminOrder(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("SELECT user_id FROM products_order WHERE id = ? LIMIT 1", id);
+        if (rows.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Order not found"));
+        long ownerId = rows.get(0).get("user_id") instanceof Number n ? n.longValue() : -1L;
+        if (ownerId != principal.getId() && !"admin".equalsIgnoreCase(principal.getRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Access denied"));
+        }
         jdbcTemplate.update("DELETE FROM products_order_archived_by WHERE order_id = ?", id);
         jdbcTemplate.update("DELETE FROM products_orderitem WHERE order_id = ?", id);
         jdbcTemplate.update("UPDATE payments_payment SET order_id = NULL WHERE order_id = ?", id);

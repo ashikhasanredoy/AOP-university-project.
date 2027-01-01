@@ -25,10 +25,98 @@ public class BookingController {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private com.petplatform.service.NotificationService notificationService;
+
     @GetMapping({"", "/", "/mine", "/mine/"})
     public ResponseEntity<?> getBookings(@AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        return ResponseEntity.ok(bookingRepository.findByUserId(principal.getId()));
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+                SELECT b.*,
+                       p.name AS pet_name, p.pet_type, p.breed AS pet_breed, p.photo AS pet_photo,
+                       s.name AS shelter_name, s.location AS shelter_location, s.phone AS shelter_phone,
+                       sv.name AS service_name, sv.service_type, sv.price AS service_price,
+                       bc.title AS bootcamp_title,
+                       COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username, 'User') AS user_name,
+                       u.email AS user_email
+                FROM bookings_booking b
+                LEFT JOIN pets_pet p ON b.pet_id = p.id
+                LEFT JOIN shelters_shelter s ON b.shelter_id = s.id
+                LEFT JOIN shelters_service sv ON b.service_id = sv.id
+                LEFT JOIN bootcamps_bootcamp bc ON b.bootcamp_id = bc.id
+                LEFT JOIN accounts_customuser u ON b.user_id = u.id
+                WHERE b.user_id = ?
+                ORDER BY b.id DESC
+                """, principal.getId());
+        return ResponseEntity.ok(enrichBookings(rows));
+    }
+
+    @GetMapping({"/shelter", "/shelter/"})
+    public ResponseEntity<?> getShelterBookings(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
+                SELECT b.*,
+                       p.name AS pet_name, p.pet_type, p.breed AS pet_breed, p.photo AS pet_photo,
+                       s.name AS shelter_name, s.location AS shelter_location, s.phone AS shelter_phone,
+                       sv.name AS service_name, sv.service_type, sv.price AS service_price,
+                       bc.title AS bootcamp_title,
+                       COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username, 'User') AS user_name,
+                       u.email AS user_email
+                FROM bookings_booking b
+                INNER JOIN shelters_shelter s ON b.shelter_id = s.id
+                LEFT JOIN pets_pet p ON b.pet_id = p.id
+                LEFT JOIN shelters_service sv ON b.service_id = sv.id
+                LEFT JOIN bootcamps_bootcamp bc ON b.bootcamp_id = bc.id
+                LEFT JOIN accounts_customuser u ON b.user_id = u.id
+                WHERE s.owner_id = ?
+                ORDER BY b.id DESC
+                """, principal.getId());
+        return ResponseEntity.ok(enrichBookings(rows));
+    }
+
+    private List<Map<String, Object>> enrichBookings(List<Map<String, Object>> rows) {
+        for (Map<String, Object> r : rows) {
+            r.put("pet", r.get("pet_id"));
+            r.put("shelter", r.get("shelter_id"));
+            r.put("service", r.get("service_id"));
+            r.put("bootcamp", r.get("bootcamp_id"));
+            if (r.get("pet_id") != null) {
+                Map<String, Object> pd = new LinkedHashMap<>();
+                pd.put("id", r.get("pet_id"));
+                pd.put("name", r.get("pet_name") != null ? r.get("pet_name") : ("Pet #" + r.get("pet_id")));
+                pd.put("pet_type", r.get("pet_type"));
+                pd.put("breed", r.get("pet_breed"));
+                pd.put("photo", r.get("pet_photo"));
+                r.put("pet_detail", pd);
+            }
+            if (r.get("shelter_id") != null) {
+                Map<String, Object> sd = new LinkedHashMap<>();
+                sd.put("id", r.get("shelter_id"));
+                sd.put("name", r.get("shelter_name") != null ? r.get("shelter_name") : ("Shelter #" + r.get("shelter_id")));
+                sd.put("location", r.get("shelter_location"));
+                sd.put("phone", r.get("shelter_phone"));
+                r.put("shelter_detail", sd);
+            }
+            if (r.get("service_id") != null) {
+                Map<String, Object> svd = new LinkedHashMap<>();
+                svd.put("id", r.get("service_id"));
+                svd.put("name", r.get("service_name") != null ? r.get("service_name") : "Shelter Service");
+                svd.put("service_type", r.get("service_type"));
+                svd.put("price", r.get("service_price"));
+                r.put("service_detail", svd);
+            }
+            if (r.get("bootcamp_id") != null) {
+                Map<String, Object> bd = new LinkedHashMap<>();
+                bd.put("id", r.get("bootcamp_id"));
+                bd.put("title", r.get("bootcamp_title") != null ? r.get("bootcamp_title") : "Bootcamp");
+                r.put("bootcamp_detail", bd);
+            }
+            r.put("user_detail", Map.of(
+                    "username", r.getOrDefault("user_name", "User"),
+                    "email", r.getOrDefault("user_email", "")
+            ));
+        }
+        return rows;
     }
 
     @PostMapping({"", "/"})
@@ -96,17 +184,42 @@ public class BookingController {
         booking.setUpdatedAt(Instant.now().toString());
 
         Booking saved = bookingRepository.save(booking);
+        if (saved.getUserId() != null) {
+            notificationService.notifyUser(
+                    saved.getUserId(), "booking", "Shelter Booking Requested (" + saved.getTrackingId() + ")",
+                    "Your shelter booking " + saved.getTrackingId() + " has been submitted and is pending confirmation.",
+                    saved.getId(), "booking", "/dashboard");
+        }
+        if (saved.getShelterId() != null) {
+            List<Map<String, Object>> sRows = jdbcTemplate.queryForList(
+                    "SELECT owner_id, name FROM shelters_shelter WHERE id = ? LIMIT 1", saved.getShelterId());
+            if (!sRows.isEmpty() && sRows.get(0).get("owner_id") instanceof Number ownId) {
+                notificationService.notifyUser(
+                        ownId.longValue(), "booking", "New Shelter Booking (" + saved.getTrackingId() + ")",
+                        "New booking received for " + sRows.get(0).get("name") + ".",
+                        saved.getId(), "booking", "/dashboard");
+            }
+        }
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     @PatchMapping({"/{id}", "/{id}/"})
     public ResponseEntity<?> updateBooking(@PathVariable Long id, @RequestBody Map<String, Object> body) {
         return bookingRepository.findById(id).map(b -> {
-            if (body.get("status") != null) b.setStatus(body.get("status").toString());
+            String newStatus = body.get("status") != null ? body.get("status").toString() : null;
+            if (newStatus != null) b.setStatus(newStatus);
             if (body.get("payment_status") != null) b.setPaymentStatus(body.get("payment_status").toString());
             if (body.get("shelter_notes") != null) b.setShelterNotes(body.get("shelter_notes").toString());
             b.setUpdatedAt(Instant.now().toString());
-            return ResponseEntity.ok(bookingRepository.save(b));
+            Booking saved = bookingRepository.save(b);
+            if (newStatus != null && saved.getUserId() != null) {
+                String nice = newStatus.substring(0, 1).toUpperCase() + newStatus.substring(1).toLowerCase();
+                notificationService.notifyUser(
+                        saved.getUserId(), "booking", "Booking " + nice + " (" + saved.getTrackingId() + ")",
+                        "Your shelter booking " + saved.getTrackingId() + " is now " + newStatus.toUpperCase() + ".",
+                        saved.getId(), "booking", "/dashboard");
+            }
+            return ResponseEntity.ok(saved);
         }).orElse(ResponseEntity.notFound().build());
     }
 
@@ -127,11 +240,87 @@ public class BookingController {
             @RequestParam(value = "order_id", required = false) String orderId) {
         String key = (trackingId != null && !trackingId.isBlank()) ? trackingId : orderId;
         if (key == null || key.isBlank()) {
-            return ResponseEntity.badRequest().body(Map.of("error", "tracking_id or order_id is required"));
+            return ResponseEntity.badRequest().body(Map.of("detail", "Please enter a valid Order or Booking ID."));
         }
-        return bookingRepository.findByTrackingId(key)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        String cleanKey = key.trim().replaceFirst("^#", "");
+
+        // 1. Check shelter bookings by tracking_id
+        Optional<Booking> byTrack = bookingRepository.findByTrackingId(cleanKey);
+        if (byTrack.isPresent()) {
+            return ResponseEntity.ok(byTrack.get());
+        }
+
+        // 2. Check shop product orders by custom_id (e.g. ORD-714248) or numeric id
+        List<Map<String, Object>> orderRows = jdbcTemplate.queryForList(
+                "SELECT * FROM products_order WHERE upper(custom_id) = upper(?) LIMIT 1", cleanKey);
+        if (orderRows.isEmpty() && cleanKey.matches("\\d+")) {
+            Long numId = Long.parseLong(cleanKey);
+            orderRows = jdbcTemplate.queryForList("SELECT * FROM products_order WHERE id = ? LIMIT 1", numId);
+            if (orderRows.isEmpty()) {
+                Optional<Booking> byId = bookingRepository.findById(numId);
+                if (byId.isPresent()) {
+                    return ResponseEntity.ok(byId.get());
+                }
+            }
+        }
+
+        if (!orderRows.isEmpty()) {
+            Map<String, Object> o = orderRows.get(0);
+            Object oid = o.get("id");
+            List<Map<String, Object>> items = jdbcTemplate.queryForList("""
+                    SELECT oi.id, oi.product_id, oi.quantity, oi.price_at_purchase,
+                           COALESCE(p.name, 'Pet Product') AS product_name,
+                           p.image AS image
+                    FROM products_orderitem oi
+                    LEFT JOIN products_product p ON oi.product_id = p.id
+                    WHERE oi.order_id = ?
+                    ORDER BY oi.id ASC
+                    """, oid);
+
+            StringBuilder summary = new StringBuilder();
+            for (int i = 0; i < items.size(); i++) {
+                if (i > 0) summary.append(", ");
+                summary.append(items.get(i).get("product_name"))
+                       .append(" (x").append(items.get(i).get("quantity")).append(")");
+            }
+            String itemSummary = summary.length() > 0 ? summary.toString() : "PawHub Shop Order";
+
+            String rawStatus = o.get("status") != null ? o.get("status").toString().toLowerCase() : "pending";
+            String normalizedStatus = switch (rawStatus) {
+                case "processing", "shipped", "in_transit" -> "in_progress";
+                case "delivered", "completed" -> "completed";
+                case "confirmed", "paid" -> "confirmed";
+                case "cancelled", "rejected" -> rawStatus;
+                default -> "pending";
+            };
+
+            Map<String, Object> resp = new LinkedHashMap<>();
+            resp.put("id", oid);
+            resp.put("tracking_id", o.get("custom_id") != null ? o.get("custom_id") : ("ORD-" + oid));
+            resp.put("custom_id", o.get("custom_id"));
+            resp.put("order_type", "product");
+            resp.put("status", normalizedStatus);
+            resp.put("raw_status", rawStatus);
+            resp.put("payment_status", o.get("payment_status") != null ? o.get("payment_status") : "unpaid");
+            resp.put("total_price", o.get("total_amount"));
+            resp.put("total_amount", o.get("total_amount"));
+            resp.put("home_address", o.get("home_address"));
+            resp.put("contact_phone", o.get("contact_phone"));
+            resp.put("created_at", o.get("created_at"));
+            resp.put("updated_at", o.get("updated_at"));
+            resp.put("start_date", o.get("created_at"));
+            resp.put("end_date", o.get("updated_at"));
+            resp.put("service_detail", Map.of("name", itemSummary));
+            resp.put("shelter_detail", Map.of(
+                    "name", "PawHub Pet Shop",
+                    "location", o.get("home_address") != null ? o.get("home_address").toString() : "Delivery Address"
+            ));
+            resp.put("items", items);
+            return ResponseEntity.ok(resp);
+        }
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("detail", "No order or booking found with ID '" + cleanKey + "'."));
     }
 
     private Long parseLong(Object obj) {
