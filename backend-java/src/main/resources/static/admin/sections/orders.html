@@ -1276,6 +1276,7 @@
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     </style>
+<style id="clean-kpi-no-icons">.kpi-icon,.kpi-icon-bubble,.stat-icon,.stat-icon-wrap,.kpi-card-icon,.metric-icon,.title-badge-icon{display:none!important;}</style>
 </head>
 <body>
 
@@ -1399,9 +1400,9 @@
                 <!-- Payment Status Dropdown -->
                 <select name="payment_status" id="orderPaymentFilter" class="select-filter" onchange="handleDropdownFilterChange()">
                     <option value="">All Payments</option>
-                    <option value="paid" >💳 Paid / Settled</option>
-                    <option value="unpaid" >⚠️ Unpaid</option>
-                    <option value="refunded" >↩️ Refunded</option>
+                    <option value="paid" >Paid / Settled</option>
+                    <option value="unpaid" >Unpaid</option>
+                    <option value="refunded" >↩ Refunded</option>
                 </select>
 
                 <!-- Seller Shop Dropdown -->
@@ -5515,7 +5516,7 @@
         }
     }
 
-    // ── 🗑️ PawHub Secure Delete Modal Controller (Screenshot 2 Match) ──
+    // ── PawHub Secure Delete Modal Controller (Screenshot 2 Match) ──
     var currentDeleteOrderId = window.currentDeleteOrderId || null;
     var currentDeleteCustomId = window.currentDeleteCustomId || null;
 
@@ -5914,13 +5915,13 @@
                 itemType: 'order',
                 placeholder: 'Search Order ID, Customer, Items, Shop, Amount (৳), Status, Payment, Date...',
                 quickFilters: [
-                    { label: '⏳ Pending Orders', value: 'pending' },
-                    { label: '💳 Paid / Processing', value: 'paid' },
-                    { label: '🚚 Shipped / Dispatched', value: 'shipped' },
-                    { label: '✅ Delivered Orders', value: 'delivered' },
-                    { label: '🚫 Cancelled Orders', value: 'cancelled' },
-                    { label: '💰 Paid Settlements', value: 'paid' },
-                    { label: '⚠️ Unpaid Orders', value: 'unpaid' },
+                    { label: 'Pending Orders', value: 'pending' },
+                    { label: 'Paid / Processing', value: 'paid' },
+                    { label: 'Shipped / Dispatched', value: 'shipped' },
+                    { label: 'Delivered Orders', value: 'delivered' },
+                    { label: 'Cancelled Orders', value: 'cancelled' },
+                    { label: 'Paid Settlements', value: 'paid' },
+                    { label: 'Unpaid Orders', value: 'unpaid' },
                 ],
                 onFilter: (query) => {
                     applyOrderFilters(true);

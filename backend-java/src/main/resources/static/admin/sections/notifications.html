@@ -409,6 +409,7 @@
         .toast-notify.show { opacity: 1; transform: translateY(0); }
         .empty-state { padding: 60px 20px; text-align: center; color: var(--slate-400); }
     </style>
+<style id="clean-kpi-no-icons">.kpi-icon,.kpi-icon-bubble,.stat-icon,.stat-icon-wrap,.kpi-card-icon,.metric-icon,.title-badge-icon{display:none!important;}</style>
 </head>
 <body>
 
@@ -514,7 +515,7 @@
             </thead>
             <tbody id="notificationsTableBody">
                 
-                <tr id="notif-row-500" class="notif-row-item" data-read="false" data-type="vaccine_reminder" data-search-text="🛡️ vaccine booster reminder: adoption pet reminder: adoption pet&#x27;s booster dose for &#x27;dhpp &amp; rabies booster&#x27; is scheduled for nov 11, 2027. book with a verified pawhub doctor to keep immunity active. shelter4 shelter4@gmail.com vaccine reminder nov 12, 2026 november 12, 2026 2026-11-12">
+                <tr id="notif-row-500" class="notif-row-item" data-read="false" data-type="vaccine_reminder" data-search-text="vaccine booster reminder: adoption pet reminder: adoption pet&#x27;s booster dose for &#x27;dhpp &amp; rabies booster&#x27; is scheduled for nov 11, 2027. book with a verified pawhub doctor to keep immunity active. shelter4 shelter4@gmail.com vaccine reminder nov 12, 2026 november 12, 2026 2026-11-12">
                     <td class="row-checkbox-cell">
                         <label class="row-checkbox-label">
                             <input type="checkbox" class="row-select-checkbox" value="500">
@@ -534,7 +535,7 @@
                     <!-- Title & Message -->
                     <td>
                         <div style="display: flex; flex-direction: column; gap: 2px;">
-                            <strong style="color: var(--slate-900); font-size: 0.92rem;">🛡️ Vaccine Booster Reminder: Adoption Pet</strong>
+                            <strong style="color: var(--slate-900); font-size: 0.92rem;">Vaccine Booster Reminder: Adoption Pet</strong>
                             <span style="color: var(--slate-600); font-size: 0.78rem;">Reminder: Adoption Pet&#x27;s booster dose for &#x27;DHPP &amp; Rabies Booster…</span>
                         </div>
                     </td>
@@ -566,7 +567,7 @@
                             <a href="/admin/notifications/notification/500/change/" class="action-btn btn-view" title="Edit Notification">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </a>
-                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(500, '🛡️ Vaccine Booster Reminder: Adoption Pet')" title="Delete">
+                            <button type="button" class="action-btn btn-delete" onclick="openDeleteNotificationModal(500, 'Vaccine Booster Reminder: Adoption Pet')" title="Delete">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -2395,10 +2396,10 @@
                 itemType: 'notification',
                 placeholder: 'Find alerts, recipients, messages...',
                 quickFilters: [
-                    { label: '🔵 System Alert', value: 'System' },
-                    { label: '📅 Booking', value: 'Booking' },
-                    { label: '🩺 Medical', value: 'Medical' },
-                    { label: '🏡 Adoption', value: 'Adoption' }
+                    { label: 'System Alert', value: 'System' },
+                    { label: 'Booking', value: 'Booking' },
+                    { label: 'Medical', value: 'Medical' },
+                    { label: 'Adoption', value: 'Adoption' }
                 ],
                 onFilter: (query) => {
                     filterNotificationTable();
@@ -2412,7 +2413,7 @@
 
                     return {
                         title: titleEl ? titleEl.textContent.trim() : 'Notification',
-                        sub: (dateText ? '📅 ' + dateText + ' • ' : '') + (userEl ? userEl.textContent.trim() + ' • ' : '') + (row.getAttribute('data-search-text') || ''),
+                        sub: (dateText ? '' + dateText + ' • ' : '') + (userEl ? userEl.textContent.trim() + ' • ' : '') + (row.getAttribute('data-search-text') || ''),
                         image: null,
                         tag: badgeEl ? badgeEl.textContent.trim() : '',
                         searchText: ((row.getAttribute('data-search-text') || '') + ' ' + (row.innerText || '')).toLowerCase()

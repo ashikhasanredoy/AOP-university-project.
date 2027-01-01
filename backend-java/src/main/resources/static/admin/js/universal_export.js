@@ -228,7 +228,7 @@ class AdminExporter {
 
         if (!module) {
             console.error('Universal Export: Could not determine module context.');
-            this.showToast('⚠️ Unable to identify dataset module. Please refresh the page.', true);
+            this.showToast('Unable to identify dataset module. Please refresh the page.', true);
             return;
         }
 
@@ -294,7 +294,7 @@ class AdminExporter {
             return;
         }
 
-        this.showToast(`📥 Exporting ${formatDisplay}${scopeDisplay}... Download started.`);
+        this.showToast(`Exporting ${formatDisplay}${scopeDisplay}... Download started.`);
 
         // Direct top-level navigation:
         // Navigating to an attachment endpoint triggers the browser download manager directly,

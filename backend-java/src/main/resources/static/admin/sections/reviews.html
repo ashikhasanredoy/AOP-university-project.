@@ -371,6 +371,7 @@
         .toast-notify.show { opacity: 1; transform: translateY(0); }
         .empty-state { padding: 60px 20px; text-align: center; color: var(--slate-400); }
     </style>
+<style id="clean-kpi-no-icons">.kpi-icon,.kpi-icon-bubble,.stat-icon,.stat-icon-wrap,.kpi-card-icon,.metric-icon,.title-badge-icon{display:none!important;}</style>
 </head>
 <body data-export-module="reviews">
 
@@ -2647,10 +2648,10 @@
                 itemType: 'review',
                 placeholder: 'Find reviews, reviewers, ratings...',
                 quickFilters: [
-                    { label: '⭐ 5 Stars', value: '5' },
-                    { label: '⭐ 4 Stars', value: '4' },
-                    { label: '🏠 Shelter', value: 'Shelter' },
-                    { label: '🩺 Doctor', value: 'Doctor' }
+                    { label: '5 Stars', value: '5' },
+                    { label: '4 Stars', value: '4' },
+                    { label: 'Shelter', value: 'Shelter' },
+                    { label: 'Doctor', value: 'Doctor' }
                 ],
                 onFilter: (query) => {
                     filterReviewTable();
@@ -2664,7 +2665,7 @@
 
                     return {
                         title: commentEl ? commentEl.textContent.trim() : 'Review',
-                        sub: (userEl ? 'By ' + userEl.textContent.trim() + ' • ' : '') + (dateText ? '📅 ' + dateText : ''),
+                        sub: (userEl ? 'By ' + userEl.textContent.trim() + ' • ' : '') + (dateText ? '' + dateText : ''),
                         image: null,
                         tag: ratingEl ? ratingEl.textContent.trim() : '',
                         searchText: ((row.getAttribute('data-search-text') || '') + ' ' + (row.innerText || '')).toLowerCase()

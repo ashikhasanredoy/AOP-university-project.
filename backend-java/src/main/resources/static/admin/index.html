@@ -3141,7 +3141,7 @@
 <link
     href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Outfit:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/admin/js/chart.umd.min.js"></script>
 <script src="/static/admin/js/admin_navigator.js"></script>
 <script src="/static/admin/js/universal_export.js?v=20260906_3"></script>
 
@@ -3150,7 +3150,7 @@
 
 <meta name="color-scheme" content="light">
 <!-- Interactive Charts Dependencies -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/admin/js/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script src="https://unpkg.com/chartjs-chart-wordcloud@4"></script>
 <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
@@ -3404,19 +3404,19 @@
 
         // Type icons dictionary for suggestions
         const TYPE_ICONS = {
-            pet: '🐾',
-            adoption: '💖',
-            booking: '📅',
-            appointment: '🩺',
-            health: '📋',
-            product: '🛍️',
-            order: '📦',
-            payment: '💳',
-            complaint: '⚠️',
-            notification: '🔔',
-            shelter: '🏡',
-            doctor: '🩺',
-            user: '👤'
+            pet: '',
+            adoption: '',
+            booking: '',
+            appointment: '',
+            health: '',
+            product: '',
+            order: '',
+            payment: '',
+            complaint: '',
+            notification: '',
+            shelter: '',
+            doctor: '',
+            user: ''
         };
 
         const renderSuggestionsHTML = (results, query) => {
@@ -3425,7 +3425,7 @@
             }
 
             return results.map((item) => {
-                const icon = TYPE_ICONS[item.type] || '🔍';
+                const icon = TYPE_ICONS[item.type] || '';
                 const badge = item.badge ? `<span style="font-size: 0.65rem; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: #e0e7ff; color: #4338ca; text-transform: uppercase;">${escapeHtml(item.badge)}</span>` : '';
                 return `
                     <div class="suggestion-item" data-link="${item.link || ''}" data-val="${escapeHtml(item.title || '')}" style="display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 8px; cursor: pointer; transition: all 0.15s; margin-bottom: 2px;">
@@ -4596,6 +4596,7 @@
     
 
 <meta name="robots" content="NONE,NOARCHIVE">
+<style id="clean-kpi-no-icons">.kpi-icon,.kpi-icon-bubble,.stat-icon,.stat-icon-wrap,.kpi-card-icon,.metric-icon,.title-badge-icon{display:none!important;}</style>
 </head>
 
 <body class=" dashboard-light"
@@ -6659,7 +6660,7 @@
 
 <style>
     /* -------------------------------------------------------------
-   🔧 Layout Fix Requirements Applied (Strictly layout, no design changes)
+   Layout Fix Requirements Applied (Strictly layout, no design changes)
    ------------------------------------------------------------- */
 
     html,
@@ -8031,7 +8032,7 @@
                 if (activePortalUrl === url && adminFrame) {
                     adminFrame.innerHTML = `
                         <div style="padding:60px 40px; text-align:center; font-family:Inter,sans-serif;">
-                            <div style="font-size:3rem; margin-bottom:16px;">⚠️</div>
+                            <div style="font-size:3rem; margin-bottom:16px;"></div>
                             <h2 style="color:#ef4444; font-size:1.4rem; margin-bottom:8px;">Failed to load section</h2>
                             <p style="color:#64748b; margin-bottom:20px;">Error: ${err.message}</p>
                             <a href="${url}" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:#3b82f6;color:#fff;border-radius:10px;text-decoration:none;font-weight:600;">

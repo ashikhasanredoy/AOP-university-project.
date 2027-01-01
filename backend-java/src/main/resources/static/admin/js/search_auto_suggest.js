@@ -377,7 +377,7 @@
                             const colSpan = (tableBody.closest('table').querySelector('thead tr')?.children.length) || 8;
                             dynRow.innerHTML = `
                                 <td colspan="${colSpan}" style="padding: 36px 20px; text-align: center; color: #64748b; background: #fafafa;">
-                                    <div style="font-size: 1.6rem; margin-bottom: 8px; color: #94a3b8;">🔍</div>
+                                    <div style="font-size: 1.6rem; margin-bottom: 8px; color: #94a3b8;"></div>
                                     <div style="font-size: 0.95rem; font-weight: 700; color: #1e293b;">No matching ${this.escapeHtml(this.itemType)}s found</div>
                                     <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 4px;">No records match "<strong>${this.escapeHtml(query)}</strong>". Try clearing your search query.</div>
                                 </td>

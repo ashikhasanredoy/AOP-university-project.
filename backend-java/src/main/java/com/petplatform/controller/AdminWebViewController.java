@@ -880,17 +880,53 @@ public class AdminWebViewController {
         }
     }
 
+    @GetMapping({ "/admin/api/blogs", "/admin/api/blogs/" })
+    @ResponseBody
+    public ResponseEntity<?> adminLiveBlogsList() {
+        try {
+            List<Map<String, Object>> blogs = jdbcTemplate.queryForList("""
+                    SELECT b.id, b.title, b.excerpt AS summary, b.content, b.featured_image AS image, b.created_at,
+                           COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username, 'Veterinarian') AS author_name,
+                           u.avatar AS author_avatar,
+                           COALESCE(dp.bvc_number, 'Verified Vet') AS author_bvc,
+                           (SELECT COUNT(*) FROM veterinary_healthblogcomment c WHERE c.blog_id = b.id) AS comments_count
+                    FROM veterinary_healthblog b
+                    LEFT JOIN accounts_customuser u ON b.author_id = u.id
+                    LEFT JOIN veterinary_doctorprofile dp ON dp.user_id = u.id
+                    ORDER BY b.id DESC
+                    """);
+            Integer totalComments = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM veterinary_healthblogcomment", Integer.class);
+            Integer totalDoctors = jdbcTemplate.queryForObject("SELECT COUNT(DISTINCT author_id) FROM veterinary_healthblog", Integer.class);
+            long activeDisc = blogs.stream().filter(b -> b.get("comments_count") instanceof Number n && n.intValue() > 0).count();
+            return ResponseEntity.ok(Map.of(
+                    "ok", true,
+                    "blogs", blogs,
+                    "total_blogs", blogs.size(),
+                    "total_comments", totalComments != null ? totalComments : 0,
+                    "total_doctors", totalDoctors != null ? totalDoctors : 0,
+                    "active_discussions", activeDisc
+            ));
+        } catch (Exception ex) {
+            return ResponseEntity.badRequest().body(Map.of("ok", false, "error", ex.getMessage()));
+        }
+    }
+
     @GetMapping({ "/admin/premium-blogs/{id}/comments", "/admin/premium-blogs/{id}/comments/" })
     @ResponseBody
     public ResponseEntity<?> adminBlogComments(@PathVariable("id") Long id) {
         try {
             List<Map<String, Object>> rows = jdbcTemplate.queryForList(
                     "SELECT c.id, c.content, c.created_at, c.user_id, " +
-                    "COALESCE(u.first_name || ' ' || u.last_name, u.username, 'PawHub Community Member') as user_name, " +
+                    "COALESCE(NULLIF(TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')), ''), u.username, 'PawHub Community Member') as user_name, " +
                     "u.username as user_username, u.avatar as user_avatar " +
                     "FROM veterinary_healthblogcomment c " +
                     "LEFT JOIN accounts_customuser u ON c.user_id = u.id " +
                     "WHERE c.blog_id = ? ORDER BY c.id DESC", id);
+            for (Map<String, Object> r : rows) {
+                Object ca = r.get("created_at");
+                String s = ca != null ? ca.toString() : "";
+                r.put("created_at_formatted", s.length() >= 10 ? s.substring(0, 10) : s);
+            }
             return ResponseEntity.ok(Map.of("ok", true, "success", true, "comments", rows));
         } catch (Exception ex) {
             return ResponseEntity.badRequest().body(Map.of("ok", false, "error", ex.getMessage()));

@@ -435,6 +435,7 @@
         .toast-notify.show { opacity: 1; transform: translateY(0); }
         .empty-state { padding: 60px 20px; text-align: center; color: var(--slate-400); }
     </style>
+<style id="clean-kpi-no-icons">.kpi-icon,.kpi-icon-bubble,.stat-icon,.stat-icon-wrap,.kpi-card-icon,.metric-icon,.title-badge-icon{display:none!important;}</style>
 </head>
 <body data-export-module="payments">
 
@@ -2585,10 +2586,10 @@
                 itemType: 'payment',
                 placeholder: 'Find transactions, customers, methods...',
                 quickFilters: [
-                    { label: '✅ Completed', value: 'Completed' },
-                    { label: '⏳ Pending', value: 'Pending' },
-                    { label: '❌ Failed', value: 'Failed' },
-                    { label: '↩️ Refunded', value: 'Refunded' }
+                    { label: 'Completed', value: 'Completed' },
+                    { label: 'Pending', value: 'Pending' },
+                    { label: 'Failed', value: 'Failed' },
+                    { label: '↩ Refunded', value: 'Refunded' }
                 ],
                 onFilter: (query) => {
                     filterPaymentTable();

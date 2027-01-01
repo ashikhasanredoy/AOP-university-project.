@@ -11,7 +11,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
         rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/admin/js/chart.umd.min.js"></script>
     <style>
         :root {
             --primary: #7c3aed;
@@ -340,6 +340,7 @@
             }
         }
     </style>
+<style id="clean-kpi-no-icons">.kpi-icon,.kpi-icon-bubble,.stat-icon,.stat-icon-wrap,.kpi-card-icon,.metric-icon,.title-badge-icon{display:none!important;}</style>
 </head>
 
 <body>
@@ -349,8 +350,6 @@
         <header class="analytics-header">
             <div class="analytics-title">
                 <h1>
-                    <span
-                        style="display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; background:#ede9fe; color:#7c3aed; border-radius:12px; font-size:1.2rem;">📊</span>
                     Platform Analytics &amp; Intelligence
                 </h1>
                 <p>Real-time database analytics across users, pets, adoptions, commerce, veterinary care, shelters &amp;
@@ -460,7 +459,7 @@
             <div class="chart-card" data-category="users" style="grid-column: span 7;">
                 <div class="chart-card-header">
                     <div>
-                        <h3>👥 User Registrations &amp; Growth by Role</h3>
+                        <h3>User Registrations &amp; Growth by Role</h3>
                         <p>Monthly registration trajectory per user category</p>
                     </div>
                 </div>
@@ -473,7 +472,7 @@
             <div class="chart-card" data-category="users" style="grid-column: span 5;">
                 <div class="chart-card-header">
                     <div>
-                        <h3>🎭 Community Role Distribution</h3>
+                        <h3>Community Role Distribution</h3>
                         <p>Active account proportion by user role</p>
                     </div>
                     <span class="chart-badge" id="badgeUsers" style="background: #eff6ff; color: #2563eb;">26
@@ -488,7 +487,7 @@
             <div class="chart-card" data-category="users" style="grid-column: span 6;">
                 <div class="chart-card-header">
                     <div>
-                        <h3>⚡ Cross-User Activity Matrix</h3>
+                        <h3>Cross-User Activity Matrix</h3>
                         <p>Operations performed across platform modules</p>
                     </div>
                 </div>
@@ -501,7 +500,7 @@
             <div class="chart-card" data-category="shop" style="grid-column: span 6;">
                 <div class="chart-card-header">
                     <div>
-                        <h3>💳 Revenue Stream &amp; Completed Orders</h3>
+                        <h3>Revenue Stream &amp; Completed Orders</h3>
                         <p>Monthly platform earnings &amp; transaction count</p>
                     </div>
                     <span class="chart-badge" id="badgeRevenue" style="background: #ecfdf5; color: #059669;">৳0</span>
@@ -515,7 +514,7 @@
             <div class="chart-card" data-category="pets" style="grid-column: span 6;">
                 <div class="chart-card-header">
                     <div>
-                        <h3>🐾 Pet Species Breakdown</h3>
+                        <h3>Pet Species Breakdown</h3>
                         <p>Registered animals cataloged by species</p>
                     </div>
                 </div>
@@ -528,7 +527,7 @@
             <div class="chart-card" data-category="pets" style="grid-column: span 6;">
                 <div class="chart-card-header">
                     <div>
-                        <h3>💖 Adoption Pipeline Conversion</h3>
+                        <h3>Adoption Pipeline Conversion</h3>
                         <p>Application status flow from pending to accepted</p>
                     </div>
                 </div>
@@ -541,7 +540,7 @@
             <div class="chart-card" data-category="medical" style="grid-column: span 6;">
                 <div class="chart-card-header">
                     <div>
-                        <h3>🩺 Doctor Appointments &amp; Care Status</h3>
+                        <h3>Doctor Appointments &amp; Care Status</h3>
                         <p>Veterinary consultations distribution by status</p>
                     </div>
                 </div>
@@ -554,7 +553,7 @@
             <div class="chart-card" data-category="shop" style="grid-column: span 6;">
                 <div class="chart-card-header">
                     <div>
-                        <h3>📦 Order Fulfillment Pipeline</h3>
+                        <h3>Order Fulfillment Pipeline</h3>
                         <p>Shop order progression (Pending, Delivered, Cancelled)</p>
                     </div>
                 </div>
@@ -567,7 +566,7 @@
             <div class="chart-card" data-category="shop" style="grid-column: span 6;">
                 <div class="chart-card-header">
                     <div>
-                        <h3>🏷️ Product Catalog by Category</h3>
+                        <h3>Product Catalog by Category</h3>
                         <p>Active shop products categorized by category</p>
                     </div>
                 </div>
@@ -580,7 +579,7 @@
             <div class="chart-card" data-category="medical" style="grid-column: span 6;">
                 <div class="chart-card-header">
                     <div>
-                        <h3>🏡 Shelter Verification &amp; Operational Health</h3>
+                        <h3>Shelter Verification &amp; Operational Health</h3>
                         <p>Shelters verified vs pending verification</p>
                     </div>
                 </div>
@@ -593,7 +592,7 @@
             <div class="chart-card" data-category="security" style="grid-column: span 6;">
                 <div class="chart-card-header">
                     <div>
-                        <h3>⚠️ User Complaints &amp; Resolution</h3>
+                        <h3>User Complaints &amp; Resolution</h3>
                         <p>Support ticket resolution status</p>
                     </div>
                 </div>
@@ -606,7 +605,7 @@
             <div class="chart-card" data-category="security" style="grid-column: span 6;">
                 <div class="chart-card-header">
                     <div>
-                        <h3>📋 Audit Activity Logs by Module</h3>
+                        <h3>Audit Activity Logs by Module</h3>
                         <p>System activity volume recorded across modules</p>
                     </div>
                 </div>
@@ -619,7 +618,7 @@
 
     <!-- Initial Chart Data Payload -->
     <script id="chartDataPayload" type="application/json">
-{"period": "6m", "summary": {"total_users": 11002, "total_revenue": 6235103.28, "active_pets": 753, "completed_bookings": 602, "completed_appointments": 190, "total_products": 628, "total_orders": 296, "total_shelters": 231}, "user_roles": {"labels": ["Pet Owners", "Shelter Staff", "Sellers", "Veterinarians", "Admins", "User"], "counts": [9082, 1231, 652, 32, 4, 1], "colors": ["#4680ff", "#10b981", "#ffb547", "#0d9488", "#e11d48", "#64748b"], "total": 11002}, "user_growth": {"labels": ["Aug 2026", "Sep 2026", "Nov 2026"], "datasets": [{"role": "owner", "label": "Pet Owners", "color": "#4680ff", "data": [0, 9066, 6]}, {"role": "shelter_staff", "label": "Shelter Staff", "color": "#10b981", "data": [0, 1225, 0]}, {"role": "seller", "label": "Sellers", "color": "#ffb547", "data": [0, 648, 0]}, {"role": "doctor", "label": "Veterinarians", "color": "#0d9488", "data": [0, 30, 0]}, {"role": "admin", "label": "Admins", "color": "#e11d48", "data": [1, 0, 0]}]}, "pet_growth": {"labels": ["Aug 2026", "Sep 2026", "Nov 2026"], "counts": [0, 1384, 0]}, "activity_breakdown": {"labels": ["\ud83d\udc3e Pets Listed", "\ud83d\udc96 Adoptions", "\ud83d\udcc5 Bookings", "\ud83e\ude7a Appointments", "\ud83d\udecd\ufe0f Products", "\ud83d\uded2 Orders Placed", "\u26a0\ufe0f Complaints"], "counts": [1384, 3956, 1437, 373, 620, 245, 299], "colors": ["#3b82f6", "#ec4899", "#8b5cf6", "#10b981", "#f59e0b", "#06b6d4", "#ef4444"]}, "revenue_trend": {"labels": ["Aug 2026", "Sep 2026", "Nov 2026"], "revenue": [1855.0, 6218748.89, 0.0], "transactions": [3, 2185, 0]}, "pet_species": {"labels": ["Dog", "Cat", "Bird", "Rabbit", "Hamster", "Fish", "Reptile", "Other"], "counts": [478, 428, 180, 119, 76, 54, 36, 27], "colors": ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#64748b"]}, "adoption_pipeline": {"labels": ["Pending", "Accepted", "Rejected", "Cancelled"], "counts": [1813, 1352, 620, 171], "percentages": [45.8, 34.2, 15.7, 4.3], "colors": ["#f59e0b", "#10b981", "#ef4444", "#94a3b8"]}, "doctor_appointments": {"labels": ["Confirmed", "Completed", "Pending", "Cancelled"], "counts": [94, 190, 85, 9], "colors": ["#10b981", "#3b82f6", "#f59e0b", "#ef4444"]}, "order_pipeline": {"labels": ["Pending", "Processing", "Delivered", "Cancelled"], "counts": [54, 0, 183, 14], "colors": ["#f59e0b", "#3b82f6", "#10b981", "#ef4444"]}, "product_categories": {"labels": ["Food", "Accessories"], "counts": [362, 266], "colors": ["#f59e0b", "#3b82f6"]}, "shelter_status": {"labels": ["Verified & Active", "Pending Verification", "Inactive / Paused"], "counts": [159, 70, 2], "colors": ["#10b981", "#f59e0b", "#94a3b8"]}, "complaint_status": {"labels": ["Resolved", "Pending", "Under Review"], "counts": [173, 130, 0], "colors": ["#10b981", "#ef4444", "#f59e0b"]}, "activity_logs": {"labels": ["Other", "Vet", "\ud83d\udecd\ufe0f Products", "\ud83d\udcc5 Bookings", "\ud83c\udfe1 Shelters", "\ud83d\udd10 Auth & Access", "Profile"], "counts": [5630, 3619, 2582, 1547, 1024, 788, 695], "colors": ["#3b82f6", "#8b5cf6", "#10b981", "#f59e0b", "#ec4899", "#06b6d4", "#e11d48"]}}
+{"period": "6m", "summary": {"total_users": 11002, "total_revenue": 6235103.28, "active_pets": 753, "completed_bookings": 602, "completed_appointments": 190, "total_products": 628, "total_orders": 296, "total_shelters": 231}, "user_roles": {"labels": ["Pet Owners", "Shelter Staff", "Sellers", "Veterinarians", "Admins", "User"], "counts": [9082, 1231, 652, 32, 4, 1], "colors": ["#4680ff", "#10b981", "#ffb547", "#0d9488", "#e11d48", "#64748b"], "total": 11002}, "user_growth": {"labels": ["Aug 2026", "Sep 2026", "Nov 2026"], "datasets": [{"role": "owner", "label": "Pet Owners", "color": "#4680ff", "data": [0, 9066, 6]}, {"role": "shelter_staff", "label": "Shelter Staff", "color": "#10b981", "data": [0, 1225, 0]}, {"role": "seller", "label": "Sellers", "color": "#ffb547", "data": [0, 648, 0]}, {"role": "doctor", "label": "Veterinarians", "color": "#0d9488", "data": [0, 30, 0]}, {"role": "admin", "label": "Admins", "color": "#e11d48", "data": [1, 0, 0]}]}, "pet_growth": {"labels": ["Aug 2026", "Sep 2026", "Nov 2026"], "counts": [0, 1384, 0]}, "activity_breakdown": {"labels": ["Pets Listed", "Adoptions", "Bookings", "Appointments", "Products", "Orders Placed", "Complaints"], "counts": [1384, 3956, 1437, 373, 620, 245, 299], "colors": ["#3b82f6", "#ec4899", "#8b5cf6", "#10b981", "#f59e0b", "#06b6d4", "#ef4444"]}, "revenue_trend": {"labels": ["Aug 2026", "Sep 2026", "Nov 2026"], "revenue": [1855.0, 6218748.89, 0.0], "transactions": [3, 2185, 0]}, "pet_species": {"labels": ["Dog", "Cat", "Bird", "Rabbit", "Hamster", "Fish", "Reptile", "Other"], "counts": [478, 428, 180, 119, 76, 54, 36, 27], "colors": ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#64748b"]}, "adoption_pipeline": {"labels": ["Pending", "Accepted", "Rejected", "Cancelled"], "counts": [1813, 1352, 620, 171], "percentages": [45.8, 34.2, 15.7, 4.3], "colors": ["#f59e0b", "#10b981", "#ef4444", "#94a3b8"]}, "doctor_appointments": {"labels": ["Confirmed", "Completed", "Pending", "Cancelled"], "counts": [94, 190, 85, 9], "colors": ["#10b981", "#3b82f6", "#f59e0b", "#ef4444"]}, "order_pipeline": {"labels": ["Pending", "Processing", "Delivered", "Cancelled"], "counts": [54, 0, 183, 14], "colors": ["#f59e0b", "#3b82f6", "#10b981", "#ef4444"]}, "product_categories": {"labels": ["Food", "Accessories"], "counts": [362, 266], "colors": ["#f59e0b", "#3b82f6"]}, "shelter_status": {"labels": ["Verified & Active", "Pending Verification", "Inactive / Paused"], "counts": [159, 70, 2], "colors": ["#10b981", "#f59e0b", "#94a3b8"]}, "complaint_status": {"labels": ["Resolved", "Pending", "Under Review"], "counts": [173, 130, 0], "colors": ["#10b981", "#ef4444", "#f59e0b"]}, "activity_logs": {"labels": ["Other", "Vet", "Products", "Bookings", "Shelters", "Auth & Access", "Profile"], "counts": [5630, 3619, 2582, 1547, 1024, 788, 695], "colors": ["#3b82f6", "#8b5cf6", "#10b981", "#f59e0b", "#ec4899", "#06b6d4", "#e11d48"]}}
 </script>
 
     <script>
@@ -1123,7 +1122,7 @@
                 cb();
                 return;
             }
-            const existing = document.querySelector('script[src*="chart.js"]');
+            const existing = document.querySelector('script[src*="chart"]');
             if (existing) {
                 existing.addEventListener('load', cb);
                 let checkCount = 0;
@@ -1132,13 +1131,13 @@
                     if (typeof Chart !== 'undefined') {
                         clearInterval(poll);
                         cb();
-                    } else if (checkCount > 40) {
+                    } else if (checkCount > 100) {
                         clearInterval(poll);
                     }
                 }, 50);
             } else {
                 const s = document.createElement('script');
-                s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+                s.src = '/admin/js/chart.umd.min.js';
                 s.onload = cb;
                 document.head.appendChild(s);
             }
