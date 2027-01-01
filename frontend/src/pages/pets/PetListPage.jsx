@@ -366,39 +366,59 @@ export default function PetListPage() {
       </section>
 
       <div className="container page-wrapper" style={{ paddingTop: 0 }}>
-        {/* Search and Advanced Filter bar */}
-        <div style={{ background: 'var(--gray-900)', border: '1px solid var(--gray-800)', borderRadius: 'var(--radius-lg)', padding: 14, marginBottom: 20 }} data-aos="fade-up">
+        {/* Redesigned Two-Tier Editorial Search & Filter Bar */}
+        <div
+          style={{
+            background: 'var(--gray-900)',
+            border: '1px solid var(--border-color, var(--gray-800))',
+            borderRadius: '18px',
+            padding: '16px 18px',
+            marginBottom: 22,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 12,
+          }}
+          data-aos="fade-up"
+        >
+          {/* Row 1: Wide Search + Location Input + City Explorer Button */}
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             {/* Search input */}
-            <div className="search-wrap" style={{ flex: '1 1 200px', minWidth: 180 }}>
+            <div className="search-wrap" style={{ flex: '2 1 280px', minWidth: 220, position: 'relative' }}>
               <Search size={16} className="search-icon" />
               <input
                 className="form-input"
                 placeholder="Search by pet name, breed…"
                 value={filters.search}
                 onChange={e => update('search', e.target.value)}
-                style={{ paddingLeft: 42, width: '100%' }}
+                style={{ paddingLeft: 42, paddingRight: filters.search ? 34 : 14, width: '100%' }}
               />
+              {filters.search && (
+                <button
+                  type="button"
+                  onClick={() => update('search', '')}
+                  style={{
+                    position: 'absolute',
+                    right: 10,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--gray-400)',
+                    cursor: 'pointer',
+                    padding: 2,
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                  title="Clear search"
+                >
+                  <X size={14} />
+                </button>
+              )}
             </div>
 
-            {/* Location Popup Modal Trigger Button */}
-            <button
-              type="button"
-              className={`location-modal-trigger-btn ${filters.location ? 'has-filter' : ''}`}
-              onClick={() => setIsLocationModalOpen(true)}
-              title="Open Location Explorer Popup"
-            >
-              <MapPin size={16} color="var(--orange-400)" />
-              <span>{filters.location || 'Select Location'}</span>
-              <span className="location-modal-trigger-badge">
-                {filters.location ? 'Filtered' : '15 Cities'}
-              </span>
-              <SlidersHorizontal size={13} style={{ opacity: 0.75 }} />
-            </button>
-
             {/* Dedicated Location Input */}
-            <div className="search-wrap" style={{ flex: '1 1 180px', minWidth: 170, position: 'relative' }}>
-              <MapPin size={16} className="search-icon" style={{ color: filters.location ? 'var(--orange-400)' : 'var(--gray-500)' }} />
+            <div className="search-wrap" style={{ flex: '1.3 1 220px', minWidth: 200, position: 'relative' }}>
+              <MapPin size={16} className="search-icon" style={{ color: filters.location ? 'var(--orange-500)' : 'var(--gray-500)' }} />
               <input
                 className="form-input"
                 placeholder="Enter location (e.g. Dhaka)…"
@@ -406,9 +426,9 @@ export default function PetListPage() {
                 onChange={e => update('location', e.target.value)}
                 style={{
                   paddingLeft: 42,
-                  paddingRight: filters.location ? 32 : 12,
+                  paddingRight: filters.location ? 34 : 14,
                   width: '100%',
-                  borderColor: filters.location ? 'var(--orange-400)' : undefined
+                  borderColor: filters.location ? 'var(--orange-500)' : undefined,
                 }}
               />
               {filters.location && (
@@ -426,7 +446,7 @@ export default function PetListPage() {
                     cursor: 'pointer',
                     padding: 2,
                     display: 'flex',
-                    alignItems: 'center'
+                    alignItems: 'center',
                   }}
                   title="Clear location"
                 >
@@ -435,65 +455,101 @@ export default function PetListPage() {
               )}
             </div>
 
-            {/* Type selector */}
-            <select
-              className="form-select"
-              style={{ flex: '1 1 130px', minWidth: 120 }}
-              value={filters.pet_type}
-              onChange={e => update('pet_type', e.target.value)}
+            {/* Location Popup Modal Trigger Button */}
+            <button
+              type="button"
+              className={`location-modal-trigger-btn ${filters.location ? 'has-filter' : ''}`}
+              onClick={() => setIsLocationModalOpen(true)}
+              title="Open Location Explorer Popup"
+              style={{ flexShrink: 0 }}
             >
-              <option value="">All Types</option>
-              {PET_TYPES.map(t => <option key={t} value={t}>{PET_EMOJI[t]} {capitalize(t)}</option>)}
-            </select>
+              <MapPin size={15} color="var(--orange-500)" />
+              <span>{filters.location || 'Select Location'}</span>
+              <span className="location-modal-trigger-badge">
+                {filters.location ? 'Filtered' : '15 Cities'}
+              </span>
+              <SlidersHorizontal size={13} style={{ opacity: 0.75 }} />
+            </button>
+          </div>
 
-            {/* Listing Type */}
-            <select
-              className="form-select"
-              style={{ flex: '1 1 130px', minWidth: 120 }}
-              value={filters.listing_type}
-              onChange={e => update('listing_type', e.target.value)}
-            >
-              <option value="">All Listings</option>
-              <option value="adoption">For Adoption</option>
-              <option value="sale">For Sale</option>
-            </select>
+          {/* Subtle Divider */}
+          <div style={{ height: 1, background: 'var(--border-color, rgba(128,128,128,0.12))' }} />
 
-            {/* Status selector */}
-            <select
-              className="form-select"
-              style={{ flex: '1 1 120px', minWidth: 110 }}
-              value={filters.status}
-              onChange={e => update('status', e.target.value)}
+          {/* Row 2: Balanced 4-Column Dropdowns + Reset */}
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <div
+              style={{
+                flex: 1,
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+                gap: 10,
+              }}
             >
-              <option value="">All Statuses</option>
-              <option value="available">Available</option>
-              <option value="adopted">Adopted</option>
-              <option value="sold">Sold</option>
-              <option value="pending">Pending</option>
-              <option value="boarding">Boarding</option>
-            </select>
+              {/* Type selector */}
+              <select
+                className="form-select"
+                value={filters.pet_type}
+                onChange={e => update('pet_type', e.target.value)}
+              >
+                <option value="">All Types</option>
+                {PET_TYPES.map(t => <option key={t} value={t}>{capitalize(t)}</option>)}
+              </select>
 
-            {/* Ordering */}
-            <select
-              className="form-select"
-              style={{ flex: '1 1 140px', minWidth: 130 }}
-              value={filters.ordering}
-              onChange={e => update('ordering', e.target.value)}
-            >
-              <option value="-created_at">Newest First</option>
-              <option value="created_at">Oldest First</option>
-              <option value="price">Price: Low → High</option>
-              <option value="-price">Price: High → Low</option>
-              <option value="age">Age: Youngest</option>
-              <option value="-age">Age: Oldest</option>
-            </select>
+              {/* Listing Type */}
+              <select
+                className="form-select"
+                value={filters.listing_type}
+                onChange={e => update('listing_type', e.target.value)}
+              >
+                <option value="">All Listings</option>
+                <option value="adoption">For Adoption</option>
+                <option value="sale">For Sale</option>
+              </select>
+
+              {/* Status selector */}
+              <select
+                className="form-select"
+                value={filters.status}
+                onChange={e => update('status', e.target.value)}
+              >
+                <option value="">All Statuses</option>
+                <option value="available">Available</option>
+                <option value="adopted">Adopted</option>
+                <option value="sold">Sold</option>
+                <option value="pending">Pending</option>
+                <option value="boarding">Boarding</option>
+              </select>
+
+              {/* Ordering */}
+              <select
+                className="form-select"
+                value={filters.ordering}
+                onChange={e => update('ordering', e.target.value)}
+              >
+                <option value="-created_at">Newest First</option>
+                <option value="created_at">Oldest First</option>
+                <option value="price">Price: Low → High</option>
+                <option value="-price">Price: High → Low</option>
+                <option value="age">Age: Youngest</option>
+                <option value="-age">Age: Oldest</option>
+              </select>
+            </div>
 
             {hasActiveFilters && (
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
                 onClick={clearFilters}
-                style={{ color: '#ef4444', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                style={{
+                  color: '#ef4444',
+                  fontWeight: 600,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  flexShrink: 0,
+                  padding: '8px 12px',
+                  borderRadius: 10,
+                }}
               >
                 <X size={15} /> Reset
               </button>
@@ -506,8 +562,8 @@ export default function PetListPage() {
           <div style={{ color: 'var(--gray-400)', fontSize: '.88rem', fontWeight: 500 }}>
             Showing <span style={{ color: 'var(--gray-100)', fontWeight: 700 }}>{startIdx}–{endIdx}</span> of <span style={{ color: 'var(--primary)', fontWeight: 700 }}>{total.toLocaleString()}</span> pets
             {filters.location && (
-              <span style={{ marginLeft: 8, background: 'rgba(255, 107, 26,0.12)', color: 'var(--orange-400)', padding: '3px 10px', borderRadius: 999, fontSize: '.8rem', fontWeight: 700, border: '1px solid rgba(255, 107, 26,0.25)' }}>
-                📍 in "{filters.location}"
+              <span style={{ marginLeft: 8, background: 'rgba(255, 107, 26,0.12)', color: 'var(--orange-500)', padding: '3px 10px', borderRadius: 999, fontSize: '.8rem', fontWeight: 700, border: '1px solid rgba(255, 107, 26,0.25)' }}>
+                in "{filters.location}"
               </span>
             )}
           </div>
