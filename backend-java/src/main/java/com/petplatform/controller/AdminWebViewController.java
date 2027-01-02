@@ -521,15 +521,15 @@ public class AdminWebViewController {
         // Inject dynamic values into template
         String output = template;
 
-        // Replace KPI card values
+        // Replace KPI card values (real database counts)
         output = output.replaceFirst(
-                "<div class=\"kpi-metric-val\">\\d+</div>\\s*<div class=\"kpi-metric-lbl\">Total Accounts</div>",
+                "<div class=\"kpi-metric-val\">\\d+</div>\\s*<div class=\"kpi-metric-lbl\">(?:Total Accounts|Total Registered)</div>",
                 String.format(
-                        "<div class=\"kpi-metric-val\">%d</div><div class=\"kpi-metric-lbl\">Total Accounts</div>",
+                        "<div class=\"kpi-metric-val\">%d</div><div class=\"kpi-metric-lbl\">Total Registered</div>",
                         totalUsers));
         output = output.replaceFirst(
-                "<div class=\"kpi-metric-val\">\\d+</div>\\s*<div class=\"kpi-metric-lbl\">Active Users</div>",
-                String.format("<div class=\"kpi-metric-val\">%d</div><div class=\"kpi-metric-lbl\">Active Users</div>",
+                "<div class=\"kpi-metric-val\">\\d+</div>\\s*<div class=\"kpi-metric-lbl\">(?:Active Users|Active Accounts)</div>",
+                String.format("<div class=\"kpi-metric-val\">%d</div><div class=\"kpi-metric-lbl\">Active Accounts</div>",
                         activeUsers));
         output = output.replaceFirst(
                 "<div class=\"kpi-metric-val\">\\d+</div>\\s*<div class=\"kpi-metric-lbl\">Inactive Accounts</div>",
@@ -545,6 +545,57 @@ public class AdminWebViewController {
                 String.format(
                         "<div class=\"kpi-metric-val\">%d</div><div class=\"kpi-metric-lbl\">Staff &amp; Merchants</div>",
                         staffAndMerchants));
+
+        // Rebuild Role Filter Pills with real DB counts and exact server-side active state
+        String curRole = role != null ? role.trim().toLowerCase() : "";
+        String pillsHtml = String.format("""
+            <div class="filter-pills-row">
+                <a href="/admin/premium-users/?sort=%s&per_page=%d" class="filter-role-pill%s">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>All Users</span>
+                    <span class="filter-pill-count">%d</span>
+                </a>
+                <a href="/admin/premium-users/?role=owner&sort=%s&per_page=%d" class="filter-role-pill%s">
+                    <i class="fa-solid fa-paw"></i>
+                    <span>Pet Owners</span>
+                    <span class="filter-pill-count">%d</span>
+                </a>
+                <a href="/admin/premium-users/?role=shelter_staff&sort=%s&per_page=%d" class="filter-role-pill%s">
+                    <i class="fa-solid fa-hospital-user"></i>
+                    <span>Shelter Staff</span>
+                    <span class="filter-pill-count">%d</span>
+                </a>
+                <a href="/admin/premium-users/?role=seller&sort=%s&per_page=%d" class="filter-role-pill%s">
+                    <i class="fa-solid fa-store"></i>
+                    <span>Sellers</span>
+                    <span class="filter-pill-count">%d</span>
+                </a>
+                <a href="/admin/premium-users/?role=doctor&sort=%s&per_page=%d" class="filter-role-pill%s">
+                    <i class="fa-solid fa-user-doctor"></i>
+                    <span>Veterinarians</span>
+                    <span class="filter-pill-count">%d</span>
+                </a>
+                <a href="/admin/premium-users/?role=admin&sort=%s&per_page=%d" class="filter-role-pill%s">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Admins</span>
+                    <span class="filter-pill-count">%d</span>
+                </a>
+            </div>
+            """,
+                escapeHtml(sort), pageSize, curRole.isEmpty() ? " active" : "", totalUsers,
+                escapeHtml(sort), pageSize, "owner".equals(curRole) ? " active" : "", owners,
+                escapeHtml(sort), pageSize, "shelter_staff".equals(curRole) ? " active" : "", staff,
+                escapeHtml(sort), pageSize, "seller".equals(curRole) ? " active" : "", sellers,
+                escapeHtml(sort), pageSize, "doctor".equals(curRole) ? " active" : "", doctors,
+                escapeHtml(sort), pageSize, "admin".equals(curRole) ? " active" : "", admins);
+        int pillsStart = output.indexOf("<div class=\"filter-pills-row\">");
+        if (pillsStart != -1) {
+            int formStart = output.indexOf("<form", pillsStart);
+            int pillsEnd = formStart != -1 ? output.lastIndexOf("</div>", formStart) : -1;
+            if (pillsEnd != -1) {
+                output = output.substring(0, pillsStart) + pillsHtml + output.substring(pillsEnd + 6);
+            }
+        }
 
         // Replace search field value
         output = output.replace("id=\"userSearchInput\" value=\"\"",
@@ -3602,11 +3653,31 @@ public class AdminWebViewController {
         }
 
         if ("shelters".equalsIgnoreCase(key) || "shelter".equalsIgnoreCase(key)) {
-            return renderDynamicSheltersSection(content, request);
+            return syncServerActiveFilterPills(renderDynamicSheltersSection(content, request), request);
         }
 
         if ("seller".equalsIgnoreCase(key) || "sellers".equalsIgnoreCase(key)) {
-            return renderDynamicSellerSection(content, request);
+            return syncServerActiveFilterPills(renderDynamicSellerSection(content, request), request);
+        }
+
+        if ("payments".equalsIgnoreCase(key) || "payment".equalsIgnoreCase(key)) {
+            return syncServerActiveFilterPills(injectLiveSectionCounts(key, renderDynamicPaymentsSection(content, request)), request);
+        }
+
+        if ("products".equalsIgnoreCase(key) || "product".equalsIgnoreCase(key)) {
+            return syncServerActiveFilterPills(injectLiveSectionCounts(key, renderDynamicProductsSection(content, request)), request);
+        }
+
+        if ("complaints".equalsIgnoreCase(key) || "complaint".equalsIgnoreCase(key)) {
+            return syncServerActiveFilterPills(injectLiveSectionCounts(key, renderDynamicComplaintsSection(content, request)), request);
+        }
+
+        if ("notifications".equalsIgnoreCase(key) || "notification".equalsIgnoreCase(key)) {
+            return syncServerActiveFilterPills(injectLiveSectionCounts(key, renderDynamicNotificationsSection(content, request)), request);
+        }
+
+        if ("activity-log".equalsIgnoreCase(key)) {
+            return renderDynamicActivityLogSection(content, request);
         }
 
         if ("bootcamps".equalsIgnoreCase(key) || "bootcamp".equalsIgnoreCase(key)) {
@@ -3631,7 +3702,1342 @@ public class AdminWebViewController {
                                 "id=\"bootcampDisabledAdminBanner\" class=\"bootcamp-admin-alert\" style=\"display: flex;\"");
             }
         }
+        content = injectLiveSectionCounts(key, content);
+        content = syncServerActiveFilterPills(content, request);
         return content;
+    }
+
+    private String renderDynamicPaymentsSection(String html, HttpServletRequest request) {
+        String status = request != null && request.getParameter("status") != null ? request.getParameter("status").trim().toLowerCase() : "";
+        String q = request != null && request.getParameter("q") != null ? request.getParameter("q").trim() : "";
+        int page = 1;
+        try {
+            if (request != null && request.getParameter("page") != null) {
+                page = Math.max(1, Integer.parseInt(request.getParameter("page").trim()));
+            }
+        } catch (Exception ignored) {
+        }
+        int perPage = 25;
+
+        StringBuilder where = new StringBuilder(" WHERE 1=1 ");
+        List<Object> params = new ArrayList<>();
+        if (!status.isEmpty() && !status.equals("all")) {
+            where.append(" AND lower(COALESCE(p.status,'')) = ? ");
+            params.add(status);
+        }
+        if (!q.isEmpty()) {
+            String like = "%" + q.toLowerCase() + "%";
+            where.append(" AND (lower(COALESCE(p.transaction_id,'')) LIKE ? OR lower(COALESCE(p.payment_id,'')) LIKE ? OR lower(COALESCE(p.method,'')) LIKE ? OR lower(COALESCE(u.username,'')) LIKE ? OR lower(COALESCE(u.email,'')) LIKE ? OR lower(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')) LIKE ?) ");
+            for (int i = 0; i < 6; i++) params.add(like);
+        }
+
+        long filteredTotal = qCount(
+                "SELECT COUNT(*) FROM payments_payment p LEFT JOIN accounts_customuser u ON p.user_id = u.id " + where,
+                params.toArray());
+        int totalPages = Math.max(1, (int) Math.ceil(filteredTotal / (double) perPage));
+        if (page > totalPages) page = totalPages;
+        int offset = (page - 1) * perPage;
+
+        List<Object> queryParams = new ArrayList<>(params);
+        queryParams.add(perPage);
+        queryParams.add(offset);
+
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT p.id, p.amount, p.method, p.status, p.transaction_id, p.payment_id, p.order_id, p.booking_id, p.emergency_request_id, p.created_at, "
+                        + "u.username, u.email, u.first_name, u.last_name "
+                        + "FROM payments_payment p LEFT JOIN accounts_customuser u ON p.user_id = u.id "
+                        + where
+                        + " ORDER BY p.id DESC LIMIT ? OFFSET ?",
+                queryParams.toArray());
+
+        StringBuilder tbody = new StringBuilder();
+        if (rows.isEmpty()) {
+            tbody.append("<tr><td colspan=\"7\" style=\"text-align:center;padding:40px;color:#64748b;\">No matching payment transactions found.</td></tr>");
+        } else {
+            for (Map<String, Object> r : rows) {
+                long id = ((Number) r.get("id")).longValue();
+                double amount = r.get("amount") != null ? ((Number) r.get("amount")).doubleValue() : 0.0;
+                String methodRaw = String.valueOf(r.getOrDefault("method", "cash"));
+                String methodLabel = Arrays.stream(methodRaw.replace("_", " ").split("\\s+"))
+                        .filter(s -> !s.isEmpty())
+                        .map(s -> Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase())
+                        .collect(java.util.stream.Collectors.joining(" "));
+                String stRaw = String.valueOf(r.getOrDefault("status", "pending")).toLowerCase();
+                String stDisplay = stRaw.isEmpty() ? "Pending" : Character.toUpperCase(stRaw.charAt(0)) + stRaw.substring(1);
+                String txCode = r.get("transaction_id") != null && !String.valueOf(r.get("transaction_id")).isBlank()
+                        ? String.valueOf(r.get("transaction_id"))
+                        : (r.get("payment_id") != null && !String.valueOf(r.get("payment_id")).isBlank()
+                                ? String.valueOf(r.get("payment_id"))
+                                : "PAY-" + id);
+                String sourceLabel = "Platform Payment";
+                if (r.get("order_id") != null) sourceLabel = "Store Order #" + r.get("order_id");
+                else if (r.get("booking_id") != null) sourceLabel = "Shelter Booking #" + r.get("booking_id");
+                else if (r.get("emergency_request_id") != null) sourceLabel = "Emergency Request #" + r.get("emergency_request_id");
+
+                String first = r.get("first_name") != null ? String.valueOf(r.get("first_name")).trim() : "";
+                String last = r.get("last_name") != null ? String.valueOf(r.get("last_name")).trim() : "";
+                String username = r.get("username") != null ? String.valueOf(r.get("username")).trim() : "User";
+                String fullName = (first + " " + last).trim();
+                if (fullName.isEmpty()) fullName = username;
+                String email = r.get("email") != null ? String.valueOf(r.get("email")) : "";
+                String initial = fullName.isEmpty() ? "U" : fullName.substring(0, 1).toUpperCase();
+                String searchText = (txCode + " " + username + " " + fullName + " " + email + " " + methodLabel + " " + stRaw).toLowerCase().replace("\"", "");
+
+                tbody.append("<tr id=\"payment-row-").append(id).append("\" class=\"payment-row-item\" data-status=\"")
+                        .append(escapeHtml(stRaw)).append("\" data-method=\"").append(escapeHtml(methodRaw.toLowerCase()))
+                        .append("\" data-search-text=\"").append(escapeHtml(searchText)).append("\">")
+                        .append("<td class=\"row-checkbox-cell\"><label class=\"row-checkbox-label\"><input type=\"checkbox\" class=\"row-select-checkbox\" value=\"")
+                        .append(id).append("\"></label></td>")
+                        .append("<td><div style=\"display:flex;flex-direction:column;gap:3px;\"><span class=\"tx-code\">#")
+                        .append(escapeHtml(txCode)).append("</span><span style=\"font-size:0.74rem;color:var(--slate-500);\">")
+                        .append(escapeHtml(sourceLabel)).append("</span></div></td>")
+                        .append("<td><div class=\"user-cell\"><div class=\"user-avatar\">").append(escapeHtml(initial))
+                        .append("</div><div style=\"display:flex;flex-direction:column;\"><span style=\"font-weight:700;font-size:0.86rem;color:var(--slate-800);\">")
+                        .append(escapeHtml(fullName)).append("</span><span style=\"font-size:0.74rem;color:var(--slate-500);\">")
+                        .append(escapeHtml(email)).append("</span></div></div></td>")
+                        .append("<td><strong style=\"color:#059669;font-size:0.96rem;font-family:'Outfit',sans-serif;\">$")
+                        .append(String.format("%.2f", amount)).append("</strong></td>")
+                        .append("<td><span class=\"method-pill\"><i class=\"fa-solid fa-wallet\"></i> ")
+                        .append(escapeHtml(methodLabel)).append("</span></td>")
+                        .append("<td><span class=\"status-badge status-").append(escapeHtml(stRaw))
+                        .append("\" id=\"status-badge-").append(id).append("\"><span class=\"pulse-dot\"></span><span id=\"status-text-")
+                        .append(id).append("\">").append(escapeHtml(stDisplay)).append("</span></span></td>")
+                        .append("<td style=\"text-align:right;\"><div class=\"action-group\">")
+                        .append("<a href=\"/admin/payments/payment/").append(id).append("/change/\" class=\"action-btn btn-view\" title=\"Edit Payment\"><i class=\"fa-solid fa-pen-to-square\"></i></a>")
+                        .append("<button type=\"button\" class=\"action-btn btn-delete\" onclick=\"openDeletePaymentModal('").append(id)
+                        .append("', '").append(escapeHtml(txCode).replace("'", "\\'")).append("')\" title=\"Delete Payment\"><i class=\"fa-solid fa-trash-can\"></i></button>")
+                        .append("</div></td></tr>");
+            }
+        }
+
+        // Replace static <tbody id="paymentsTableBody">...</tbody>
+        html = html.replaceFirst("(?s)<tbody id=\"paymentsTableBody\">.*?</tbody>",
+                java.util.regex.Matcher.quoteReplacement("<tbody id=\"paymentsTableBody\">" + tbody + "</tbody>"));
+
+        // Replace static pagination bar
+        long showStart = filteredTotal == 0 ? 0 : offset + 1;
+        long showEnd = Math.min(filteredTotal, offset + rows.size());
+        String baseQs = "/admin/premium-payments/?"
+                + (!status.isEmpty() && !status.equals("all") ? "status=" + status + "&" : "")
+                + (!q.isEmpty() ? "q=" + java.net.URLEncoder.encode(q, java.nio.charset.StandardCharsets.UTF_8) + "&" : "");
+        StringBuilder pag = new StringBuilder();
+        pag.append("<div class=\"pagination-bar\" style=\"display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid rgba(148,163,184,0.2);background:rgba(15,23,42,0.03);border-radius:0 0 16px 16px;margin-top:4px;flex-wrap:wrap;gap:12px;\">")
+                .append("<div style=\"font-size:0.88rem;color:#64748b;font-weight:500;\">Showing <strong style=\"color:#0f172a;\">")
+                .append(showStart).append("</strong> to <strong style=\"color:#0f172a;\">").append(showEnd)
+                .append("</strong> of <strong style=\"color:#3b82f6;\">").append(filteredTotal).append("</strong> entries</div>")
+                .append("<div style=\"display:flex;align-items:center;gap:6px;\">");
+        if (page > 1) {
+            pag.append("<a href=\"").append(baseQs).append("page=").append(page - 1)
+                    .append("\" class=\"page-nav-btn\" style=\"padding:6px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;text-decoration:none;font-size:0.85rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;\"><i class=\"fa-solid fa-chevron-left\"></i> Prev</a>");
+        } else {
+            pag.append("<span style=\"padding:6px 14px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;color:#94a3b8;font-size:0.85rem;font-weight:600;cursor:not-allowed;display:inline-flex;align-items:center;gap:5px;\"><i class=\"fa-solid fa-chevron-left\"></i> Prev</span>");
+        }
+        pag.append("<span style=\"padding:6px 14px;border-radius:8px;background:#3b82f6;color:#ffffff;font-size:0.85rem;font-weight:700;box-shadow:0 2px 6px rgba(59,130,246,0.3);\">")
+                .append(page).append(" / ").append(totalPages).append("</span>");
+        if (page < totalPages) {
+            pag.append("<a href=\"").append(baseQs).append("page=").append(page + 1)
+                    .append("\" class=\"page-nav-btn\" style=\"padding:6px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;text-decoration:none;font-size:0.85rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;\">Next <i class=\"fa-solid fa-chevron-right\"></i></a>");
+        } else {
+            pag.append("<span style=\"padding:6px 14px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;color:#94a3b8;font-size:0.85rem;font-weight:600;cursor:not-allowed;display:inline-flex;align-items:center;gap:5px;\">Next <i class=\"fa-solid fa-chevron-right\"></i></span>");
+        }
+        pag.append("</div></div>");
+        html = html.replaceFirst("(?s)<div class=\"pagination-bar\"[^>]*>.*?</div>\\s*</div>",
+                java.util.regex.Matcher.quoteReplacement(pag.toString()));
+
+        return html;
+    }
+
+    private String renderDynamicProductsSection(String html, HttpServletRequest request) {
+        String category = request != null && request.getParameter("category") != null ? request.getParameter("category").trim().toLowerCase() : "";
+        String q = request != null && request.getParameter("q") != null ? request.getParameter("q").trim() : "";
+        int page = 1;
+        try {
+            if (request != null && request.getParameter("page") != null) {
+                page = Math.max(1, Integer.parseInt(request.getParameter("page").trim()));
+            }
+        } catch (Exception ignored) {
+        }
+        int perPage = 24;
+
+        StringBuilder where = new StringBuilder(" WHERE 1=1 ");
+        List<Object> params = new ArrayList<>();
+        if ("food".equals(category)) {
+            where.append(" AND lower(COALESCE(p.category,'')) = 'food' ");
+        } else if ("accessories".equals(category)) {
+            where.append(" AND lower(COALESCE(p.category,'')) = 'accessories' ");
+        } else if ("featured".equals(category)) {
+            where.append(" AND p.is_featured = 1 ");
+        } else if ("low_stock".equals(category)) {
+            where.append(" AND COALESCE(p.stock, 0) < 10 ");
+        }
+        if (!q.isEmpty()) {
+            String like = "%" + q.toLowerCase() + "%";
+            where.append(" AND (lower(COALESCE(p.name,'')) LIKE ? OR lower(COALESCE(p.brand,'')) LIKE ? OR lower(COALESCE(p.category,'')) LIKE ? OR lower(COALESCE(u.username,'')) LIKE ?) ");
+            for (int i = 0; i < 4; i++) params.add(like);
+        }
+
+        long filteredTotal = qCount(
+                "SELECT COUNT(*) FROM products_product p LEFT JOIN accounts_customuser u ON p.seller_id = u.id " + where,
+                params.toArray());
+        int totalPages = Math.max(1, (int) Math.ceil(filteredTotal / (double) perPage));
+        if (page > totalPages) page = totalPages;
+        int offset = (page - 1) * perPage;
+
+        List<Object> queryParams = new ArrayList<>(params);
+        queryParams.add(perPage);
+        queryParams.add(offset);
+
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT p.id, p.name, p.brand, p.category, p.price, p.discount_percent, p.stock, p.weight, p.is_featured, p.image, p.created_at, "
+                        + "u.username AS seller_username, u.email AS seller_email "
+                        + "FROM products_product p LEFT JOIN accounts_customuser u ON p.seller_id = u.id "
+                        + where
+                        + " ORDER BY p.id DESC LIMIT ? OFFSET ?",
+                queryParams.toArray());
+
+        StringBuilder grid = new StringBuilder();
+        StringBuilder tbody = new StringBuilder();
+
+        if (rows.isEmpty()) {
+            grid.append("<div style=\"grid-column:1/-1;text-align:center;padding:48px;color:#64748b;background:#fff;border:1px solid #e2e8f0;border-radius:16px;\">No matching products found.</div>");
+            tbody.append("<tr><td colspan=\"8\" style=\"text-align:center;padding:40px;color:#64748b;\">No matching products found.</td></tr>");
+        } else {
+            for (Map<String, Object> r : rows) {
+                long id = ((Number) r.get("id")).longValue();
+                String name = String.valueOf(r.getOrDefault("name", "Product #" + id));
+                String brand = r.get("brand") != null && !String.valueOf(r.get("brand")).isBlank() ? String.valueOf(r.get("brand")) : "PawHub";
+                String catRaw = String.valueOf(r.getOrDefault("category", "food")).toLowerCase();
+                String catDisplay = catRaw.isEmpty() ? "General" : Character.toUpperCase(catRaw.charAt(0)) + catRaw.substring(1);
+                String catClass = "food".equals(catRaw) ? "cat-food" : "cat-accessories";
+                double price = r.get("price") != null ? ((Number) r.get("price")).doubleValue() : 0.0;
+                int disc = r.get("discount_percent") != null ? ((Number) r.get("discount_percent")).intValue() : 0;
+                int stock = r.get("stock") != null ? ((Number) r.get("stock")).intValue() : 0;
+                String weight = r.get("weight") != null && !String.valueOf(r.get("weight")).isBlank() ? String.valueOf(r.get("weight")) : "";
+                boolean featured = r.get("is_featured") != null && ((Number) r.get("is_featured")).intValue() == 1;
+                String sellerUser = r.get("seller_username") != null ? String.valueOf(r.get("seller_username")) : "seller";
+                String sellerEmail = r.get("seller_email") != null ? String.valueOf(r.get("seller_email")) : "";
+                String imgRaw = r.get("image") != null ? String.valueOf(r.get("image")).trim() : "";
+                String imgUrl = imgRaw.isEmpty() ? "" : (imgRaw.startsWith("http") || imgRaw.startsWith("/") ? imgRaw : "/media/" + imgRaw);
+                String created = r.get("created_at") != null ? String.valueOf(r.get("created_at")) : "";
+                if (created.length() > 10) created = created.substring(0, 10);
+
+                String stockClass = stock <= 0 ? "stock-pill-out" : (stock < 10 ? "stock-pill-low" : "stock-pill-in");
+                String stockText = stock <= 0 ? "Out of stock" : (stock + " in stock");
+                String escName = escapeHtml(name);
+                String jsName = escName.replace("'", "\\'");
+
+                // Grid card
+                grid.append("<div class=\"product-card\" id=\"product-card-").append(id).append("\" data-id=\"").append(id)
+                        .append("\" data-name=\"").append(escapeHtml(name.toLowerCase()))
+                        .append("\" data-brand=\"").append(escapeHtml(brand.toLowerCase()))
+                        .append("\" data-category=\"").append(escapeHtml(catRaw))
+                        .append("\" data-seller=\"").append(escapeHtml(sellerUser.toLowerCase()))
+                        .append("\" data-price=\"").append(String.format("%.2f", price))
+                        .append("\" data-stock=\"").append(stock)
+                        .append("\" data-featured=\"").append(featured ? "true" : "false")
+                        .append("\" data-date=\"").append(escapeHtml(created)).append("\">")
+                        .append("<div class=\"card-img-container\">");
+                if (disc > 0) {
+                    grid.append("<span class=\"card-discount-badge\">-").append(disc).append("% OFF</span>");
+                }
+                grid.append("<button type=\"button\" class=\"card-star-btn ").append(featured ? "active" : "")
+                        .append("\" id=\"card-star-").append(id).append("\" onclick=\"toggleProductFeatured(").append(id)
+                        .append(")\" title=\"Toggle Featured\" style=\"").append(featured ? "color:#f59e0b;" : "").append("\"><i class=\"fa-solid fa-star\"></i></button>");
+                if (!imgUrl.isEmpty()) {
+                    grid.append("<img src=\"").append(escapeHtml(imgUrl)).append("\" alt=\"").append(escName)
+                            .append("\" class=\"card-img\" loading=\"lazy\" onerror=\"this.style.display='none';\">");
+                }
+                grid.append("</div><div class=\"card-body\"><div class=\"card-meta-row\"><span class=\"cat-chip ")
+                        .append(catClass).append("\">").append(escapeHtml(catDisplay)).append("</span><span class=\"brand-text\">")
+                        .append(escapeHtml(brand)).append("</span></div>")
+                        .append("<a href=\"/admin/products/product/").append(id).append("/change/\" class=\"product-title\" title=\"")
+                        .append(escName).append("\">").append(escName).append("</a>")
+                        .append("<div class=\"price-stock-row\"><div><div class=\"product-price-val\">$").append(String.format("%.2f", price))
+                        .append("</div>").append(weight.isEmpty() ? "" : "<span style=\"font-size:0.74rem;color:var(--slate-400);font-weight:600;\">" + escapeHtml(weight) + "</span>")
+                        .append("</div><div><span class=\"stock-pill ").append(stockClass).append("\"><i class=\"fa-solid fa-check\"></i> ")
+                        .append(stockText).append("</span></div></div></div>")
+                        .append("<div class=\"card-footer\"><div class=\"seller-chip\" title=\"Seller: ").append(escapeHtml(sellerUser))
+                        .append("\"><span class=\"seller-chip-icon\"><i class=\"fa-solid fa-store\"></i></span><span>").append(escapeHtml(sellerUser))
+                        .append("</span></div><div class=\"card-action-btns\"><a href=\"/admin/products/product/").append(id)
+                        .append("/change/\" class=\"btn-icon-action\" title=\"Edit Product\"><i class=\"fa-solid fa-pen-to-square\"></i></a>")
+                        .append("<button type=\"button\" class=\"btn-icon-action btn-icon-delete\" onclick=\"openDeleteProductModal('").append(id)
+                        .append("', '").append(jsName).append("')\" title=\"Delete Product\"><i class=\"fa-solid fa-trash-can\"></i></button></div></div></div>");
+
+                // Table row
+                tbody.append("<tr id=\"product-row-").append(id).append("\" data-id=\"").append(id)
+                        .append("\" data-name=\"").append(escapeHtml(name.toLowerCase()))
+                        .append("\" data-brand=\"").append(escapeHtml(brand.toLowerCase()))
+                        .append("\" data-category=\"").append(escapeHtml(catRaw))
+                        .append("\" data-seller=\"").append(escapeHtml(sellerUser.toLowerCase()))
+                        .append("\" data-price=\"").append(String.format("%.2f", price))
+                        .append("\" data-stock=\"").append(stock)
+                        .append("\" data-featured=\"").append(featured ? "true" : "false")
+                        .append("\" data-date=\"").append(escapeHtml(created)).append("\">")
+                        .append("<td style=\"text-align:center;\"><input type=\"checkbox\" class=\"ph-row-checkbox\" value=\"").append(id).append("\"></td>")
+                        .append("<td><div class=\"table-product-cell\">")
+                        .append(imgUrl.isEmpty() ? "<div class=\"table-product-thumb\"></div>" : "<img src=\"" + escapeHtml(imgUrl) + "\" alt=\"\" class=\"table-product-thumb\" loading=\"lazy\" onerror=\"this.style.display='none';\">")
+                        .append("<div><div style=\"font-weight:800;color:var(--slate-900);\">").append(escName)
+                        .append("</div><div style=\"font-size:0.76rem;color:var(--slate-500);font-weight:600;\">")
+                        .append(escapeHtml(brand)).append(weight.isEmpty() ? "" : " • " + escapeHtml(weight))
+                        .append("</div></div></div></td>")
+                        .append("<td><span class=\"cat-chip ").append(catClass).append("\">").append(escapeHtml(catDisplay)).append("</span></td>")
+                        .append("<td style=\"text-align:right;\"><div style=\"font-family:'Outfit',sans-serif;font-weight:900;color:var(--slate-900);font-size:0.95rem;\">$")
+                        .append(String.format("%.2f", price)).append("</div></td>")
+                        .append("<td style=\"text-align:center;\"><span class=\"stock-pill ").append(stockClass).append("\">").append(stockText).append("</span></td>")
+                        .append("<td><div style=\"font-weight:700;color:var(--slate-800);font-size:0.84rem;\">").append(escapeHtml(sellerUser))
+                        .append("</div><div style=\"font-size:0.74rem;color:var(--slate-400);\">").append(escapeHtml(sellerEmail)).append("</div></td>")
+                        .append("<td style=\"text-align:center;\"><button type=\"button\" style=\"background:none;border:none;font-size:1rem;cursor:pointer;color:")
+                        .append(featured ? "#f59e0b" : "#cbd5e1").append(";\" id=\"table-star-").append(id)
+                        .append("\" onclick=\"toggleProductFeatured(").append(id).append(")\" title=\"Toggle Featured\"><i class=\"fa-solid fa-star\"></i></button></td>")
+                        .append("<td style=\"text-align:right;\"><div style=\"display:inline-flex;gap:6px;\">")
+                        .append("<a href=\"/admin/products/product/").append(id).append("/change/\" class=\"btn btn-secondary\" style=\"padding:6px 10px;font-size:0.8rem;\" title=\"Edit Product\"><i class=\"fa-solid fa-pen-to-square\"></i></a>")
+                        .append("<button type=\"button\" class=\"btn btn-secondary\" style=\"padding:6px 10px;font-size:0.8rem;color:#ef4444;\" title=\"Delete Product\" onclick=\"openDeleteProductModal('")
+                        .append(id).append("', '").append(jsName).append("')\"><i class=\"fa-solid fa-trash-can\"></i></button></div></td></tr>");
+            }
+        }
+
+        // Replace static grid view (between #productGridView and #productTableView)
+        html = html.replaceFirst("(?s)<div class=\"product-grid-view\" id=\"productGridView\">.*?<div class=\"product-table-view\" id=\"productTableView\">",
+                java.util.regex.Matcher.quoteReplacement("<div class=\"product-grid-view\" id=\"productGridView\">" + grid + "</div>\n\n    <!--  2. DENSE TABLE VIEW  -->\n    <div class=\"product-table-view\" id=\"productTableView\">"));
+
+        // Replace static table body
+        html = html.replaceFirst("(?s)<tbody id=\"productTableBody\">.*?</tbody>",
+                java.util.regex.Matcher.quoteReplacement("<tbody id=\"productTableBody\">" + tbody + "</tbody>"));
+
+        // Replace pagination bar
+        long showStart = filteredTotal == 0 ? 0 : offset + 1;
+        long showEnd = Math.min(filteredTotal, offset + rows.size());
+        String baseQs = "/admin/premium-products/?"
+                + (!category.isEmpty() ? "category=" + category + "&" : "")
+                + (!q.isEmpty() ? "q=" + java.net.URLEncoder.encode(q, java.nio.charset.StandardCharsets.UTF_8) + "&" : "");
+        StringBuilder pag = new StringBuilder();
+        pag.append("<div class=\"pagination-bar\" style=\"display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid rgba(148,163,184,0.2);background:rgba(15,23,42,0.03);border-radius:0 0 16px 16px;margin-top:4px;flex-wrap:wrap;gap:12px;\">")
+                .append("<div style=\"font-size:0.88rem;color:#64748b;font-weight:500;\">Showing <strong style=\"color:#0f172a;\">")
+                .append(showStart).append("</strong> to <strong style=\"color:#0f172a;\">").append(showEnd)
+                .append("</strong> of <strong style=\"color:#3b82f6;\">").append(filteredTotal).append("</strong> entries</div>")
+                .append("<div style=\"display:flex;align-items:center;gap:6px;\">");
+        if (page > 1) {
+            pag.append("<a href=\"").append(baseQs).append("page=").append(page - 1)
+                    .append("\" class=\"page-nav-btn\" style=\"padding:6px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;text-decoration:none;font-size:0.85rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;\"><i class=\"fa-solid fa-chevron-left\"></i> Prev</a>");
+        } else {
+            pag.append("<span style=\"padding:6px 14px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;color:#94a3b8;font-size:0.85rem;font-weight:600;cursor:not-allowed;display:inline-flex;align-items:center;gap:5px;\"><i class=\"fa-solid fa-chevron-left\"></i> Prev</span>");
+        }
+        pag.append("<span style=\"padding:6px 14px;border-radius:8px;background:#3b82f6;color:#ffffff;font-size:0.85rem;font-weight:700;box-shadow:0 2px 6px rgba(59,130,246,0.3);\">")
+                .append(page).append(" / ").append(totalPages).append("</span>");
+        if (page < totalPages) {
+            pag.append("<a href=\"").append(baseQs).append("page=").append(page + 1)
+                    .append("\" class=\"page-nav-btn\" style=\"padding:6px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;text-decoration:none;font-size:0.85rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;\">Next <i class=\"fa-solid fa-chevron-right\"></i></a>");
+        } else {
+            pag.append("<span style=\"padding:6px 14px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;color:#94a3b8;font-size:0.85rem;font-weight:600;cursor:not-allowed;display:inline-flex;align-items:center;gap:5px;\">Next <i class=\"fa-solid fa-chevron-right\"></i></span>");
+        }
+        pag.append("</div></div>");
+        html = html.replaceFirst("(?s)<div class=\"pagination-bar\"[^>]*>.*?</div>\\s*</div>",
+                java.util.regex.Matcher.quoteReplacement(pag.toString()));
+
+        return html;
+    }
+
+    private String renderDynamicComplaintsSection(String html, HttpServletRequest request) {
+        String status = request != null && request.getParameter("status") != null ? request.getParameter("status").trim().toUpperCase() : "";
+        String q = request != null && request.getParameter("q") != null ? request.getParameter("q").trim() : "";
+        int page = 1;
+        try {
+            if (request != null && request.getParameter("page") != null) {
+                page = Math.max(1, Integer.parseInt(request.getParameter("page").trim()));
+            }
+        } catch (Exception ignored) {
+        }
+        int perPage = 25;
+
+        StringBuilder where = new StringBuilder(" WHERE 1=1 ");
+        List<Object> params = new ArrayList<>();
+        if (!status.isEmpty() && !status.equals("ALL")) {
+            where.append(" AND upper(COALESCE(c.status,'')) = ? ");
+            params.add(status);
+        }
+        if (!q.isEmpty()) {
+            String like = "%" + q.toLowerCase() + "%";
+            where.append(" AND (lower(COALESCE(c.subject,'')) LIKE ? OR lower(COALESCE(c.description,'')) LIKE ? OR lower(COALESCE(c.category,'')) LIKE ? OR lower(COALESCE(c.contact_name,'')) LIKE ? OR lower(COALESCE(c.contact_email,'')) LIKE ? OR lower(COALESCE(u.username,'')) LIKE ? OR lower(COALESCE(u.email,'')) LIKE ?) ");
+            for (int i = 0; i < 7; i++) params.add(like);
+        }
+
+        long filteredTotal = qCount(
+                "SELECT COUNT(*) FROM complaints_complaint c LEFT JOIN accounts_customuser u ON c.user_id = u.id " + where,
+                params.toArray());
+        int totalPages = Math.max(1, (int) Math.ceil(filteredTotal / (double) perPage));
+        if (page > totalPages) page = totalPages;
+        int offset = (page - 1) * perPage;
+
+        List<Object> queryParams = new ArrayList<>(params);
+        queryParams.add(perPage);
+        queryParams.add(offset);
+
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT c.id, c.subject, c.description, c.status, c.category, c.admin_reply, c.contact_name, c.contact_email, c.created_at, "
+                        + "u.username, u.email, u.first_name, u.last_name "
+                        + "FROM complaints_complaint c LEFT JOIN accounts_customuser u ON c.user_id = u.id "
+                        + where
+                        + " ORDER BY c.id DESC LIMIT ? OFFSET ?",
+                queryParams.toArray());
+
+        StringBuilder tbody = new StringBuilder();
+        if (rows.isEmpty()) {
+            tbody.append("<tr><td colspan=\"6\" style=\"text-align:center;padding:40px;color:#64748b;\">No matching complaints found.</td></tr>");
+        } else {
+            for (Map<String, Object> r : rows) {
+                long id = ((Number) r.get("id")).longValue();
+                String subject = String.valueOf(r.getOrDefault("subject", "Complaint #" + id));
+                String desc = r.get("description") != null ? String.valueOf(r.get("description")) : "";
+                String shortDesc = desc.length() > 110 ? desc.substring(0, 110) + "…" : desc;
+                String st = String.valueOf(r.getOrDefault("status", "PENDING")).toUpperCase();
+                String stDisplay = st.isEmpty() ? "Pending" : Character.toUpperCase(st.charAt(0)) + st.substring(1).toLowerCase();
+                String cat = r.get("category") != null && !String.valueOf(r.get("category")).isBlank() ? String.valueOf(r.get("category")) : "general";
+                String catLabel = cat.replace("_", " ").toUpperCase();
+                String reply = r.get("admin_reply") != null ? String.valueOf(r.get("admin_reply")).trim() : "";
+
+                String first = r.get("first_name") != null ? String.valueOf(r.get("first_name")).trim() : "";
+                String last = r.get("last_name") != null ? String.valueOf(r.get("last_name")).trim() : "";
+                String contactName = r.get("contact_name") != null ? String.valueOf(r.get("contact_name")).trim() : "";
+                String username = r.get("username") != null ? String.valueOf(r.get("username")).trim() : "";
+                String name = !contactName.isEmpty() ? contactName : (!(first + " " + last).trim().isEmpty() ? (first + " " + last).trim() : (!username.isEmpty() ? username : "User"));
+                String email = r.get("contact_email") != null && !String.valueOf(r.get("contact_email")).isBlank()
+                        ? String.valueOf(r.get("contact_email"))
+                        : (r.get("email") != null ? String.valueOf(r.get("email")) : "");
+                String initial = name.isEmpty() ? "U" : name.substring(0, 1).toUpperCase();
+                String created = r.get("created_at") != null ? String.valueOf(r.get("created_at")) : "";
+                if (created.length() > 10) created = created.substring(0, 10);
+
+                String jsSub = escapeHtml(subject).replace("'", "\\'");
+                String jsReply = escapeHtml(reply).replace("'", "\\'").replace("\n", " ");
+
+                tbody.append("<tr id=\"complaint-row-").append(id).append("\" class=\"complaint-row-item\" data-status=\"")
+                        .append(escapeHtml(st)).append("\" data-category=\"").append(escapeHtml(cat.toLowerCase())).append("\">")
+                        .append("<td class=\"row-checkbox-cell\"><label class=\"row-checkbox-label\"><input type=\"checkbox\" class=\"row-select-checkbox\" value=\"").append(id).append("\"></label></td>")
+                        .append("<td><div class=\"user-cell\"><div class=\"user-avatar\">").append(escapeHtml(initial))
+                        .append("</div><div style=\"display:flex;flex-direction:column;\"><span style=\"font-weight:700;font-size:0.86rem;color:var(--slate-800);\">")
+                        .append(escapeHtml(name)).append("</span><span style=\"font-size:0.74rem;color:var(--slate-500);\">")
+                        .append(escapeHtml(email)).append("</span></div></div></td>")
+                        .append("<td><div style=\"display:flex;flex-direction:column;gap:3px;\"><span class=\"category-pill category-")
+                        .append(escapeHtml(cat.toLowerCase())).append("\">").append(escapeHtml(catLabel)).append("</span>")
+                        .append("<strong style=\"color:var(--slate-900);font-size:0.92rem;\">").append(escapeHtml(subject)).append("</strong>")
+                        .append("<span style=\"color:var(--slate-600);font-size:0.78rem;\">").append(escapeHtml(shortDesc)).append("</span>");
+                if (!reply.isEmpty()) {
+                    String shortReply = reply.length() > 120 ? reply.substring(0, 120) + "…" : reply;
+                    tbody.append("<div style=\"margin-top:4px;padding:6px 10px;background:#ecfdf5;border:1px solid #d1fae5;border-radius:8px;font-size:0.75rem;color:#065f46;\"><strong>Admin Reply:</strong> ")
+                            .append(escapeHtml(shortReply)).append("</div>");
+                }
+                tbody.append("</div></td>")
+                        .append("<td><span style=\"font-weight:600;color:var(--slate-600);font-size:0.82rem;\">").append(escapeHtml(created)).append("</span></td>")
+                        .append("<td><span class=\"status-badge status-").append(escapeHtml(st)).append("\" id=\"status-badge-").append(id)
+                        .append("\"><span class=\"pulse-dot\"></span><span id=\"status-text-").append(id).append("\">").append(escapeHtml(stDisplay)).append("</span></span></td>")
+                        .append("<td style=\"text-align:right;\"><div class=\"action-group\">")
+                        .append("<button type=\"button\" class=\"action-btn btn-reply\" onclick=\"openReplyModal('").append(id).append("', '").append(jsSub).append("', '").append(jsReply).append("', '").append(escapeHtml(st)).append("')\" title=\"Reply\"><i class=\"fa-solid fa-reply\"></i> Reply</button>")
+                        .append("<a href=\"/admin/complaints/complaint/").append(id).append("/change/\" class=\"action-btn btn-view\" title=\"Edit\"><i class=\"fa-solid fa-pen-to-square\"></i></a>")
+                        .append("<button type=\"button\" class=\"action-btn btn-delete\" onclick=\"openDeleteComplaintModal('").append(id).append("', '").append(jsSub).append("')\" title=\"Delete\"><i class=\"fa-solid fa-trash-can\"></i></button>")
+                        .append("</div></td></tr>");
+            }
+        }
+
+        html = html.replaceFirst("(?s)<tbody id=\"complaintsTableBody\">.*?</tbody>",
+                java.util.regex.Matcher.quoteReplacement("<tbody id=\"complaintsTableBody\">" + tbody + "</tbody>"));
+
+        long showStart = filteredTotal == 0 ? 0 : offset + 1;
+        long showEnd = Math.min(filteredTotal, offset + rows.size());
+        String baseQs = "/admin/premium-complaints/?"
+                + (!status.isEmpty() && !status.equals("ALL") ? "status=" + status + "&" : "")
+                + (!q.isEmpty() ? "q=" + java.net.URLEncoder.encode(q, java.nio.charset.StandardCharsets.UTF_8) + "&" : "");
+        StringBuilder pag = new StringBuilder();
+        pag.append("<div class=\"pagination-bar\" style=\"display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid rgba(148,163,184,0.2);background:rgba(15,23,42,0.03);border-radius:0 0 16px 16px;margin-top:4px;flex-wrap:wrap;gap:12px;\">")
+                .append("<div style=\"font-size:0.88rem;color:#64748b;font-weight:500;\">Showing <strong style=\"color:#0f172a;\">")
+                .append(showStart).append("</strong> to <strong style=\"color:#0f172a;\">").append(showEnd)
+                .append("</strong> of <strong style=\"color:#3b82f6;\">").append(filteredTotal).append("</strong> entries</div>")
+                .append("<div style=\"display:flex;align-items:center;gap:6px;\">");
+        if (page > 1) {
+            pag.append("<a href=\"").append(baseQs).append("page=").append(page - 1)
+                    .append("\" class=\"page-nav-btn\" style=\"padding:6px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;text-decoration:none;font-size:0.85rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;\"><i class=\"fa-solid fa-chevron-left\"></i> Prev</a>");
+        } else {
+            pag.append("<span style=\"padding:6px 14px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;color:#94a3b8;font-size:0.85rem;font-weight:600;cursor:not-allowed;display:inline-flex;align-items:center;gap:5px;\"><i class=\"fa-solid fa-chevron-left\"></i> Prev</span>");
+        }
+        pag.append("<span style=\"padding:6px 14px;border-radius:8px;background:#3b82f6;color:#ffffff;font-size:0.85rem;font-weight:700;box-shadow:0 2px 6px rgba(59,130,246,0.3);\">")
+                .append(page).append(" / ").append(totalPages).append("</span>");
+        if (page < totalPages) {
+            pag.append("<a href=\"").append(baseQs).append("page=").append(page + 1)
+                    .append("\" class=\"page-nav-btn\" style=\"padding:6px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;text-decoration:none;font-size:0.85rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;\">Next <i class=\"fa-solid fa-chevron-right\"></i></a>");
+        } else {
+            pag.append("<span style=\"padding:6px 14px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;color:#94a3b8;font-size:0.85rem;font-weight:600;cursor:not-allowed;display:inline-flex;align-items:center;gap:5px;\">Next <i class=\"fa-solid fa-chevron-right\"></i></span>");
+        }
+        pag.append("</div></div>");
+        html = html.replaceFirst("(?s)<div class=\"pagination-bar\"[^>]*>.*?</div>\\s*</div>",
+                java.util.regex.Matcher.quoteReplacement(pag.toString()));
+
+        return html;
+    }
+
+    private String renderDynamicNotificationsSection(String html, HttpServletRequest request) {
+        String isReadParam = request != null && request.getParameter("is_read") != null ? request.getParameter("is_read").trim().toLowerCase() : "";
+        String q = request != null && request.getParameter("q") != null ? request.getParameter("q").trim() : "";
+        int page = 1;
+        try {
+            if (request != null && request.getParameter("page") != null) {
+                page = Math.max(1, Integer.parseInt(request.getParameter("page").trim()));
+            }
+        } catch (Exception ignored) {
+        }
+        int perPage = 25;
+
+        StringBuilder where = new StringBuilder(" WHERE 1=1 ");
+        List<Object> params = new ArrayList<>();
+        if ("unread".equals(isReadParam)) {
+            where.append(" AND n.is_read = 0 ");
+        } else if ("read".equals(isReadParam)) {
+            where.append(" AND n.is_read = 1 ");
+        } else if ("system".equals(isReadParam)) {
+            where.append(" AND lower(COALESCE(n.notification_type,'')) = 'system' ");
+        }
+        if (!q.isEmpty()) {
+            String like = "%" + q.toLowerCase() + "%";
+            where.append(" AND (lower(COALESCE(n.title,'')) LIKE ? OR lower(COALESCE(n.message,'')) LIKE ? OR lower(COALESCE(n.notification_type,'')) LIKE ? OR lower(COALESCE(u.username,'')) LIKE ? OR lower(COALESCE(u.email,'')) LIKE ?) ");
+            for (int i = 0; i < 5; i++) params.add(like);
+        }
+
+        long filteredTotal = qCount(
+                "SELECT COUNT(*) FROM notifications_notification n LEFT JOIN accounts_customuser u ON n.recipient_id = u.id " + where,
+                params.toArray());
+        int totalPages = Math.max(1, (int) Math.ceil(filteredTotal / (double) perPage));
+        if (page > totalPages) page = totalPages;
+        int offset = (page - 1) * perPage;
+
+        List<Object> queryParams = new ArrayList<>(params);
+        queryParams.add(perPage);
+        queryParams.add(offset);
+
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT n.id, n.title, n.message, n.notification_type, n.is_read, n.created_at, u.username, u.email "
+                        + "FROM notifications_notification n LEFT JOIN accounts_customuser u ON n.recipient_id = u.id "
+                        + where
+                        + " ORDER BY n.id DESC LIMIT ? OFFSET ?",
+                queryParams.toArray());
+
+        StringBuilder tbody = new StringBuilder();
+        if (rows.isEmpty()) {
+            tbody.append("<tr><td colspan=\"7\" style=\"text-align:center;padding:40px;color:#64748b;\">No matching notifications found.</td></tr>");
+        } else {
+            for (Map<String, Object> r : rows) {
+                long id = ((Number) r.get("id")).longValue();
+                String title = String.valueOf(r.getOrDefault("title", "Notification #" + id));
+                String msg = r.get("message") != null ? String.valueOf(r.get("message")) : "";
+                String shortMsg = msg.length() > 100 ? msg.substring(0, 100) + "…" : msg;
+                String typeRaw = String.valueOf(r.getOrDefault("notification_type", "system"));
+                String typeLabel = Arrays.stream(typeRaw.replace("_", " ").split("\\s+"))
+                        .filter(s -> !s.isEmpty())
+                        .map(s -> Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase())
+                        .collect(java.util.stream.Collectors.joining(" "));
+                boolean isRead = r.get("is_read") != null && ((Number) r.get("is_read")).intValue() == 1;
+                String username = r.get("username") != null ? String.valueOf(r.get("username")) : "User";
+                String email = r.get("email") != null ? String.valueOf(r.get("email")) : "";
+                String initial = username.isEmpty() ? "U" : username.substring(0, 1).toUpperCase();
+                String created = r.get("created_at") != null ? String.valueOf(r.get("created_at")) : "";
+                if (created.length() > 10) created = created.substring(0, 10);
+                String jsTitle = escapeHtml(title).replace("'", "\\'");
+
+                tbody.append("<tr id=\"notif-row-").append(id).append("\" class=\"notif-row-item\" data-read=\"")
+                        .append(isRead ? "true" : "false").append("\" data-type=\"").append(escapeHtml(typeRaw.toLowerCase())).append("\">")
+                        .append("<td class=\"row-checkbox-cell\"><label class=\"row-checkbox-label\"><input type=\"checkbox\" class=\"row-select-checkbox\" value=\"").append(id).append("\"></label></td>")
+                        .append("<td><div class=\"user-cell\"><div class=\"user-avatar\">").append(escapeHtml(initial))
+                        .append("</div><div style=\"display:flex;flex-direction:column;\"><span style=\"font-weight:700;font-size:0.86rem;color:var(--slate-800);\">")
+                        .append(escapeHtml(username)).append("</span><span style=\"font-size:0.74rem;color:var(--slate-500);\">")
+                        .append(escapeHtml(email)).append("</span></div></div></td>")
+                        .append("<td><div style=\"display:flex;flex-direction:column;gap:2px;\"><strong style=\"color:var(--slate-900);font-size:0.92rem;\">")
+                        .append(escapeHtml(title)).append("</strong><span style=\"color:var(--slate-600);font-size:0.78rem;\">")
+                        .append(escapeHtml(shortMsg)).append("</span></div></td>")
+                        .append("<td><span class=\"type-badge\">").append(escapeHtml(typeLabel)).append("</span></td>")
+                        .append("<td><span class=\"read-badge ").append(isRead ? "read-yes" : "read-no")
+                        .append("\" id=\"read-badge-").append(id).append("\" onclick=\"toggleNotificationRead(").append(id)
+                        .append(")\" style=\"cursor:pointer;\" title=\"Click to toggle read\">").append(isRead ? "✓ Read" : "● Unread").append("</span></td>")
+                        .append("<td><span style=\"font-weight:600;color:var(--slate-600);font-size:0.82rem;\">").append(escapeHtml(created)).append("</span></td>")
+                        .append("<td style=\"text-align:right;\"><div class=\"action-group\">")
+                        .append("<a href=\"/admin/notifications/notification/").append(id).append("/change/\" class=\"action-btn btn-view\" title=\"Edit\"><i class=\"fa-solid fa-pen-to-square\"></i></a>")
+                        .append("<button type=\"button\" class=\"action-btn btn-delete\" onclick=\"openDeleteNotifModal('").append(id).append("', '").append(jsTitle).append("')\" title=\"Delete\"><i class=\"fa-solid fa-trash-can\"></i></button>")
+                        .append("</div></td></tr>");
+            }
+        }
+
+        html = html.replaceFirst("(?s)<tbody id=\"notificationsTableBody\">.*?</tbody>",
+                java.util.regex.Matcher.quoteReplacement("<tbody id=\"notificationsTableBody\">" + tbody + "</tbody>"));
+
+        long showStart = filteredTotal == 0 ? 0 : offset + 1;
+        long showEnd = Math.min(filteredTotal, offset + rows.size());
+        String baseQs = "/admin/premium-notifications/?"
+                + (!isReadParam.isEmpty() ? "is_read=" + isReadParam + "&" : "")
+                + (!q.isEmpty() ? "q=" + java.net.URLEncoder.encode(q, java.nio.charset.StandardCharsets.UTF_8) + "&" : "");
+        StringBuilder pag = new StringBuilder();
+        pag.append("<div class=\"pagination-bar\" style=\"display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid rgba(148,163,184,0.2);background:rgba(15,23,42,0.03);border-radius:0 0 16px 16px;margin-top:4px;flex-wrap:wrap;gap:12px;\">")
+                .append("<div style=\"font-size:0.88rem;color:#64748b;font-weight:500;\">Showing <strong style=\"color:#0f172a;\">")
+                .append(showStart).append("</strong> to <strong style=\"color:#0f172a;\">").append(showEnd)
+                .append("</strong> of <strong style=\"color:#3b82f6;\">").append(filteredTotal).append("</strong> entries</div>")
+                .append("<div style=\"display:flex;align-items:center;gap:6px;\">");
+        if (page > 1) {
+            pag.append("<a href=\"").append(baseQs).append("page=").append(page - 1)
+                    .append("\" class=\"page-nav-btn\" style=\"padding:6px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;text-decoration:none;font-size:0.85rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;\"><i class=\"fa-solid fa-chevron-left\"></i> Prev</a>");
+        } else {
+            pag.append("<span style=\"padding:6px 14px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;color:#94a3b8;font-size:0.85rem;font-weight:600;cursor:not-allowed;display:inline-flex;align-items:center;gap:5px;\"><i class=\"fa-solid fa-chevron-left\"></i> Prev</span>");
+        }
+        pag.append("<span style=\"padding:6px 14px;border-radius:8px;background:#3b82f6;color:#ffffff;font-size:0.85rem;font-weight:700;box-shadow:0 2px 6px rgba(59,130,246,0.3);\">")
+                .append(page).append(" / ").append(totalPages).append("</span>");
+        if (page < totalPages) {
+            pag.append("<a href=\"").append(baseQs).append("page=").append(page + 1)
+                    .append("\" class=\"page-nav-btn\" style=\"padding:6px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;text-decoration:none;font-size:0.85rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;\">Next <i class=\"fa-solid fa-chevron-right\"></i></a>");
+        } else {
+            pag.append("<span style=\"padding:6px 14px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;color:#94a3b8;font-size:0.85rem;font-weight:600;cursor:not-allowed;display:inline-flex;align-items:center;gap:5px;\">Next <i class=\"fa-solid fa-chevron-right\"></i></span>");
+        }
+        pag.append("</div></div>");
+        html = html.replaceFirst("(?s)<div class=\"pagination-bar\"[^>]*>.*?</div>\\s*</div>",
+                java.util.regex.Matcher.quoteReplacement(pag.toString()));
+
+        return html;
+    }
+
+    private String renderDynamicActivityLogSection(String html, HttpServletRequest request) {
+        String userQ = request != null && request.getParameter("user") != null ? request.getParameter("user").trim() : "";
+        String role = request != null && request.getParameter("role") != null ? request.getParameter("role").trim().toLowerCase() : "";
+        String category = request != null && request.getParameter("category") != null ? request.getParameter("category").trim().toLowerCase() : "";
+        String action = request != null && request.getParameter("action") != null ? request.getParameter("action").trim().toLowerCase() : "";
+        String dateFrom = request != null && request.getParameter("date_from") != null ? request.getParameter("date_from").trim() : "";
+        String dateTo = request != null && request.getParameter("date_to") != null ? request.getParameter("date_to").trim() : "";
+
+        // Live KPIs from core_activitylog
+        long totalLogged = qCount("SELECT COUNT(*) FROM core_activitylog");
+        long todayEvents = qCount("SELECT COUNT(*) FROM core_activitylog WHERE substr(timestamp, 1, 10) = date('now', 'localtime')");
+        long weekEvents = qCount("SELECT COUNT(*) FROM core_activitylog WHERE substr(timestamp, 1, 10) >= date('now', '-7 days', 'localtime')");
+        long monthEvents = qCount("SELECT COUNT(*) FROM core_activitylog WHERE substr(timestamp, 1, 10) >= date('now', '-30 days', 'localtime')");
+
+        String topUser = "—";
+        String topUserSub = "Top User";
+        try {
+            List<Map<String, Object>> tu = jdbcTemplate.queryForList(
+                    "SELECT username, COUNT(*) AS cnt FROM core_activitylog WHERE substr(timestamp,1,10) = date('now','localtime') GROUP BY username ORDER BY cnt DESC LIMIT 1");
+            if (tu.isEmpty()) {
+                tu = jdbcTemplate.queryForList(
+                        "SELECT username, COUNT(*) AS cnt FROM core_activitylog GROUP BY username ORDER BY cnt DESC LIMIT 1");
+                if (!tu.isEmpty()) {
+                    topUser = String.valueOf(tu.get(0).get("username"));
+                    topUserSub = "Top User (" + tu.get(0).get("cnt") + " total)";
+                }
+            } else {
+                topUser = String.valueOf(tu.get(0).get("username"));
+                topUserSub = "Top User (" + tu.get(0).get("cnt") + " today)";
+            }
+        } catch (Exception ignored) {
+        }
+
+        String topCat = "—";
+        try {
+            List<Map<String, Object>> tc = jdbcTemplate.queryForList(
+                    "SELECT category, COUNT(*) AS cnt FROM core_activitylog WHERE substr(timestamp,1,10) = date('now','localtime') GROUP BY category ORDER BY cnt DESC LIMIT 1");
+            if (tc.isEmpty()) {
+                tc = jdbcTemplate.queryForList(
+                        "SELECT category, COUNT(*) AS cnt FROM core_activitylog GROUP BY category ORDER BY cnt DESC LIMIT 1");
+            }
+            if (!tc.isEmpty() && tc.get(0).get("category") != null) {
+                String c = String.valueOf(tc.get(0).get("category"));
+                topCat = c.isEmpty() ? "—" : Character.toUpperCase(c.charAt(0)) + c.substring(1);
+            }
+        } catch (Exception ignored) {
+        }
+
+        html = html.replace("id=\"act-today\">0<", "id=\"act-today\">" + String.format("%,d", todayEvents) + "<");
+        html = html.replace("id=\"act-week\">0<", "id=\"act-week\">" + String.format("%,d", weekEvents) + "<");
+        html = html.replace("id=\"act-month\">0<", "id=\"act-month\">" + String.format("%,d", monthEvents) + "<");
+        html = html.replace("id=\"act-total\">0<", "id=\"act-total\">" + String.format("%,d", totalLogged) + "<");
+        html = html.replace("id=\"act-top-user\" style=\"font-size:1.2rem;\">—<", "id=\"act-top-user\" style=\"font-size:1.2rem;\">" + escapeHtml(topUser) + "<");
+        html = html.replace("id=\"act-top-user-sub\">Top User<", "id=\"act-top-user-sub\">" + escapeHtml(topUserSub) + "<");
+        html = html.replace("id=\"act-top-cat\" style=\"font-size:1.2rem;\">—<", "id=\"act-top-cat\" style=\"font-size:1.2rem;\">" + escapeHtml(topCat) + "<");
+
+        StringBuilder where = new StringBuilder(" WHERE 1=1 ");
+        List<Object> params = new ArrayList<>();
+        if (!userQ.isEmpty()) {
+            String like = "%" + userQ.toLowerCase() + "%";
+            where.append(" AND (lower(COALESCE(username,'')) LIKE ? OR lower(COALESCE(user_email,'')) LIKE ? OR lower(COALESCE(description,'')) LIKE ?) ");
+            params.add(like);
+            params.add(like);
+            params.add(like);
+        }
+        if (!role.isEmpty()) {
+            where.append(" AND lower(COALESCE(role,'')) = ? ");
+            params.add(role);
+        }
+        if (!category.isEmpty()) {
+            where.append(" AND lower(COALESCE(category,'')) = ? ");
+            params.add(category);
+        }
+        if (!action.isEmpty()) {
+            where.append(" AND lower(COALESCE(action,'')) = ? ");
+            params.add(action);
+        }
+        if (!dateFrom.isEmpty()) {
+            where.append(" AND substr(timestamp, 1, 10) >= ? ");
+            params.add(dateFrom);
+        }
+        if (!dateTo.isEmpty()) {
+            where.append(" AND substr(timestamp, 1, 10) <= ? ");
+            params.add(dateTo);
+        }
+
+        long matchingCount = qCount("SELECT COUNT(*) FROM core_activitylog " + where, params.toArray());
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT id, username, user_email, role, category, action, description, target_type, target_id, target_repr, ip_address, user_agent, extra_data, timestamp "
+                        + "FROM core_activitylog " + where + " ORDER BY id DESC LIMIT 200",
+                params.toArray());
+
+        StringBuilder feed = new StringBuilder();
+        if (rows.isEmpty()) {
+            feed.append("<li class=\"feed-item\" style=\"justify-content:center;padding:40px;color:#64748b;\">No activity events match the current filter.</li>");
+        } else {
+            for (Map<String, Object> r : rows) {
+                long id = ((Number) r.get("id")).longValue();
+                String uname = r.get("username") != null && !String.valueOf(r.get("username")).isBlank() ? String.valueOf(r.get("username")) : "system";
+                String uemail = r.get("user_email") != null ? String.valueOf(r.get("user_email")) : "";
+                String urole = r.get("role") != null && !String.valueOf(r.get("role")).isBlank() ? String.valueOf(r.get("role")).toLowerCase() : "user";
+                String uroleLabel = Arrays.stream(urole.replace("_", " ").split("\\s+"))
+                        .filter(s -> !s.isEmpty())
+                        .map(s -> Character.toUpperCase(s.charAt(0)) + s.substring(1))
+                        .collect(java.util.stream.Collectors.joining(" "));
+                String cat = r.get("category") != null ? String.valueOf(r.get("category")).toLowerCase() : "other";
+                String catLabel = cat.isEmpty() ? "Other" : Character.toUpperCase(cat.charAt(0)) + cat.substring(1);
+                String act = r.get("action") != null ? String.valueOf(r.get("action")) : "event";
+                String actLabel = Arrays.stream(act.replace("_", " ").split("\\s+"))
+                        .filter(s -> !s.isEmpty())
+                        .map(s -> Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase())
+                        .collect(java.util.stream.Collectors.joining(" "));
+                String desc = r.get("description") != null ? String.valueOf(r.get("description")) : "";
+                String tType = r.get("target_type") != null ? String.valueOf(r.get("target_type")) : "—";
+                String tId = r.get("target_id") != null && !String.valueOf(r.get("target_id")).isBlank() ? "#" + r.get("target_id") : "";
+                String tRepr = r.get("target_repr") != null ? String.valueOf(r.get("target_repr")) : "";
+                String ip = r.get("ip_address") != null ? String.valueOf(r.get("ip_address")) : "";
+                String ua = r.get("user_agent") != null ? String.valueOf(r.get("user_agent")) : "";
+                String extra = r.get("extra_data") != null ? String.valueOf(r.get("extra_data")) : "{}";
+                String ts = r.get("timestamp") != null ? String.valueOf(r.get("timestamp")).replace("T", " ") : "";
+                if (ts.length() > 19) ts = ts.substring(0, 19);
+
+                String icon = switch (cat) {
+                    case "auth" -> "fa-key";
+                    case "product" -> "fa-box";
+                    case "booking" -> "fa-calendar-check";
+                    case "vet" -> "fa-stethoscope";
+                    case "pet" -> "fa-paw";
+                    case "adoption" -> "fa-heart";
+                    case "payment" -> "fa-credit-card";
+                    case "shelter" -> "fa-house-chimney-medical";
+                    case "complaint" -> "fa-comment-dots";
+                    case "notification" -> "fa-bell";
+                    default -> "fa-bolt";
+                };
+
+                feed.append("<li class=\"feed-item\" data-cat=\"").append(escapeHtml(cat)).append("\" data-role=\"")
+                        .append(escapeHtml(urole)).append("\" onclick=\"toggleItemDetail(").append(id).append(")\">")
+                        .append("<div class=\"event-icon-badge cat-icon-box\" data-cat=\"").append(escapeHtml(cat))
+                        .append("\"><i class=\"fa-solid ").append(icon).append("\"></i></div>")
+                        .append("<div class=\"event-body\"><div class=\"event-headline\"><span class=\"event-action-badge\">")
+                        .append(escapeHtml(actLabel)).append("</span><span class=\"event-time\">").append(escapeHtml(ts)).append("</span></div>")
+                        .append("<div class=\"event-desc\">").append(escapeHtml(desc)).append("</div>")
+                        .append("<div class=\"event-meta-tags\">")
+                        .append("<a href=\"/admin/sections/activity-log/?user=").append(java.net.URLEncoder.encode(uname, java.nio.charset.StandardCharsets.UTF_8))
+                        .append("\" class=\"pill-badge user-link-pill\" onclick=\"event.stopPropagation()\"><i class=\"fa-solid fa-circle-user\"></i> ")
+                        .append(escapeHtml(uname)).append("</a>")
+                        .append("<span class=\"pill-badge cat-pill\" data-cat=\"").append(escapeHtml(cat)).append("\">").append(escapeHtml(catLabel)).append("</span>")
+                        .append("<span class=\"pill-badge role-pill\" data-role=\"").append(escapeHtml(urole)).append("\">").append(escapeHtml(uroleLabel)).append("</span>");
+                if (!ip.isEmpty()) {
+                    feed.append("<span class=\"pill-badge ip-pill\">").append(escapeHtml(ip)).append("</span>");
+                }
+                feed.append("<button type=\"button\" class=\"btn-toggle-details\">Details <i class=\"fa-solid fa-chevron-down\" id=\"chevron-").append(id).append("\"></i></button>")
+                        .append("</div>")
+                        .append("<div class=\"item-drawer\" id=\"drawer-").append(id).append("\" onclick=\"event.stopPropagation()\">")
+                        .append("<div class=\"drawer-grid\">")
+                        .append("<div class=\"drawer-field\"><span class=\"drawer-key\">Target:</span><span class=\"drawer-val\">").append(escapeHtml((tType + " " + tId + " " + tRepr).trim())).append("</span></div>")
+                        .append("<div class=\"drawer-field\"><span class=\"drawer-key\">Email:</span><span class=\"drawer-val\">").append(escapeHtml(uemail.isEmpty() ? "—" : uemail)).append("</span></div>")
+                        .append("<div class=\"drawer-field\"><span class=\"drawer-key\">IP Address:</span><span class=\"drawer-val\" style=\"font-family:monospace;\">").append(escapeHtml(ip.isEmpty() ? "—" : ip)).append("</span></div>")
+                        .append("<div class=\"drawer-field\" style=\"grid-column:1/-1;\"><span class=\"drawer-key\">User Agent:</span><span class=\"drawer-val\" style=\"color:var(--slate-500);font-size:0.78rem;\">").append(escapeHtml(ua.isEmpty() ? "—" : ua)).append("</span></div>")
+                        .append("</div>")
+                        .append("<div class=\"drawer-json-box\"><span class=\"drawer-key\">Metadata Payload:</span><pre class=\"drawer-json\">").append(escapeHtml(extra)).append("</pre></div>")
+                        .append("</div></div></li>");
+            }
+        }
+
+        html = html.replaceFirst("<span class=\"count-badge\">\\d+ matching</span>",
+                "<span class=\"count-badge\">" + matchingCount + " matching</span>");
+        html = html.replaceFirst("(?s)<ul class=\"feed-list\" id=\"feedList\">.*?</ul>",
+                java.util.regex.Matcher.quoteReplacement("<ul class=\"feed-list\" id=\"feedList\">" + feed + "</ul>"));
+
+        return html;
+    }
+
+    private long qCount(String sql, Object... args) {
+        try {
+            Long v = jdbcTemplate.queryForObject(sql, Long.class, args);
+            return v != null ? v : 0L;
+        } catch (Exception e) {
+            return 0L;
+        }
+    }
+
+    private String replaceLabelCount(String html, String labelPrefix, long count) {
+        return html.replaceAll(
+                java.util.regex.Pattern.quote(labelPrefix) + "\\s*\\(\\d+\\)",
+                java.util.regex.Matcher.quoteReplacement(labelPrefix + " (" + count + ")"));
+    }
+
+    private String injectLiveSectionCounts(String key, String html) {
+        String k = key != null ? key.toLowerCase() : "";
+        if (k.startsWith("adoption")) {
+            long total = qCount("SELECT COUNT(*) FROM adoptions_adoptionrequest");
+            long pending = qCount("SELECT COUNT(*) FROM adoptions_adoptionrequest WHERE lower(status) = 'pending'");
+            long approved = qCount("SELECT COUNT(*) FROM adoptions_adoptionrequest WHERE lower(status) IN ('accepted','approved')");
+            long rejected = qCount("SELECT COUNT(*) FROM adoptions_adoptionrequest WHERE lower(status) = 'rejected'");
+            long cancelled = qCount("SELECT COUNT(*) FROM adoptions_adoptionrequest WHERE lower(status) IN ('cancelled','canceled')");
+            html = replaceLabelCount(html, "All Requests", total);
+            html = replaceLabelCount(html, "Pending Review", pending);
+            html = replaceLabelCount(html, "Approved", approved);
+            html = replaceLabelCount(html, "Rejected", rejected);
+            html = replaceLabelCount(html, "Cancelled", cancelled);
+        } else if (k.startsWith("appointment")) {
+            long total = qCount("SELECT COUNT(*) FROM appointments_appointment");
+            long pending = qCount("SELECT COUNT(*) FROM appointments_appointment WHERE lower(status) = 'pending'");
+            long confirmed = qCount("SELECT COUNT(*) FROM appointments_appointment WHERE lower(status) IN ('confirmed','scheduled')");
+            long completed = qCount("SELECT COUNT(*) FROM appointments_appointment WHERE lower(status) = 'completed'");
+            long rejected = qCount("SELECT COUNT(*) FROM appointments_appointment WHERE lower(status) = 'rejected'");
+            long cancelled = qCount("SELECT COUNT(*) FROM appointments_appointment WHERE lower(status) IN ('cancelled','canceled')");
+            html = replaceLabelCount(html, "All Appointments", total);
+            html = replaceLabelCount(html, "Pending", pending);
+            html = replaceLabelCount(html, "Scheduled", confirmed);
+            html = replaceLabelCount(html, "Confirmed", confirmed);
+            html = replaceLabelCount(html, "Completed", completed);
+            html = replaceLabelCount(html, "Rejected", rejected);
+            html = replaceLabelCount(html, "Cancelled", cancelled);
+        } else if (k.startsWith("booking")) {
+            long total = qCount("SELECT COUNT(*) FROM bookings_booking");
+            long pending = qCount("SELECT COUNT(*) FROM bookings_booking WHERE lower(status) = 'pending'");
+            long confirmed = qCount("SELECT COUNT(*) FROM bookings_booking WHERE lower(status) = 'confirmed'");
+            long inProg = qCount("SELECT COUNT(*) FROM bookings_booking WHERE lower(status) IN ('in_progress','ongoing','active')");
+            long completed = qCount("SELECT COUNT(*) FROM bookings_booking WHERE lower(status) = 'completed'");
+            long paid = qCount("SELECT COUNT(*) FROM bookings_booking WHERE lower(COALESCE(payment_status,'')) = 'paid'");
+            long unpaid = total - paid;
+            html = replaceLabelCount(html, "All Bookings", total);
+            html = replaceLabelCount(html, "Pending", pending);
+            html = replaceLabelCount(html, "Confirmed", confirmed);
+            html = replaceLabelCount(html, "In Progress", inProg);
+            html = replaceLabelCount(html, "Completed", completed);
+            html = replaceLabelCount(html, "Paid", paid);
+            html = replaceLabelCount(html, "Unpaid", unpaid);
+        } else if (k.startsWith("order")) {
+            long total = qCount("SELECT COUNT(*) FROM products_order");
+            long pending = qCount("SELECT COUNT(*) FROM products_order WHERE lower(status) = 'pending'");
+            long processing = qCount("SELECT COUNT(*) FROM products_order WHERE lower(status) = 'processing'");
+            long shipped = qCount("SELECT COUNT(*) FROM products_order WHERE lower(status) = 'shipped'");
+            long delivered = qCount("SELECT COUNT(*) FROM products_order WHERE lower(status) IN ('delivered','completed')");
+            long cancelled = qCount("SELECT COUNT(*) FROM products_order WHERE lower(status) IN ('cancelled','canceled')");
+            html = replaceLabelCount(html, "All Orders", total);
+            html = replaceLabelCount(html, "Pending", pending);
+            html = replaceLabelCount(html, "Processing", processing);
+            html = replaceLabelCount(html, "Shipped", shipped);
+            html = replaceLabelCount(html, "Delivered", delivered);
+            html = replaceLabelCount(html, "Cancelled", cancelled);
+        } else if (k.startsWith("complaint")) {
+            long total = qCount("SELECT COUNT(*) FROM complaints_complaint");
+            long pending = qCount("SELECT COUNT(*) FROM complaints_complaint WHERE lower(status) = 'pending'");
+            long review = qCount("SELECT COUNT(*) FROM complaints_complaint WHERE lower(status) IN ('under_review','in_progress')");
+            long resolved = qCount("SELECT COUNT(*) FROM complaints_complaint WHERE lower(status) = 'resolved'");
+            long done = qCount("SELECT COUNT(*) FROM complaints_complaint WHERE lower(status) = 'done'");
+            html = replaceLabelCount(html, "All Complaints", total);
+            html = replaceLabelCount(html, "Pending", pending);
+            html = replaceLabelCount(html, "Under Review", review);
+            html = replaceLabelCount(html, "Resolved", resolved);
+            html = replaceLabelCount(html, "Done", done);
+        } else if (k.startsWith("pet")) {
+            long total = qCount("SELECT COUNT(*) FROM pets_pet");
+            long avail = qCount("SELECT COUNT(*) FROM pets_pet WHERE lower(status) = 'available'");
+            long adopted = qCount("SELECT COUNT(*) FROM pets_pet WHERE lower(status) = 'adopted'");
+            long sold = qCount("SELECT COUNT(*) FROM pets_pet WHERE lower(status) = 'sold'");
+            long forAdoption = qCount("SELECT COUNT(*) FROM pets_pet WHERE lower(listing_type) = 'adoption'");
+            long forSale = qCount("SELECT COUNT(*) FROM pets_pet WHERE lower(listing_type) = 'sale'");
+            html = replaceLabelCount(html, "All Pets", total);
+            html = replaceLabelCount(html, "Available", avail);
+            html = replaceLabelCount(html, "Adopted", adopted);
+            html = replaceLabelCount(html, "Sold", sold);
+            html = replaceLabelCount(html, "For Adoption", forAdoption);
+            html = replaceLabelCount(html, "For Sale", forSale);
+        } else if (k.startsWith("product")) {
+            long total = qCount("SELECT COUNT(*) FROM products_product");
+            long food = qCount("SELECT COUNT(*) FROM products_product WHERE lower(category) = 'food'");
+            long acc = qCount("SELECT COUNT(*) FROM products_product WHERE lower(category) = 'accessories'");
+            long feat = qCount("SELECT COUNT(*) FROM products_product WHERE is_featured = 1");
+            long low = qCount("SELECT COUNT(*) FROM products_product WHERE stock < 10");
+            html = html.replaceAll("All Items\\s*<span[^>]*>\\(\\d+\\)</span>",
+                    "All Items <span style=\"opacity:0.7;\">(" + total + ")</span>");
+            html = replaceLabelCount(html, "All Items", total);
+            html = replaceLabelCount(html, "Food", food);
+            html = replaceLabelCount(html, "Accessories", acc);
+            html = replaceLabelCount(html, "Featured", feat);
+            html = replaceLabelCount(html, "Low Stock", low);
+        } else if (k.startsWith("review")) {
+            long total = qCount("SELECT COUNT(*) FROM reviews_review");
+            long r5 = qCount("SELECT COUNT(*) FROM reviews_review WHERE rating = 5");
+            long r4 = qCount("SELECT COUNT(*) FROM reviews_review WHERE rating = 4");
+            long r3 = qCount("SELECT COUNT(*) FROM reviews_review WHERE rating = 3");
+            long rLow = qCount("SELECT COUNT(*) FROM reviews_review WHERE rating <= 2");
+            long rShelter = qCount("SELECT COUNT(*) FROM reviews_review WHERE lower(review_type) = 'shelter'");
+            long rDoctor = qCount("SELECT COUNT(*) FROM reviews_review WHERE lower(review_type) = 'doctor'");
+            html = replaceLabelCount(html, "All", total);
+            html = replaceLabelCount(html, "5 Stars", r5);
+            html = replaceLabelCount(html, "4 Stars", r4);
+            html = replaceLabelCount(html, "3 Stars", r3);
+            html = replaceLabelCount(html, "1-2 Stars", rLow);
+            html = replaceLabelCount(html, "Shelter Reviews", rShelter);
+            html = replaceLabelCount(html, "Doctor Reviews", rDoctor);
+        } else if (k.startsWith("blog")) {
+            long total = qCount("SELECT COUNT(*) FROM veterinary_healthblog");
+            long withComments = qCount("SELECT COUNT(DISTINCT blog_id) FROM veterinary_healthblogcomment");
+            long noComments = Math.max(0L, total - withComments);
+            html = replaceLabelCount(html, "All Health Guides", total);
+            html = replaceLabelCount(html, "With Reader Comments", withComments);
+            html = replaceLabelCount(html, "No Comments Yet", noComments);
+        } else if (k.startsWith("shelter")) {
+            long total = qCount("SELECT COUNT(*) FROM shelters_shelter");
+            long running = qCount("SELECT COUNT(*) FROM shelters_shelter WHERE is_active = 1 AND is_verified = 1");
+            long pending = qCount("SELECT COUNT(*) FROM shelters_shelter WHERE is_active = 1 AND is_verified = 0");
+            long deactivated = qCount("SELECT COUNT(*) FROM shelters_shelter WHERE is_active = 0");
+            long verified = qCount("SELECT COUNT(*) FROM shelters_shelter WHERE is_verified = 1");
+            html = replaceLabelCount(html, "All Shelters", total);
+            html = replaceLabelCount(html, "Running", running);
+            html = replaceLabelCount(html, "Pending Approval", pending);
+            html = replaceLabelCount(html, "Deactivated", deactivated);
+            html = replaceLabelCount(html, "Verified Partners", verified);
+        } else if (k.startsWith("health")) {
+            long total = qCount("SELECT COUNT(*) FROM pets_healthrecord");
+            long vacc = qCount("SELECT COUNT(*) FROM pets_healthrecord WHERE lower(record_type) = 'vaccination'");
+            long treat = qCount("SELECT COUNT(*) FROM pets_healthrecord WHERE lower(record_type) = 'treatment'");
+            long checkup = qCount("SELECT COUNT(*) FROM pets_healthrecord WHERE lower(record_type) = 'checkup'");
+            long surgery = qCount("SELECT COUNT(*) FROM pets_healthrecord WHERE lower(record_type) = 'surgery'");
+            long med = qCount("SELECT COUNT(*) FROM pets_healthrecord WHERE lower(record_type) = 'medication'");
+            long other = qCount("SELECT COUNT(*) FROM pets_healthrecord WHERE lower(record_type) = 'other'");
+            html = replaceLabelCount(html, "All Records", total);
+            html = replaceLabelCount(html, "Vaccination", vacc);
+            html = replaceLabelCount(html, "Treatment", treat);
+            html = replaceLabelCount(html, "Checkup", checkup);
+            html = replaceLabelCount(html, "Surgery", surgery);
+            html = replaceLabelCount(html, "Medication", med);
+            html = replaceLabelCount(html, "Other", other);
+        } else if (k.startsWith("payment")) {
+            long total = qCount("SELECT COUNT(*) FROM payments_payment");
+            long completed = qCount("SELECT COUNT(*) FROM payments_payment WHERE lower(status) = 'completed'");
+            long pending = qCount("SELECT COUNT(*) FROM payments_payment WHERE lower(status) = 'pending'");
+            long failed = qCount("SELECT COUNT(*) FROM payments_payment WHERE lower(status) = 'failed'");
+            long refunded = qCount("SELECT COUNT(*) FROM payments_payment WHERE lower(status) = 'refunded'");
+            html = replaceLabelCount(html, "All Payments", total);
+            html = replaceLabelCount(html, "Completed", completed);
+            html = replaceLabelCount(html, "Pending", pending);
+            html = replaceLabelCount(html, "Failed", failed);
+            html = replaceLabelCount(html, "Refunded", refunded);
+        } else if (k.startsWith("bootcamp")) {
+            long total = qCount("SELECT COUNT(*) FROM bootcamps_bootcamp");
+            long running = qCount("SELECT COUNT(*) FROM bootcamps_bootcamp WHERE date(start_date) <= date('now') AND date(end_date) >= date('now')");
+            long upcoming = qCount("SELECT COUNT(*) FROM bootcamps_bootcamp WHERE date(start_date) > date('now')");
+            long completed = qCount("SELECT COUNT(*) FROM bootcamps_bootcamp WHERE date(end_date) < date('now')");
+            long participants = qCount("SELECT COUNT(*) FROM bootcamps_bootcamp_marked_by");
+            long revenue = qCount("SELECT CAST(COALESCE(SUM(CASE WHEN is_paid=1 THEN price ELSE 0 END), 0) AS INTEGER) FROM bootcamps_bootcamp");
+            html = html.replace("id=\"kpi-bc-total\">0<", "id=\"kpi-bc-total\">" + total + "<");
+            html = html.replace("id=\"kpi-bc-running\">0<", "id=\"kpi-bc-running\">" + running + "<");
+            html = html.replace("id=\"kpi-bc-upcoming\">0<", "id=\"kpi-bc-upcoming\">" + upcoming + "<");
+            html = html.replace("id=\"kpi-bc-completed\">0<", "id=\"kpi-bc-completed\">" + completed + "<");
+            html = html.replace("id=\"kpi-bc-participants\">0<", "id=\"kpi-bc-participants\">" + participants + "<");
+            html = html.replace("id=\"kpi-bc-revenue\">৳0<", "id=\"kpi-bc-revenue\">৳" + String.format("%,d", revenue) + "<");
+            html = replaceLabelCount(html, "All Bootcamps", total);
+            html = replaceLabelCount(html, "Running", running);
+            html = replaceLabelCount(html, "Upcoming", upcoming);
+            html = replaceLabelCount(html, "Completed", completed);
+        } else if (k.startsWith("vaccination")) {
+            long total = qCount("SELECT COUNT(*) FROM pets_healthrecord WHERE lower(record_type) = 'vaccination'");
+            long protectedPets = qCount("SELECT COUNT(DISTINCT pet_id) FROM pets_healthrecord WHERE lower(record_type) = 'vaccination'");
+            long totalPets = qCount("SELECT COUNT(*) FROM pets_pet");
+            double pct = totalPets > 0 ? (protectedPets * 100.0 / totalPets) : 0.0;
+            long dueSoon = qCount("SELECT COUNT(*) FROM pets_healthrecord WHERE lower(record_type) = 'vaccination' AND next_due_date IS NOT NULL AND date(next_due_date) >= date('now') AND date(next_due_date) <= date('now', '+30 days')");
+            long overdue = qCount("SELECT COUNT(*) FROM pets_healthrecord WHERE lower(record_type) = 'vaccination' AND next_due_date IS NOT NULL AND date(next_due_date) < date('now')");
+            long dogs = qCount("SELECT COUNT(*) FROM pets_healthrecord h JOIN pets_pet p ON h.pet_id = p.id WHERE lower(h.record_type) = 'vaccination' AND lower(p.pet_type) = 'dog'");
+            long cats = qCount("SELECT COUNT(*) FROM pets_healthrecord h JOIN pets_pet p ON h.pet_id = p.id WHERE lower(h.record_type) = 'vaccination' AND lower(p.pet_type) = 'cat'");
+            long rabbits = qCount("SELECT COUNT(*) FROM pets_healthrecord h JOIN pets_pet p ON h.pet_id = p.id WHERE lower(h.record_type) = 'vaccination' AND lower(p.pet_type) = 'rabbit'");
+            long birds = qCount("SELECT COUNT(*) FROM pets_healthrecord h JOIN pets_pet p ON h.pet_id = p.id WHERE lower(h.record_type) = 'vaccination' AND lower(p.pet_type) = 'bird'");
+            html = html.replace("id=\"stat-total-vaccines\">0<", "id=\"stat-total-vaccines\">" + total + "<");
+            html = html.replace("id=\"stat-herd-coverage\">0%<", "id=\"stat-herd-coverage\">" + String.format("%.1f%%", pct) + "<");
+            html = html.replace("id=\"stat-herd-sub\">0 of 0 pets protected<", "id=\"stat-herd-sub\">" + protectedPets + " of " + totalPets + " pets protected<");
+            html = html.replace("id=\"stat-due-soon\">0<", "id=\"stat-due-soon\">" + dueSoon + "<");
+            html = html.replace("id=\"stat-overdue\">0<", "id=\"stat-overdue\">" + overdue + "<");
+            html = replaceLabelCount(html, "All Records", total);
+            html = replaceLabelCount(html, "Due in 30 Days", dueSoon);
+            html = replaceLabelCount(html, "Overdue Boosters", overdue);
+            html = replaceLabelCount(html, "Dogs", dogs);
+            html = replaceLabelCount(html, "Cats", cats);
+            html = replaceLabelCount(html, "Rabbits", rabbits);
+            html = replaceLabelCount(html, "Birds", birds);
+            html = html.replace("of <strong style=\"color: #3b82f6;\">1721</strong> entries",
+                    "of <strong style=\"color: #3b82f6;\">" + total + "</strong> entries");
+        } else if (k.startsWith("notification")) {
+            long total = qCount("SELECT COUNT(*) FROM notifications_notification");
+            long unread = qCount("SELECT COUNT(*) FROM notifications_notification WHERE is_read = 0");
+            long read = qCount("SELECT COUNT(*) FROM notifications_notification WHERE is_read = 1");
+            long system = qCount("SELECT COUNT(*) FROM notifications_notification WHERE lower(COALESCE(notification_type,'')) = 'system'");
+            html = replaceLabelCount(html, "All", total);
+            html = replaceLabelCount(html, "Unread", unread);
+            html = replaceLabelCount(html, "Read", read);
+            html = replaceLabelCount(html, "System Broadcasts", system);
+        }
+        return html;
+    }
+
+    private String syncServerActiveFilterPills(String html, HttpServletRequest request) {
+        if (request == null || html == null) return html;
+        String[] filterKeys = { "status", "tab", "payment_status", "pet_type", "species", "listing_type", "category", "rating", "review_type", "record_type", "is_read", "filter", "type", "role" };
+        String matchedKey = null;
+        String matchedVal = null;
+        for (String fk : filterKeys) {
+            String val = request.getParameter(fk);
+            if (val != null && !val.trim().isEmpty()) {
+                matchedKey = fk;
+                matchedVal = val.trim();
+                break;
+            }
+        }
+        if (matchedKey == null) return html;
+
+        // Remove hardcoded active from all filter-pill / status-tab links
+        String updated = html
+                .replaceAll("class=\"(filter-pill|filter-role-pill|status-tab)\\s+active\\s*\"", "class=\"$1\"")
+                .replaceAll("class=\"active\\s+(filter-pill|filter-role-pill|status-tab)\\s*\"", "class=\"$1\"");
+
+        // Add active to the exact anchor whose href contains matchedKey=matchedVal
+        String needle = java.util.regex.Pattern.quote(matchedKey + "=" + matchedVal);
+        java.util.regex.Pattern p = java.util.regex.Pattern.compile(
+                "(<a\\s+[^>]*href=\"[^\"]*" + needle + "(?:[&\"])[^>]*class=\")(filter-pill|filter-role-pill|status-tab)\\s*(\"[^>]*>)",
+                java.util.regex.Pattern.CASE_INSENSITIVE);
+        java.util.regex.Matcher m = p.matcher(updated);
+        if (m.find()) {
+            updated = m.replaceFirst("$1$2 active$3");
+        }
+        return updated;
+    }
+
+    @GetMapping({ "/admin/export-dataset", "/admin/export-dataset/" })
+    public ResponseEntity<byte[]> exportAdminDataset(
+            @RequestParam(defaultValue = "users") String module,
+            @RequestParam(defaultValue = "csv") String format,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String role,
+            @RequestParam(required = false, name = "is_read") String isRead,
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false, name = "selected_ids") String selectedIds) {
+
+        String mod = module != null ? module.trim().toLowerCase() : "users";
+        String fmt = format != null ? format.trim().toLowerCase() : "csv";
+
+        String table;
+        String orderBy = "id DESC";
+        String title;
+        switch (mod) {
+            case "users" -> { table = "accounts_customuser"; title = "Users"; }
+            case "pets" -> { table = "pets_pet"; title = "Pets"; }
+            case "adoptions" -> { table = "adoptions_adoptionrequest"; title = "Adoption Requests"; }
+            case "appointments" -> { table = "appointments_appointment"; title = "Appointments"; }
+            case "bookings" -> { table = "bookings_booking"; title = "Bookings"; }
+            case "bootcamps" -> { table = "bootcamps_bootcamp"; title = "Bootcamps"; }
+            case "blogs" -> { table = "veterinary_healthblog"; title = "Health Blogs"; }
+            case "healthrecords", "health-records" -> { table = "pets_healthrecord"; title = "Health Records"; }
+            case "vaccinations" -> { table = "pets_healthrecord"; title = "Vaccinations"; }
+            case "doctors" -> { table = "veterinary_doctorprofile"; title = "Veterinarians"; }
+            case "shelters" -> { table = "shelters_shelter"; title = "Shelters"; }
+            case "orders" -> { table = "products_order"; title = "Orders"; }
+            case "payments" -> { table = "payments_payment"; title = "Payments"; }
+            case "products" -> { table = "products_product"; title = "Products"; }
+            case "sellers" -> { table = "accounts_customuser"; title = "Sellers"; }
+            case "complaints" -> { table = "complaints_complaint"; title = "Complaints"; }
+            case "notifications" -> { table = "notifications_notification"; title = "Notifications"; }
+            case "reviews" -> { table = "reviews_review"; title = "Reviews"; }
+            case "core.activitylog", "activity-log" -> { table = "core_activitylog"; title = "Activity Log"; }
+            default -> { table = "accounts_customuser"; title = "Dataset"; }
+        }
+
+        StringBuilder where = new StringBuilder(" WHERE 1=1 ");
+        List<Object> params = new ArrayList<>();
+
+        if ("vaccinations".equals(mod)) {
+            where.append(" AND lower(COALESCE(record_type,'')) = 'vaccination' ");
+        } else if ("sellers".equals(mod)) {
+            where.append(" AND lower(COALESCE(role,'')) = 'seller' ");
+        }
+
+        if (selectedIds != null && !selectedIds.isBlank()) {
+            List<Long> ids = Arrays.stream(selectedIds.split(","))
+                    .map(String::trim).filter(s -> s.matches("\\d+"))
+                    .map(Long::parseLong).toList();
+            if (!ids.isEmpty()) {
+                where.append(" AND id IN (")
+                        .append(ids.stream().map(x -> "?").collect(java.util.stream.Collectors.joining(",")))
+                        .append(") ");
+                params.addAll(ids);
+            }
+        }
+
+        if (status != null && !status.isBlank() && !status.equalsIgnoreCase("all")) {
+            if (!"users".equals(mod) && !"shelters".equals(mod) && !"bootcamps".equals(mod) && !"vaccinations".equals(mod)) {
+                where.append(" AND lower(COALESCE(status,'')) = ? ");
+                params.add(status.trim().toLowerCase());
+            }
+        }
+        if (category != null && !category.isBlank() && !category.equalsIgnoreCase("all") && "products".equals(mod)) {
+            if ("featured".equalsIgnoreCase(category)) {
+                where.append(" AND is_featured = 1 ");
+            } else if ("low_stock".equalsIgnoreCase(category)) {
+                where.append(" AND COALESCE(stock,0) < 10 ");
+            } else {
+                where.append(" AND lower(COALESCE(category,'')) = ? ");
+                params.add(category.trim().toLowerCase());
+            }
+        }
+        if (role != null && !role.isBlank() && !role.equalsIgnoreCase("all") && "users".equals(mod)) {
+            where.append(" AND lower(COALESCE(role,'')) = ? ");
+            params.add(role.trim().toLowerCase());
+        }
+        if (isRead != null && !isRead.isBlank() && "notifications".equals(mod)) {
+            if ("unread".equalsIgnoreCase(isRead)) where.append(" AND is_read = 0 ");
+            else if ("read".equalsIgnoreCase(isRead)) where.append(" AND is_read = 1 ");
+            else if ("system".equalsIgnoreCase(isRead)) where.append(" AND lower(COALESCE(notification_type,'')) = 'system' ");
+        }
+
+        List<Map<String, Object>> rows;
+        try {
+            rows = jdbcTemplate.queryForList("SELECT * FROM " + table + where + " ORDER BY " + orderBy + " LIMIT 5000", params.toArray());
+        } catch (Exception e) {
+            rows = jdbcTemplate.queryForList("SELECT * FROM " + table + " ORDER BY id DESC LIMIT 5000");
+        }
+
+        // Filter sensitive columns (never export password hashes)
+        Set<String> hiddenCols = Set.of("password", "gateway_response");
+        List<String> columns = new ArrayList<>();
+        if (!rows.isEmpty()) {
+            for (String col : rows.get(0).keySet()) {
+                if (!hiddenCols.contains(col.toLowerCase())) {
+                    columns.add(col);
+                }
+            }
+        }
+
+        // Optional in-memory search filter for q across all visible columns
+        if (q != null && !q.isBlank() && !rows.isEmpty()) {
+            String ql = q.trim().toLowerCase();
+            rows = rows.stream().filter(r -> columns.stream().anyMatch(c -> {
+                Object v = r.get(c);
+                return v != null && String.valueOf(v).toLowerCase().contains(ql);
+            })).toList();
+        }
+
+        String dateStamp = java.time.LocalDate.now().toString();
+        String safeMod = mod.replaceAll("[^a-z0-9_]+", "_");
+
+        if ("csv".equals(fmt)) {
+            StringBuilder csv = new StringBuilder("\uFEFF");
+            csv.append(columns.stream().map(this::csvEscape).collect(java.util.stream.Collectors.joining(","))).append("\r\n");
+            for (Map<String, Object> r : rows) {
+                csv.append(columns.stream()
+                        .map(c -> csvEscape(r.get(c) != null ? String.valueOf(r.get(c)) : ""))
+                        .collect(java.util.stream.Collectors.joining(","))).append("\r\n");
+            }
+            byte[] bytes = csv.toString().getBytes(StandardCharsets.UTF_8);
+            return ResponseEntity.ok()
+                    .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"pawhub_" + safeMod + "_" + dateStamp + ".csv\"")
+                    .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))
+                    .body(bytes);
+        }
+
+        if ("xlsx".equals(fmt) || "xls".equals(fmt) || "excel".equals(fmt)) {
+            StringBuilder xls = new StringBuilder();
+            xls.append("<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><style>")
+                    .append("table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;}")
+                    .append("th{background:#1e3a8a;color:#ffffff;font-weight:bold;padding:8px 10px;border:1px solid #cbd5e1;text-align:left;}")
+                    .append("td{padding:6px 10px;border:1px solid #e2e8f0;}")
+                    .append("tr:nth-child(even) td{background:#f8fafc;}")
+                    .append("</style></head><body><table><thead><tr>");
+            for (String col : columns) {
+                xls.append("<th>").append(escapeHtml(col.replace("_", " ").toUpperCase())).append("</th>");
+            }
+            xls.append("</tr></thead><tbody>");
+            for (Map<String, Object> r : rows) {
+                xls.append("<tr>");
+                for (String col : columns) {
+                    String val = r.get(col) != null ? String.valueOf(r.get(col)) : "";
+                    xls.append("<td>").append(escapeHtml(val)).append("</td>");
+                }
+                xls.append("</tr>");
+            }
+            xls.append("</tbody></table></body></html>");
+            byte[] bytes = xls.toString().getBytes(StandardCharsets.UTF_8);
+            return ResponseEntity.ok()
+                    .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"pawhub_" + safeMod + "_" + dateStamp + ".xls\"")
+                    .contentType(MediaType.parseMediaType("application/vnd.ms-excel; charset=UTF-8"))
+                    .body(bytes);
+        }
+
+        if ("print".equals(fmt)) {
+            List<String> printCols = columns.size() > 8 ? columns.subList(0, 8) : columns;
+            StringBuilder html = new StringBuilder();
+            html.append("<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>PawHub ").append(escapeHtml(title))
+                    .append(" Report</title><style>")
+                    .append("body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;margin:24px;}")
+                    .append(".hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #2563eb;padding-bottom:12px;margin-bottom:18px;}")
+                    .append(".hdr h1{margin:0;font-size:20px;} .hdr p{margin:4px 0 0;color:#64748b;font-size:12px;}")
+                    .append(".btn-print{background:#2563eb;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:600;cursor:pointer;}")
+                    .append("table{width:100%;border-collapse:collapse;font-size:11.5px;}")
+                    .append("th{background:#f1f5f9;color:#334155;text-align:left;padding:7px 8px;border:1px solid #cbd5e1;font-weight:700;}")
+                    .append("td{padding:6px 8px;border:1px solid #e2e8f0;word-break:break-word;}")
+                    .append("tr:nth-child(even) td{background:#f8fafc;}")
+                    .append("@media print{.btn-print{display:none;} body{margin:10px;}}")
+                    .append("</style></head><body><div class=\"hdr\"><div><h1>PawHub — ").append(escapeHtml(title))
+                    .append(" Report</h1><p>Exported ").append(dateStamp).append(" • ").append(rows.size())
+                    .append(" records</p></div><button class=\"btn-print\" onclick=\"window.print()\">Print / Save PDF</button></div><table><thead><tr>");
+            for (String col : printCols) {
+                html.append("<th>").append(escapeHtml(col.replace("_", " ").toUpperCase())).append("</th>");
+            }
+            html.append("</tr></thead><tbody>");
+            for (Map<String, Object> r : rows) {
+                html.append("<tr>");
+                for (String col : printCols) {
+                    String val = r.get(col) != null ? String.valueOf(r.get(col)) : "";
+                    if (val.length() > 80) val = val.substring(0, 80) + "...";
+                    html.append("<td>").append(escapeHtml(val)).append("</td>");
+                }
+                html.append("</tr>");
+            }
+            html.append("</tbody></table><script>window.addEventListener('load',function(){setTimeout(function(){window.print();},250);});</script></body></html>");
+            return ResponseEntity.ok()
+                    .contentType(MediaType.TEXT_HTML)
+                    .body(html.toString().getBytes(StandardCharsets.UTF_8));
+        }
+
+        // Default: format=pdf — generate a valid multi-page binary %PDF-1.4 document
+        byte[] pdfBytes = buildSimpleTabularPdf("PawHub — " + title + " Report (" + dateStamp + ")", columns, rows);
+        return ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"pawhub_" + safeMod + "_" + dateStamp + ".pdf\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdfBytes);
+    }
+
+    private String csvEscape(String val) {
+        if (val == null) return "";
+        if (val.contains(",") || val.contains("\"") || val.contains("\n") || val.contains("\r")) {
+            return "\"" + val.replace("\"", "\"\"") + "\"";
+        }
+        return val;
+    }
+
+    private String pdfEscape(String s) {
+        if (s == null) return "";
+        String ascii = s.replaceAll("[^\\x20-\\x7E]", " ");
+        return ascii.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)");
+    }
+
+    private byte[] buildSimpleTabularPdf(String heading, List<String> allColumns, List<Map<String, Object>> rows) {
+        List<String> cols = allColumns.size() > 6 ? allColumns.subList(0, 6) : allColumns;
+        int colCount = Math.max(1, cols.size());
+        int pageWidth = 612;
+        int pageHeight = 792;
+        int marginX = 36;
+        int usableW = pageWidth - marginX * 2;
+        int colW = usableW / colCount;
+        int maxChars = Math.max(8, (colW / 5) - 2);
+        int rowsPerPage = 44;
+
+        List<String> pageStreams = new ArrayList<>();
+        int totalPages = Math.max(1, (int) Math.ceil(Math.max(1, rows.size()) / (double) rowsPerPage));
+
+        for (int p = 0; p < totalPages; p++) {
+            StringBuilder sb = new StringBuilder();
+            sb.append("BT /F2 13 Tf ").append(marginX).append(" 754 Td (").append(pdfEscape(heading)).append(") Tj ET\n");
+            sb.append("BT /F1 8 Tf ").append(marginX).append(" 740 Td (Total Records: ").append(rows.size())
+                    .append("   |   Page ").append(p + 1).append(" of ").append(totalPages).append(") Tj ET\n");
+            sb.append("0.15 0.39 0.92 RG 1 w ").append(marginX).append(" 732 m ").append(pageWidth - marginX).append(" 732 l S\n");
+
+            int y = 716;
+            for (int c = 0; c < cols.size(); c++) {
+                String hdr = cols.get(c).replace("_", " ").toUpperCase();
+                if (hdr.length() > maxChars) hdr = hdr.substring(0, maxChars);
+                sb.append("BT /F2 8 Tf ").append(marginX + c * colW).append(" ").append(y)
+                        .append(" Td (").append(pdfEscape(hdr)).append(") Tj ET\n");
+            }
+            sb.append("0.8 0.84 0.88 RG 0.5 w ").append(marginX).append(" ").append(y - 4).append(" m ")
+                    .append(pageWidth - marginX).append(" ").append(y - 4).append(" l S\n");
+            y -= 16;
+
+            int start = p * rowsPerPage;
+            int end = Math.min(rows.size(), start + rowsPerPage);
+            for (int i = start; i < end; i++) {
+                Map<String, Object> r = rows.get(i);
+                for (int c = 0; c < cols.size(); c++) {
+                    Object raw = r.get(cols.get(c));
+                    String val = raw != null ? String.valueOf(raw).replaceAll("\\s+", " ").trim() : "";
+                    if (val.length() > maxChars) val = val.substring(0, Math.max(1, maxChars - 2)) + "..";
+                    sb.append("BT /F1 7.5 Tf ").append(marginX + c * colW).append(" ").append(y)
+                            .append(" Td (").append(pdfEscape(val)).append(") Tj ET\n");
+                }
+                y -= 15;
+            }
+            pageStreams.add(sb.toString());
+        }
+
+        // Assemble minimal valid PDF-1.4 with objects: 1=Catalog, 2=Pages, 3=Helvetica, 4=Helvetica-Bold, then per page (Page + Content)
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        List<Integer> offsets = new ArrayList<>();
+        try {
+            out.write("%PDF-1.4\n".getBytes(StandardCharsets.ISO_8859_1));
+            int firstPageObj = 5;
+            List<Integer> pageObjIds = new ArrayList<>();
+            for (int i = 0; i < pageStreams.size(); i++) pageObjIds.add(firstPageObj + i * 2);
+
+            // Obj 1: Catalog
+            offsets.add(out.size());
+            out.write("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n".getBytes(StandardCharsets.ISO_8859_1));
+            // Obj 2: Pages
+            offsets.add(out.size());
+            String kids = pageObjIds.stream().map(id -> id + " 0 R").collect(java.util.stream.Collectors.joining(" "));
+            out.write(("2 0 obj\n<< /Type /Pages /Kids [ " + kids + " ] /Count " + pageObjIds.size() + " >>\nendobj\n").getBytes(StandardCharsets.ISO_8859_1));
+            // Obj 3: Helvetica
+            offsets.add(out.size());
+            out.write("3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n".getBytes(StandardCharsets.ISO_8859_1));
+            // Obj 4: Helvetica-Bold
+            offsets.add(out.size());
+            out.write("4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n".getBytes(StandardCharsets.ISO_8859_1));
+
+            for (int i = 0; i < pageStreams.size(); i++) {
+                int pageObj = firstPageObj + i * 2;
+                int contentObj = pageObj + 1;
+                byte[] streamBytes = pageStreams.get(i).getBytes(StandardCharsets.ISO_8859_1);
+
+                offsets.add(out.size());
+                out.write((pageObj + " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageWidth + " " + pageHeight
+                        + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + contentObj + " 0 R >>\nendobj\n").getBytes(StandardCharsets.ISO_8859_1));
+
+                offsets.add(out.size());
+                out.write((contentObj + " 0 obj\n<< /Length " + streamBytes.length + " >>\nstream\n").getBytes(StandardCharsets.ISO_8859_1));
+                out.write(streamBytes);
+                out.write("\nendstream\nendobj\n".getBytes(StandardCharsets.ISO_8859_1));
+            }
+
+            int xrefStart = out.size();
+            int totalObjs = offsets.size() + 1;
+            out.write(("xref\n0 " + totalObjs + "\n0000000000 65535 f \n").getBytes(StandardCharsets.ISO_8859_1));
+            for (int off : offsets) {
+                out.write(String.format("%010d 00000 n \n", off).getBytes(StandardCharsets.ISO_8859_1));
+            }
+            out.write(("trailer\n<< /Size " + totalObjs + " /Root 1 0 R >>\nstartxref\n" + xrefStart + "\n%%EOF\n").getBytes(StandardCharsets.ISO_8859_1));
+        } catch (Exception ignored) {
+        }
+        return out.toByteArray();
     }
 
     /* ── 5. Admin Live APIs for Real-time Dashboard Widgets ── */

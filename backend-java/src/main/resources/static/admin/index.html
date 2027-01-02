@@ -7953,12 +7953,37 @@
 
         /* ---- Show Section (Sub-Millisecond 1ms Instant Render + Stale-While-Revalidate) ---- */
         async function showAdminPortal(url, targetLink, skipHashUpdate, forceRefresh) {
+            const prevActiveLink = document.querySelector('.sidebar-nav-link.active, .sidebar-sub-link.active');
             activePortalUrl = url;
-            // Resolve link element if not provided
-            if (!targetLink) {
-                targetLink = document.querySelector(
-                    `.sidebar-nav-link[href="${url}"], .sidebar-sub-link[href="${url}"]`
-                );
+            // Resolve link element if not provided (supports query strings, hashes, and sub-paths)
+            if (!targetLink && url) {
+                try {
+                    const parsed = new URL(url, window.location.origin);
+                    const fullPath = parsed.pathname + parsed.search;
+                    const basePath = parsed.pathname.endsWith('/') ? parsed.pathname : parsed.pathname + '/';
+                    const allNavLinks = Array.from(sidebarLinks);
+                    targetLink =
+                        allNavLinks.find(l => l.getAttribute('href') === url || l.getAttribute('href') === fullPath) ||
+                        allNavLinks.find(l => {
+                            const h = l.getAttribute('href') || '';
+                            const hNorm = h.endsWith('/') ? h : h + '/';
+                            return hNorm === basePath;
+                        }) ||
+                        allNavLinks
+                            .filter(l => {
+                                const h = l.getAttribute('href') || '';
+                                return h && h !== '/admin/' && h !== '/admin' && basePath.startsWith(h.endsWith('/') ? h : h + '/');
+                            })
+                            .sort((a, b) => (b.getAttribute('href') || '').length - (a.getAttribute('href') || '').length)[0] ||
+                        null;
+                } catch (e) {
+                    targetLink = document.querySelector(
+                        `.sidebar-nav-link[href="${url}"], .sidebar-sub-link[href="${url}"]`
+                    );
+                }
+            }
+            if (!targetLink && prevActiveLink) {
+                targetLink = prevActiveLink;
             }
 
             // Align overlay with sidebar & ensure balanced margins and padding
@@ -7972,9 +7997,9 @@
             adminHost.style.display = 'block';
 
             // Sidebar active state
-            sidebarLinks.forEach(l => l.classList.remove('active'));
-            if (targetLink) targetLink.classList.add('active');
             if (targetLink) {
+                sidebarLinks.forEach(l => l.classList.remove('active'));
+                targetLink.classList.add('active');
                 const parentLink = targetLink.closest('.sidebar-sub-nav')?.previousElementSibling;
                 if (parentLink && parentLink.classList.contains('sidebar-nav-link')) {
                     parentLink.classList.add('active');

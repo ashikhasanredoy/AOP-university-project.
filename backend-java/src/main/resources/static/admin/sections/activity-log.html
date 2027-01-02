@@ -1003,7 +1003,7 @@
             <button class="btn btn-primary" id="btnRefresh" onclick="refreshLogs()">
                 <i class="fas fa-sync-alt" id="refreshIcon"></i> Refresh
             </button>
-            <button class="btn btn-white" onclick="exportLogs()">
+            <button class="btn btn-white" onclick="window.location.href='/admin/export-dataset/?module=core.activitylog&format=csv'">
                 <i class="fas fa-download"></i> Export CSV
             </button>
         </div>
@@ -1016,7 +1016,7 @@
                 <i class="fa-solid fa-calendar-day"></i>
             </div>
             <div class="activity-stat-info">
-                <div class="activity-stat-val">11</div>
+                <div class="activity-stat-val" id="act-today">0</div>
                 <div class="activity-stat-label">Today's Events</div>
             </div>
         </div>
@@ -1025,7 +1025,7 @@
                 <i class="fa-solid fa-chart-simple"></i>
             </div>
             <div class="activity-stat-info">
-                <div class="activity-stat-val">96</div>
+                <div class="activity-stat-val" id="act-week">0</div>
                 <div class="activity-stat-label">This Week</div>
             </div>
         </div>
@@ -1034,7 +1034,7 @@
                 <i class="fa-solid fa-calendar-days"></i>
             </div>
             <div class="activity-stat-info">
-                <div class="activity-stat-val">132</div>
+                <div class="activity-stat-val" id="act-month">0</div>
                 <div class="activity-stat-label">This Month</div>
             </div>
         </div>
@@ -1043,7 +1043,7 @@
                 <i class="fa-solid fa-layer-group"></i>
             </div>
             <div class="activity-stat-info">
-                <div class="activity-stat-val">17766</div>
+                <div class="activity-stat-val" id="act-total">0</div>
                 <div class="activity-stat-label">Total Logged</div>
             </div>
         </div>
@@ -1053,8 +1053,8 @@
                 <i class="fa-solid fa-trophy"></i>
             </div>
             <div class="activity-stat-info">
-                <div class="activity-stat-val" style="font-size:1.2rem;">admin</div>
-                <div class="activity-stat-label">Top User (9 today)</div>
+                <div class="activity-stat-val" id="act-top-user" style="font-size:1.2rem;">—</div>
+                <div class="activity-stat-label" id="act-top-user-sub">Top User</div>
             </div>
         </div>
         
@@ -1064,8 +1064,8 @@
                 <i class="fa-solid fa-fire-flame-curved"></i>
             </div>
             <div class="activity-stat-info">
-                <div class="activity-stat-val" style="font-size:1.2rem;">Auth</div>
-                <div class="activity-stat-label">Top Category Today</div>
+                <div class="activity-stat-val" id="act-top-cat" style="font-size:1.2rem;">—</div>
+                <div class="activity-stat-label">Top Category</div>
             </div>
         </div>
         

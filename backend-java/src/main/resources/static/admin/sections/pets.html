@@ -3813,5 +3813,134 @@
         }
     });
 </script>
+
+<style id="industry-grade-filter-pills">
+.filter-pills-row, .filter-bar, .status-tabs-bar {
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+}
+.filter-role-pill, .filter-pill, .status-tab {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 8px 14px !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #334155 !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+}
+.filter-role-pill i, .filter-pill i, .status-tab i {
+    color: #64748b !important;
+    font-size: 0.82rem !important;
+    transition: color 0.18s ease !important;
+}
+.filter-role-pill:hover, .filter-pill:hover, .status-tab:hover {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06) !important;
+}
+.filter-role-pill:hover i, .filter-pill:hover i, .status-tab:hover i {
+    color: #2563eb !important;
+}
+.filter-role-pill .filter-pill-count,
+.filter-pill .pill-count,
+.status-tab .tab-count {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 24px !important;
+    padding: 2px 7px !important;
+    border-radius: 999px !important;
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums !important;
+    transition: all 0.18s ease !important;
+}
+.filter-role-pill.active,
+.filter-pill.active,
+.status-tab.active {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
+    transform: none !important;
+}
+.filter-role-pill.active,
+.filter-role-pill.active *,
+.filter-pill.active,
+.filter-pill.active *,
+.status-tab.active,
+.status-tab.active * {
+    color: #ffffff !important;
+}
+.filter-role-pill.active .filter-pill-count,
+.filter-pill.active .pill-count,
+.status-tab.active .tab-count {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+}
+</style>
+<script id="sync-active-filter-pills">
+(function() {
+    function syncActivePills() {
+        var curParams = new URLSearchParams(window.location.search);
+        var keys = ['role', 'status', 'tab', 'category', 'pet_type', 'listing_type', 'filter', 'type'];
+        var groups = document.querySelectorAll('.filter-pills-row, .filter-bar, .status-tabs-bar');
+        groups.forEach(function(group) {
+            var links = Array.from(group.querySelectorAll('a.filter-role-pill, a.filter-pill, a.status-tab'));
+            if (!links.length) return;
+            var matched = null;
+            var allLink = null;
+            links.forEach(function(a) {
+                try {
+                    var u = new URL(a.getAttribute('href'), window.location.origin);
+                    var lp = u.searchParams;
+                    var hasFilterKey = false;
+                    var matchesThis = true;
+                    keys.forEach(function(k) {
+                        var lv = lp.get(k);
+                        var cv = curParams.get(k);
+                        if (lv !== null && lv !== '') {
+                            hasFilterKey = true;
+                            if ((cv || '').toLowerCase() !== lv.toLowerCase()) matchesThis = false;
+                        }
+                    });
+                    if (!hasFilterKey && !allLink) allLink = a;
+                    if (hasFilterKey && matchesThis) matched = a;
+                } catch (e) {}
+            });
+            var alreadyActive = links.find(function(a) { return a.classList.contains('active'); });
+            var activeEl = matched || (window.location.search ? allLink : (alreadyActive || allLink));
+            if (activeEl) {
+                links.forEach(function(a) { a.classList.remove('active'); });
+                activeEl.classList.add('active');
+            }
+            links.forEach(function(a) {
+                a.addEventListener('click', function() {
+                    links.forEach(function(x) { x.classList.remove('active'); });
+                    a.classList.add('active');
+                });
+            });
+        });
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncActivePills);
+    } else {
+        syncActivePills();
+    }
+})();
+</script>
+
 </body>
 </html>

@@ -583,8 +583,15 @@ export default function PrescriptionModal({ isOpen, onClose, prescriptionData = 
             )}
             <button 
               onClick={handleGeneratePDF}
-              className="btn btn-primary"
-              style={{ borderRadius: '14px', gap: 10, background: user?.role === 'doctor' ? 'var(--gray-800)' : '#ff6b1a', borderColor: user?.role === 'doctor' ? 'var(--border-color)' : '#ff6b1a' }}
+              className={user?.role === 'doctor' ? 'btn btn-secondary' : 'btn btn-primary'}
+              style={{
+                borderRadius: '14px',
+                gap: 10,
+                background: user?.role === 'doctor' ? 'var(--gray-800)' : '#ff6b1a',
+                color: user?.role === 'doctor' ? 'var(--gray-100)' : '#ffffff',
+                border: `1px solid ${user?.role === 'doctor' ? 'var(--gray-700)' : '#ff6b1a'}`,
+                boxShadow: 'none',
+              }}
             >
               <Download size={18} /> {user?.role === 'doctor' ? 'Preview PDF' : 'Download Prescription PDF'}
             </button>

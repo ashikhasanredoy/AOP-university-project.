@@ -35,6 +35,12 @@ class AdminExporter {
                         if (w !== wrapper) w.classList.remove('open');
                     });
                     if (willOpen) {
+                        const rect = wrapper.getBoundingClientRect();
+                        if (rect.left + 280 > window.innerWidth - 16) {
+                            wrapper.classList.add('align-right');
+                        } else {
+                            wrapper.classList.remove('align-right');
+                        }
                         wrapper.classList.add('open');
                     } else {
                         wrapper.classList.remove('open');
@@ -270,7 +276,7 @@ class AdminExporter {
         
         // Set required module and target format
         currentParams.set('module', module);
-        currentParams.set('format', finalFormat === 'print' ? 'pdf' : finalFormat);
+        currentParams.set('format', finalFormat);
         
         if (selectedIds.length > 0) {
             currentParams.set('selected_ids', selectedIds.join(','));

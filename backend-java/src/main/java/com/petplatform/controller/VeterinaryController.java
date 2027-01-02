@@ -337,6 +337,38 @@ public class VeterinaryController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping({"/pet-owners/list", "/pet-owners/list/", "/pet-owners", "/pet-owners/"})
+    public ResponseEntity<?> getPetOwnersList(
+            @RequestParam(value = "q", required = false) String q,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        List<Map<String, Object>> rows;
+        if (q != null && !q.trim().isEmpty()) {
+            String like = "%" + q.trim().toLowerCase() + "%";
+            rows = jdbcTemplate.queryForList("""
+                SELECT id, username, email, phone, role, avatar,
+                       COALESCE(NULLIF(TRIM(COALESCE(first_name,'') || ' ' || COALESCE(last_name,'')), ''), username, email) AS full_name
+                FROM accounts_customuser
+                WHERE lower(COALESCE(email,'')) LIKE ?
+                   OR lower(COALESCE(username,'')) LIKE ?
+                   OR lower(COALESCE(first_name,'')) LIKE ?
+                   OR lower(COALESCE(last_name,'')) LIKE ?
+                ORDER BY CASE WHEN lower(role) = 'owner' THEN 0 ELSE 1 END, id DESC
+                LIMIT 200
+                """, like, like, like, like);
+        } else {
+            rows = jdbcTemplate.queryForList("""
+                SELECT id, username, email, phone, role, avatar,
+                       COALESCE(NULLIF(TRIM(COALESCE(first_name,'') || ' ' || COALESCE(last_name,'')), ''), username, email) AS full_name
+                FROM accounts_customuser
+                WHERE lower(COALESCE(role, 'owner')) != 'admin'
+                ORDER BY CASE WHEN lower(role) = 'owner' THEN 0 ELSE 1 END, id DESC
+                LIMIT 500
+                """);
+        }
+        return ResponseEntity.ok(rows);
+    }
+
     @GetMapping({"/patients", "/patients/"})
     public ResponseEntity<?> getDoctorPatients(@AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -555,23 +587,49 @@ public class VeterinaryController {
         return ResponseEntity.ok(rows.get(0));
     }
 
-    @RequestMapping(value = {"/profile", "/profile/"}, method = {RequestMethod.PATCH, RequestMethod.PUT})
+    @RequestMapping(value = {"/profile", "/profile/"}, method = {RequestMethod.PATCH, RequestMethod.PUT, RequestMethod.POST})
     public ResponseEntity<?> updateDoctorProfile(@RequestBody Map<String, Object> body, @AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Authentication required"));
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(
                 "SELECT id FROM veterinary_doctorprofile WHERE user_id = ? LIMIT 1", principal.getId());
         String now = Instant.now().toString();
+        Long id;
         if (rows.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Doctor profile not found"));
+            String spec = body.get("specialization") != null && !body.get("specialization").toString().isBlank()
+                    ? body.get("specialization").toString().trim() : "general";
+            int yrs = intVal(body, "years_experience", "yearsExperience", 0);
+            double cFee = dblVal(body, "consultation_fee", "consultationFee", 500.0);
+            double eFee = parseOptionalFee(body.get("emergency_fee"), 0.0);
+            String cName = body.get("clinic_name") != null ? body.get("clinic_name").toString().trim() : "";
+            String cAddr = body.get("clinic_address") != null ? body.get("clinic_address").toString().trim() : "";
+            String bvc = body.get("bvc_number") != null && !body.get("bvc_number").toString().isBlank()
+                    ? body.get("bvc_number").toString().trim() : ("BVC-DOC-" + principal.getId());
+            jdbcTemplate.update("""
+                INSERT INTO veterinary_doctorprofile
+                (bvc_number, bvc_type, division_code, is_bvc_verified, approval_status, rejection_reason,
+                 specialization, years_experience, consultation_fee, emergency_fee, clinic_name, clinic_address,
+                 created_at, updated_at, user_id)
+                VALUES (?, 'permanent', 'DHK', 1, 'approved', '', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, bvc, spec, yrs, cFee, eFee, cName, cAddr, now, now, principal.getId());
+            id = jdbcTemplate.queryForObject("SELECT last_insert_rowid()", Long.class);
+        } else {
+            id = ((Number) rows.get(0).get("id")).longValue();
+            if (body.containsKey("clinic_name")) jdbcTemplate.update("UPDATE veterinary_doctorprofile SET clinic_name=?, updated_at=? WHERE id=?", body.get("clinic_name") != null ? body.get("clinic_name").toString() : "", now, id);
+            if (body.containsKey("clinic_address")) jdbcTemplate.update("UPDATE veterinary_doctorprofile SET clinic_address=?, updated_at=? WHERE id=?", body.get("clinic_address") != null ? body.get("clinic_address").toString() : "", now, id);
+            if (body.containsKey("specialization") && body.get("specialization") != null) jdbcTemplate.update("UPDATE veterinary_doctorprofile SET specialization=?, updated_at=? WHERE id=?", body.get("specialization").toString(), now, id);
+            if (body.containsKey("years_experience")) jdbcTemplate.update("UPDATE veterinary_doctorprofile SET years_experience=?, updated_at=? WHERE id=?", intVal(body, "years_experience", "yearsExperience", 0), now, id);
+            if (body.containsKey("consultation_fee")) jdbcTemplate.update("UPDATE veterinary_doctorprofile SET consultation_fee=?, updated_at=? WHERE id=?", parseOptionalFee(body.get("consultation_fee"), 0.0), now, id);
+            if (body.containsKey("emergency_fee")) jdbcTemplate.update("UPDATE veterinary_doctorprofile SET emergency_fee=?, updated_at=? WHERE id=?", parseOptionalFee(body.get("emergency_fee"), 0.0), now, id);
         }
-        Long id = ((Number) rows.get(0).get("id")).longValue();
-        if (body.get("clinic_name") != null) jdbcTemplate.update("UPDATE veterinary_doctorprofile SET clinic_name=?, updated_at=? WHERE id=?", body.get("clinic_name").toString(), now, id);
-        if (body.get("clinic_address") != null) jdbcTemplate.update("UPDATE veterinary_doctorprofile SET clinic_address=?, updated_at=? WHERE id=?", body.get("clinic_address").toString(), now, id);
-        if (body.get("specialization") != null) jdbcTemplate.update("UPDATE veterinary_doctorprofile SET specialization=?, updated_at=? WHERE id=?", body.get("specialization").toString(), now, id);
-        if (body.get("consultation_fee") != null) jdbcTemplate.update("UPDATE veterinary_doctorprofile SET consultation_fee=?, updated_at=? WHERE id=?", dblVal(body, "consultation_fee", "consultationFee", 500), now, id);
-        if (body.get("emergency_fee") != null) jdbcTemplate.update("UPDATE veterinary_doctorprofile SET emergency_fee=?, updated_at=? WHERE id=?", dblVal(body, "emergency_fee", "emergencyFee", 1000), now, id);
         List<Map<String, Object>> updated = jdbcTemplate.queryForList("SELECT * FROM veterinary_doctorprofile WHERE id = ?", id);
         return ResponseEntity.ok(updated.get(0));
+    }
+
+    private double parseOptionalFee(Object v, double def) {
+        if (v == null) return def;
+        String s = v.toString().trim();
+        if (s.isEmpty()) return 0.0;
+        try { return Double.parseDouble(s); } catch (Exception e) { return def; }
     }
 
     @GetMapping({"", "/"})

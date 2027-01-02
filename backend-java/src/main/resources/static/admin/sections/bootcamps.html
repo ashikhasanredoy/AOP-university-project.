@@ -302,50 +302,115 @@
             transform: translateY(-1px);
         }
 
-        /* ── KPI Stats Grid ── */
+        /* ── KPI Stats Grid (Clean Industry-Grade 3x2) ── */
+        .page-header {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px 24px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+            margin-bottom: 18px;
+        }
+
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            .stats-grid { grid-template-columns: 1fr; }
         }
 
         .stat-card {
             background: #ffffff !important;
-            border-radius: var(--radius-lg);
+            border-radius: 14px;
             padding: 18px 20px;
-            border: 1.5px solid var(--slate-200) !important;
-            box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.04) !important;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            transition: all 0.2s ease;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
             position: relative;
             overflow: hidden;
         }
 
         .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 4px;
-            height: 100%;
-            background: #cbd5e1;
-            transition: width 0.2s ease;
+            display: none !important;
         }
 
-        .stat-card:nth-child(1)::before { background: #8b5cf6; }
-        .stat-card:nth-child(2)::before { background: #f97316; }
-        .stat-card:nth-child(3)::before { background: #10b981; }
-        .stat-card:nth-child(4)::before { background: #06b6d4; }
-        .stat-card:nth-child(5)::before { background: #ec4899; }
-        .stat-card:nth-child(6)::before { background: #f59e0b; }
-
         .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-            border-color: var(--slate-300);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+            border-color: #cbd5e1 !important;
+        }
+
+        .bc-filter-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .bc-filter-bar .filter-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            line-height: 1.25;
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            text-decoration: none;
+            transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+            cursor: pointer;
+        }
+
+        .bc-filter-bar .filter-pill:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            color: #0f172a;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        }
+
+        .bc-filter-bar .filter-pill.active,
+        .bc-filter-bar .filter-pill.active:hover {
+            background: #2563eb !important;
+            border-color: #2563eb !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
+        }
+
+        .btn-apply-filter {
+            background: #2563eb;
+            color: #ffffff;
+            border: 1px solid #2563eb;
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: background-color 0.16s ease, box-shadow 0.16s ease;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+        }
+
+        .btn-apply-filter:hover {
+            background: #1d4ed8;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
         }
 
         .stat-info h4 {
@@ -822,10 +887,6 @@
                 </span>
             </button>
 
-            <a href="/admin/" class="btn-back">
-                <i class="fa-solid fa-arrow-left"></i>
-                Dashboard
-            </a>
             <button class="btn-add" onclick="openAddModal()">
                 <i class="fa-solid fa-plus"></i>
                 Create Bootcamp
@@ -849,71 +910,61 @@
 
     <!-- 2. KPI Metrics Grid  -->
     <div class="stats-grid">
-        <a href="/admin/premium-bootcamps/?" class="stat-card" style="text-decoration:none;color:inherit;cursor:pointer;border-color: var(--primary);box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);">
+        <a href="/admin/premium-bootcamps/" class="stat-card" style="text-decoration:none;color:inherit;cursor:pointer;">
             <div class="stat-info">
                 <h4>Total Bootcamps</h4>
-                <div class="stat-value">500</div>
+                <div class="stat-value" id="kpi-bc-total">0</div>
                 <div class="stat-sub">Across all partner shelters</div>
-            </div>
-            <div class="stat-icon-wrap" style="background:#eff6ff;color:#3b82f6;">
-                <i class="fa-solid fa-campground"></i>
             </div>
         </a>
 
         <a href="/admin/premium-bootcamps/?status=running" class="stat-card" style="text-decoration:none;color:inherit;cursor:pointer;">
             <div class="stat-info">
                 <h4>Running Bootcamps</h4>
-                <div class="stat-value" style="color:#059669;">4</div>
-                <div class="stat-sub"><span class="pulse-dot"></span> Active right now</div>
-            </div>
-            <div class="stat-icon-wrap" style="background:#ecfdf5;color:#10b981;">
-                <i class="fa-solid fa-bolt-lightning"></i>
+                <div class="stat-value" id="kpi-bc-running">0</div>
+                <div class="stat-sub">Active right now</div>
             </div>
         </a>
 
         <a href="/admin/premium-bootcamps/?status=upcoming" class="stat-card" style="text-decoration:none;color:inherit;cursor:pointer;">
             <div class="stat-info">
                 <h4>Upcoming Sessions</h4>
-                <div class="stat-value" style="color:#2563eb;">1</div>
+                <div class="stat-value" id="kpi-bc-upcoming">0</div>
                 <div class="stat-sub">Scheduled on calendar</div>
-            </div>
-            <div class="stat-icon-wrap" style="background:#eff6ff;color:#2563eb;">
-                <i class="fa-solid fa-calendar-plus"></i>
             </div>
         </a>
 
         <a href="/admin/premium-bootcamps/?status=previous" class="stat-card" style="text-decoration:none;color:inherit;cursor:pointer;">
             <div class="stat-info">
                 <h4>Previous / Completed</h4>
-                <div class="stat-value" style="color:#64748b;">495</div>
+                <div class="stat-value" id="kpi-bc-completed">0</div>
                 <div class="stat-sub">Past event archive</div>
-            </div>
-            <div class="stat-icon-wrap" style="background:#f1f5f9;color:#64748b;">
-                <i class="fa-solid fa-clock-rotate-left"></i>
             </div>
         </a>
 
         <div class="stat-card">
             <div class="stat-info">
                 <h4>Total Participants</h4>
-                <div class="stat-value" style="color:#d97706;">8071</div>
+                <div class="stat-value" id="kpi-bc-participants">0</div>
                 <div class="stat-sub">Enrolled pet owners</div>
-            </div>
-            <div class="stat-icon-wrap" style="background:#fffbeb;color:#f59e0b;">
-                <i class="fa-solid fa-users"></i>
             </div>
         </div>
 
         <div class="stat-card">
             <div class="stat-info">
                 <h4>Platform Revenue</h4>
-                <div class="stat-value" style="color:#7c3aed;">৳746300.0</div>
+                <div class="stat-value" id="kpi-bc-revenue">৳0</div>
                 <div class="stat-sub">Paid bootcamp bookings</div>
             </div>
-            <div class="stat-icon-wrap" style="background:#f5f3ff;color:#8b5cf6;">
-                <i class="fa-solid fa-sack-dollar"></i>
-            </div>
         </div>
+    </div>
+
+    <!-- 3. Status Filter Pills (Industry-Grade) -->
+    <div class="bc-filter-bar">
+        <a href="/admin/premium-bootcamps/" class="filter-pill active" data-filter="all">All Bootcamps (0)</a>
+        <a href="/admin/premium-bootcamps/?status=running" class="filter-pill" data-filter="running">Running (0)</a>
+        <a href="/admin/premium-bootcamps/?status=upcoming" class="filter-pill" data-filter="upcoming">Upcoming (0)</a>
+        <a href="/admin/premium-bootcamps/?status=previous" class="filter-pill" data-filter="previous">Completed (0)</a>
     </div>
 
     <!-- 4. Search & Filters Panel  -->
@@ -1035,7 +1086,7 @@
         </div>
 
         <div style="display:flex;gap:8px;">
-            <button type="submit" class="btn-back" style="background:#f8fafc;">
+            <button type="submit" class="btn-apply-filter">
                 <i class="fa-solid fa-filter"></i> Apply
             </button>
             
